@@ -10,9 +10,10 @@ import {
 } from '../consulta'
 
 // Voces simuladas: vectores de 4 dimensiones, sin audio ni datos reales.
-const MEDICO = [1, 0.1, 0, 0]
-const PACIENTE = [0, 0.2, 1, 0.3]
-const PARECIDA = [0.5, 0.8, 0.3, 0] // ni claramente médico ni paciente
+const MEDICO = [1, 0, 0, 0]
+const PACIENTE = [0, 0, 1, 0]
+/** Un vector con el parecido (coseno) pedido a la voz del médico. */
+const parecidoAMedico = (c: number): number[] => [c, Math.sqrt(1 - c * c), 0, 0]
 
 const tramo = (id: string, emb: number[], ms = 6000, texto = id): Tramo => ({
   id,
@@ -21,44 +22,81 @@ const tramo = (id: string, emb: number[], ms = 6000, texto = id): Tramo => ({
   texto,
   embedding: emb,
 })
+const huellaSolida = crearHuella([tramo('e1', MEDICO, 12000)])
+const roles = (r: { rol: string }[]) => r.map((t) => t.rol)
 
 describe('huella de voz', () => {
-  const huella = crearHuella([tramo('e1', MEDICO), tramo('e2', [0.95, 0.15, 0.02, 0])])
-
-  it('etiqueta médico y paciente por similitud', () => {
-    const r = etiquetarTramos([tramo('a', MEDICO), tramo('b', PACIENTE)], huella)
-    expect(r.map((t) => t.rol)).toEqual(['medico', 'paciente'])
+  it('etiqueta médico y paciente en una consulta de dos voces', () => {
+    const r = etiquetarTramos(
+      [
+        tramo('a', parecidoAMedico(0.95)),
+        tramo('b', PACIENTE),
+        tramo('c', parecidoAMedico(0.85)),
+        tramo('d', [0, 0.1, 1, 0]),
+      ],
+      huellaSolida,
+    )
+    expect(roles(r)).toEqual(['medico', 'paciente', 'medico', 'paciente'])
   })
 
-  it('un tramo dudoso queda incierto, no se adivina', () => {
-    const [t] = etiquetarTramos([tramo('c', PARECIDA)], huella)
-    expect(t!.rol).toBe('incierto')
+  it('un tramo entre las dos voces queda incierto, no se adivina (margen)', () => {
+    // Mitad médico, mitad paciente: se parece lo mismo a las dos voces.
+    const relleno = [0, 1, 2, 3, 4].flatMap((i) => [tramo('m' + i, MEDICO), tramo('p' + i, PACIENTE)])
+    const r = etiquetarTramos([...relleno, tramo('x', [0.71, 0, 0.704, 0])], huellaSolida).slice(-1)
+    expect(r[0]!.similitud).toBeGreaterThan(0.55) // lo frena el margen (ventaja ≈ 0,048 < 0,05), no el límite
+    expect(r[0]!.rol).toBe('incierto')
+  })
+
+  it('un tramo que apenas se parece a la huella nunca es médico, aunque esté más cerca del médico (límite mínimo)', () => {
+    const r = etiquetarTramos(
+      [tramo('m', MEDICO), tramo('p', PACIENTE), tramo('raro', parecidoAMedico(0.5))],
+      huellaSolida,
+    )
+    expect(r[2]!.similitud).toBeLessThan(0.55)
+    expect(r[2]!.rol).toBe('incierto')
+  })
+
+  it('en una consulta sin paciente nadie queda como paciente (límite máximo)', () => {
+    const solo = [0.95, 0.9, 0.85, 0.8, 0.75, 0.7, 0.65, 0.6].map((c, i) => tramo('d' + i, parecidoAMedico(c)))
+    const r = etiquetarTramos(solo, huellaSolida)
+    expect(r.filter((t) => t.rol === 'paciente')).toEqual([])
+    expect(r.some((t) => t.rol === 'incierto')).toBe(true)
+  })
+
+  it('la huella decide quién es el médico, aunque hable mucho menos que el paciente (ancla)', () => {
+    const t = [tramo('m1', MEDICO), tramo('m2', parecidoAMedico(0.9))]
+    for (let i = 0; i < 8; i++) t.push(tramo('p' + i, [0, 0.05 * (i % 3), 1, 0]))
+    const r = etiquetarTramos(t, huellaSolida)
+    expect(roles(r.slice(0, 2))).toEqual(['medico', 'medico'])
+    expect(r.slice(2).every((x) => x.rol === 'paciente')).toBe(true)
   })
 
   it('una huella con poca voz es débil y nunca afirma médico', () => {
     const corta = crearHuella([tramo('e', MEDICO, 3000)])
     expect(corta.debil).toBe(true)
-    const [t] = etiquetarTramos([tramo('a', MEDICO)], corta)
-    expect(t!.rol).toBe('incierto')
+    const r = etiquetarTramos([tramo('a', MEDICO), tramo('b', PACIENTE)], corta)
+    expect(roles(r)).toEqual(['incierto', 'paciente'])
   })
 
   it('un tramo demasiado corto queda incierto aunque suene a médico', () => {
-    const [t] = etiquetarTramos([tramo('corto', MEDICO, 1000)], huella)
-    expect(t!.similitud).toBeGreaterThan(0.8)
-    expect(t!.rol).toBe('incierto')
+    const r = etiquetarTramos([tramo('corto', MEDICO, 1000), tramo('p', PACIENTE)], huellaSolida)
+    expect(r[0]!.similitud).toBeGreaterThan(0.9)
+    expect(r[0]!.rol).toBe('incierto')
+  })
+
+  it('con un solo tramo no hay con qué comparar: incierto', () => {
+    expect(roles(etiquetarTramos([tramo('solo', MEDICO)], huellaSolida))).toEqual(['incierto'])
   })
 
   it('rechaza embeddings de distinta longitud', () => {
-    expect(() => etiquetarTramos([tramo('x', [1, 0])], huella)).toThrow(/misma longitud/)
+    expect(() => etiquetarTramos([tramo('x', [1, 0])], huellaSolida)).toThrow(/misma longitud/)
   })
 })
 
 describe('trazabilidad', () => {
   const tramos = etiquetarTramos(
-    [tramo('t1', PACIENTE), tramo('t2', MEDICO), tramo('t3', PARECIDA)],
-    crearHuella([tramo('e', MEDICO)]).debil
-      ? crearHuella([tramo('e', MEDICO, 12000)])
-      : crearHuella([tramo('e', MEDICO)]),
+    [tramo('t1', PACIENTE), tramo('t2', MEDICO), tramo('t3', parecidoAMedico(0.5))],
+    huellaSolida,
   )
   const r1 = nuevaRevision('ia', '2026-12-08T10:00:00Z', [
     { id: 'f1', texto: 'Refiere cefalea.', tramos: ['t1'] },

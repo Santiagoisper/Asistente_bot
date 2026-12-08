@@ -1,11 +1,18 @@
 /**
  * Consulta asistida (PROTOTIPO, solo datos simulados).
  *
- * Etiqueta cada tramo de una consulta como «médico», «paciente» o «incierto»
- * comparando su huella de voz (embedding) con la huella del médico, tomada
- * al leer «PACIENTE número X» al empezar. Aquí no se calcula el embedding:
- * llega ya hecho (un modelo real se elige después). Los tramos dudosos NO se
- * adivinan: quedan «incierto» y los resuelve una persona.
+ * Etiqueta cada tramo de una consulta como «médico», «paciente» o «incierto».
+ * La huella del médico se toma al leer «PACIENTE número X» al empezar, en la
+ * misma sala. Aquí no se calcula el embedding: llega ya hecho (un modelo real
+ * se elige después).
+ *
+ * Método: una consulta tiene dos voces, así que cada tramo se compara con la
+ * huella del médico y con el centro de «la otra voz», que se deduce de la
+ * propia consulta (agrupamiento en dos). Eso aguanta el ruido y el eco mucho
+ * mejor que un número fijo. Pero el agrupamiento solo, con una consulta rara
+ * (sin paciente, o con un acompañante) inventa etiquetas; por eso hay límites
+ * absolutos: «médico» exige parecerse a la huella y «paciente» exige NO
+ * parecerse. Lo que no cumple queda «incierto» y lo resuelve una persona.
  */
 
 export type Embedding = readonly number[]
@@ -33,16 +40,19 @@ export interface TramoEtiquetado extends Tramo {
 
 /** Por debajo de ~10 s de voz la huella confunde voces parecidas. */
 export const DURACION_MINIMA_HUELLA_MS = 10_000
-/**
- * Un tramo más corto que esto no se atribuye a nadie: con poco audio la huella
- * es inestable (en la prueba simulada, el único tramo dudoso fue el más corto).
- * El valor es provisional hasta medir con voces reales.
- */
+/** Un tramo más corto que esto no se atribuye a nadie: con poco audio es inestable. */
 export const DURACION_MINIMA_TRAMO_MS = 1_500
-/** Similitud (coseno) desde la que un tramo se atribuye al médico. */
-export const UMBRAL_MEDICO = 0.7
-/** Por debajo de este valor se atribuye al paciente; entre ambos, «incierto». */
-export const UMBRAL_PACIENTE = 0.45
+/** Diferencia mínima entre «se parece al médico» y «se parece a la otra voz». */
+export const MARGEN_ENTRE_VOCES = 0.05
+/** Para decir «médico», el tramo tiene que parecerse al menos así a la huella. */
+export const SIMILITUD_MINIMA_MEDICO = 0.55
+/** Para decir «paciente», el tramo no puede parecerse más que esto a la huella. */
+export const SIMILITUD_MAXIMA_PACIENTE = 0.45
+/**
+ * Calibrado con voces argentinas reales (OpenSLR 61, 13 hombres, acento y sexo
+ * iguales): 6 hablantes para elegir, 7 para probar. Ver la descripción del PR
+ * con los números y sus límites. Provisional hasta medir con consultorio real.
+ */
 
 export function cosine(a: Embedding, b: Embedding): number {
   if (a.length !== b.length || a.length === 0) {
@@ -78,15 +88,69 @@ export function crearHuella(muestras: readonly Tramo[]): Huella {
   }
 }
 
+function normalizar(v: readonly number[]): number[] {
+  let n = 0
+  for (const x of v) n += x * x
+  n = Math.sqrt(n)
+  return n === 0 ? v.map(() => 0) : v.map((x) => x / n)
+}
+
+function punto(a: readonly number[], b: readonly number[]): number {
+  let d = 0
+  for (let i = 0; i < a.length; i++) d += a[i]! * b[i]!
+  return d
+}
+
+function promedio(vs: readonly number[][]): number[] {
+  const out = new Array<number>(vs[0]!.length).fill(0)
+  for (const v of vs) v.forEach((x, i) => (out[i]! += x / vs.length))
+  return out
+}
+
+/**
+ * Para cada tramo: cuánto se parece más al centro del médico que al de la otra
+ * voz (positivo = médico). El centro del médico se ancla a la huella; el de la
+ * otra voz arranca en los tramos menos parecidos a la huella.
+ */
+function ventajaDelMedico(X: readonly number[][], huella: readonly number[]): number[] {
+  if (X.length < 2) return X.map(() => 0)
+  const h = normalizar(huella)
+  const orden = X.map((x, i) => [punto(x, h), i] as const).sort((a, b) => a[0] - b[0])
+  const k = Math.max(1, Math.floor(X.length / 8))
+  let cd = h
+  let cp = normalizar(promedio(orden.slice(0, k).map(([, i]) => X[i]!)))
+  for (let it = 0; it < 6; it++) {
+    const deMedico = X.map((x) => punto(x, cd) > punto(x, cp))
+    const a = X.filter((_, i) => deMedico[i])
+    const b = X.filter((_, i) => !deMedico[i])
+    if (a.length > 0) {
+      const m = normalizar(promedio(a))
+      cd = normalizar(h.map((x, i) => 0.5 * x + 0.5 * m[i]!))
+    }
+    if (b.length > 0) cp = normalizar(promedio(b))
+  }
+  return X.map((x) => punto(x, cd) - punto(x, cp))
+}
+
 export function etiquetarTramos(tramos: readonly Tramo[], huella: Huella): TramoEtiquetado[] {
-  return tramos.map((t) => {
+  const X = tramos.map((t) => {
+    if (t.embedding.length !== huella.vector.length) {
+      throw new Error('Los embeddings deben tener la misma longitud y no estar vacíos')
+    }
+    return normalizar(t.embedding)
+  })
+  const ventaja = ventajaDelMedico(X, huella.vector)
+  return tramos.map((t, i) => {
     const similitud = cosine(t.embedding, huella.vector)
-    // Con huella débil nunca se afirma «médico»: se pide una persona.
-    let rol: Rol
-    if (t.finMs - t.inicioMs < DURACION_MINIMA_TRAMO_MS) rol = 'incierto'
-    else if (similitud >= UMBRAL_MEDICO) rol = huella.debil ? 'incierto' : 'medico'
-    else if (similitud < UMBRAL_PACIENTE) rol = 'paciente'
-    else rol = 'incierto'
+    let rol: Rol = 'incierto'
+    if (t.finMs - t.inicioMs >= DURACION_MINIMA_TRAMO_MS) {
+      if (ventaja[i]! > MARGEN_ENTRE_VOCES && similitud >= SIMILITUD_MINIMA_MEDICO) {
+        // Con huella débil nunca se afirma «médico»: se pide una persona.
+        rol = huella.debil ? 'incierto' : 'medico'
+      } else if (ventaja[i]! < -MARGEN_ENTRE_VOCES && similitud <= SIMILITUD_MAXIMA_PACIENTE) {
+        rol = 'paciente'
+      }
+    }
     return { ...t, rol, similitud }
   })
 }
