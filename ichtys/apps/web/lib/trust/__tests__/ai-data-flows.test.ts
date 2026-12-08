@@ -132,10 +132,11 @@ describe('cambio controlado: sumar un proveedor obliga a mirar la página', () =
 })
 
 describe('cambio controlado: qué clases tienen el destino fijo', () => {
-  it('hoy son fijas las tres que llevan datos de sujetos', () => {
+  it('hoy son fijas las cuatro que llevan datos de sujetos', () => {
     // Si esto falla es porque cambió PATIENT_DATA_PURPOSES: la página pasaría a decir otra cosa
     // sobre qué puede elegir una organización. Revisar la página antes de tocar esta prueba.
-    expect(aiDataFlows().filter((flow) => flow.fixed).map((flow) => flow.purpose)).toEqual(['clinical-extract', 'lab-read', 'lab-read-control'])
+    // Eran tres; 'consulta-draft' se sumó con el redactor de la consulta asistida (R6/R9).
+    expect(aiDataFlows().filter((flow) => flow.fixed).map((flow) => flow.purpose)).toEqual(['clinical-extract', 'consulta-draft', 'lab-read', 'lab-read-control'])
   })
 })
 
