@@ -90,3 +90,4 @@ export {
   type ReaderRow,
 } from './lab-readings'
 export * from './dictation'
+export * from './consulta'
