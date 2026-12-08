@@ -101,7 +101,7 @@ export function ImageCropper({ page, label, rect, marked, disabled, onChange }: 
             step={1}
             disabled={disabled}
             value={Math.round(rect.top * 100)}
-            className="h-11 w-full accent-[#0B7A6E]"
+            className="h-11 w-full accent-os-accent"
             onChange={(event) => onChange(withEdge(rect, 'top', Number(event.target.value) / 100))}
           />
         </label>
@@ -115,7 +115,7 @@ export function ImageCropper({ page, label, rect, marked, disabled, onChange }: 
             step={1}
             disabled={disabled}
             value={Math.round((1 - rect.bottom) * 100)}
-            className="h-11 w-full accent-[#0B7A6E]"
+            className="h-11 w-full accent-os-accent"
             onChange={(event) => onChange(withEdge(rect, 'bottom', 1 - Number(event.target.value) / 100))}
           />
         </label>

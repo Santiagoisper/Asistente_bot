@@ -65,7 +65,7 @@ export function AnswerContent({ text, evidences, onFootnoteClick }: AnswerConten
           thead: ({ children }) => <thead className="bg-alphi-slate text-alphi-navy">{children}</thead>,
           th: ({ children }) => <th className="border-b border-alphi-border px-3 py-2 font-semibold">{children}</th>,
           td: ({ children }) => <td className="border-b border-alphi-border px-3 py-2 align-top">{children}</td>,
-          tr: ({ children }) => <tr className="last:[&>td]:border-b-0">{children}</tr>,
+          tr: ({ children }) => <tr className="[&>td]:last:border-b-0">{children}</tr>,
           ul: ({ children }) => <ul className="my-2 list-disc space-y-1 pl-5">{children}</ul>,
           ol: ({ children }) => <ol className="my-2 list-decimal space-y-1 pl-5">{children}</ol>,
           li: ({ children }) => <li className="leading-relaxed">{children}</li>,

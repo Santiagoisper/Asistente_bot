@@ -270,7 +270,7 @@ export function DocumentsStatusList({ items: initialItems, studyId }: DocumentsS
             <tbody className="divide-y divide-alphi-border">
               {sortedItems.map((item) => (
                 <tr key={item.documentId}>
-                  <td className="px-3 py-2 align-top text-alphi-navy break-words">{item.documentName}</td>
+                  <td className="px-3 py-2 align-top text-alphi-navy wrap-break-word">{item.documentName}</td>
                   <td className="px-3 py-2 align-top text-alphi-muted">{documentTypeLabel(item.documentType)}</td>
                   <td className="px-3 py-2 align-top">
                     {item.status === 'processing' || item.status === 'pending' ? (
@@ -289,7 +289,7 @@ export function DocumentsStatusList({ items: initialItems, studyId }: DocumentsS
                   <td className="px-3 py-2 align-top text-alphi-muted">{item.pageCount ?? '—'}</td>
                   <td className="px-3 py-2 align-top text-alphi-muted">
                     {item.errorMessage ? (
-                      <span className="break-words">{formatIngestionError(item.errorMessage)}</span>
+                      <span className="wrap-break-word">{formatIngestionError(item.errorMessage)}</span>
                     ) : (
                       '—'
                     )}

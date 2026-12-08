@@ -115,7 +115,7 @@ export default function TrustPage() {
         <ul className="mt-4 space-y-3 text-sm leading-relaxed text-alphi-navy/90">
           <li>
             <strong>Evoluciones y perfiles:</strong> cifrado field-level <strong>AES-256-GCM</strong>{' '}
-            at-rest con clave <code className="rounded bg-alphi-slate/50 px-1">PHI_ENCRYPTION_KEY</code>.
+            at-rest con clave <code className="rounded-sm bg-alphi-slate/50 px-1">PHI_ENCRYPTION_KEY</code>.
           </li>
           <li>
             <strong>En tránsito:</strong> TLS 1.2+ entre cliente, Vercel y proveedores.

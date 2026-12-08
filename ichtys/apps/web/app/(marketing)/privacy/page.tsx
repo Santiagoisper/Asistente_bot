@@ -62,7 +62,7 @@ export default function PrivacyPage() {
           <p className="mt-3">
             Los datos se conservan según contrato con el sponsor y política interna de retención.
             Purga disponible bajo solicitud del responsable del ensayo. Ver{' '}
-            <code className="rounded bg-alphi-slate/50 px-1 text-xs">DATA-RETENTION-POLICY</code>{' '}
+            <code className="rounded-sm bg-alphi-slate/50 px-1 text-xs">DATA-RETENTION-POLICY</code>{' '}
             (documento completo bajo NDA).
           </p>
         </section>

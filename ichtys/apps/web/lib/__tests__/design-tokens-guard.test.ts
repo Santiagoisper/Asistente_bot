@@ -3,12 +3,11 @@
  * que no existe en la paleta: Tailwind no generó nada, el botón quedó sin fondo y su
  * ícono blanco no se veía. Las pruebas de componentes pasaban porque miran el HTML, no
  * los colores. Esta prueba recorre el código y falla si aparece una clase de color
- * `alphi-*` u `os-*` que la configuración no define.
+ * `alphi-*` u `os-*` que la paleta (`@theme` de globals.css) no define.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import config from '../../tailwind.config'
 
 const ROOT = join(__dirname, '..', '..')
 const UTILITIES = ['bg', 'text', 'border', 'ring', 'outline', 'fill', 'stroke', 'from', 'to', 'via', 'divide', 'placeholder', 'decoration', 'accent', 'caret']
@@ -23,8 +22,9 @@ function files(dir: string): string[] {
 }
 
 describe('colores del sistema de diseño', () => {
-  const colors = (config.theme?.extend?.colors ?? {}) as Record<string, Record<string, string>>
-  const known = new Set(Object.entries(colors).flatMap(([family, shades]) => Object.keys(shades).map((shade) => `${family}-${shade}`)))
+  // Tailwind 4: la paleta vive en el bloque @theme de globals.css como `--color-<familia>-<tono>`.
+  const css = readFileSync(join(ROOT, 'app', 'globals.css'), 'utf8')
+  const known = new Set([...css.matchAll(/--color-((?:alphi|os)-[a-z]+)\s*:/g)].map((m) => m[1]!))
   const pattern = new RegExp(`(?:^|[\\s"'\`:])(?:${UTILITIES.join('|')})-((?:alphi|os)-[a-z]+)`, 'g')
 
   it('la paleta se pudo leer', () => {

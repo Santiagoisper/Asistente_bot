@@ -117,7 +117,7 @@ export default async function StudySpecPage({ params }: SpecPageProps) {
             {attemptExtractionWarnings.length > 0 && (
               <ul className="mt-2 list-disc space-y-0.5 pl-5 text-left text-sm text-alphi-muted">
                 {attemptExtractionWarnings.map((w, i) => (
-                  <li key={i} className="break-words">{w}</li>
+                  <li key={i} className="wrap-break-word">{w}</li>
                 ))}
               </ul>
             )}
@@ -186,7 +186,7 @@ export default async function StudySpecPage({ params }: SpecPageProps) {
             {attemptExtractionWarnings.length > 0 && (
               <ul className="mt-2 list-disc space-y-0.5 pl-5 text-alphi-muted">
                 {attemptExtractionWarnings.map((w, i) => (
-                  <li key={i} className="break-words">{w}</li>
+                  <li key={i} className="wrap-break-word">{w}</li>
                 ))}
               </ul>
             )}
@@ -218,7 +218,7 @@ export default async function StudySpecPage({ params }: SpecPageProps) {
           </p>
           <ul className="mt-2 list-disc space-y-0.5 pl-5 text-alphi-muted">
             {extractionWarnings.map((w, i) => (
-              <li key={i} className="break-words">{w}</li>
+              <li key={i} className="wrap-break-word">{w}</li>
             ))}
           </ul>
           <div className="mt-3">

@@ -171,14 +171,14 @@ export function DictatedSegments({
                   onClick={() => void toggle(index, segment)}
                   disabled={busy !== null}
                   aria-label={`${playing === index ? 'Detener' : 'Escuchar'} el tramo del minuto ${segmentClock(segment.startMs)}`}
-                  className="shrink-0 rounded border border-alphi-border px-2 py-0.5 font-semibold text-alphi-navy disabled:opacity-50"
+                  className="shrink-0 rounded-sm border border-alphi-border px-2 py-0.5 font-semibold text-alphi-navy disabled:opacity-50"
                 >
                   {busy === index ? 'Cargando…' : playing === index ? 'Detener' : 'Escuchar'}
                 </button>
                 <span className="shrink-0 tabular-nums">{segmentClock(segment.startMs)}</span>
                 <span className="text-alphi-navy">
                   {segment.text}
-                  {repeated ? <span className="ml-2 rounded bg-amber-50 px-1.5 py-0.5 text-amber-900">Posible repetición del transcriptor</span> : null}
+                  {repeated ? <span className="ml-2 rounded-sm bg-amber-50 px-1.5 py-0.5 text-amber-900">Posible repetición del transcriptor</span> : null}
                 </span>
               </li>
             )

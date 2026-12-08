@@ -23,7 +23,7 @@ import {
 import { initialSampleDateField, sampleDateDecision, sampleDateHelp, sampleDateMax } from '../../lib/labs/sample-date-field'
 
 const focusRing =
-  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent'
+  'focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent'
 const inputClass = `min-h-11 w-full min-w-0 rounded-lg border border-alphi-border bg-white px-2.5 text-sm text-os-ink ${focusRing}`
 const pillBase = 'inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold'
 
@@ -216,7 +216,7 @@ export function LabReviewClient({ studyId, subjectId, reportId, subjectCode, stu
   }
 
   return (
-    <div ref={topRef} tabIndex={-1} className="mx-auto flex max-w-7xl scroll-mt-24 flex-col gap-5 outline-none">
+    <div ref={topRef} tabIndex={-1} className="mx-auto flex max-w-7xl scroll-mt-24 flex-col gap-5 outline-hidden">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-sm text-os-subtle">
@@ -329,7 +329,7 @@ export function LabReviewClient({ studyId, subjectId, reportId, subjectCode, stu
                 key={index}
                 className={`whitespace-pre-wrap rounded px-2 ${
                   focusedLine === index
-                    ? 'bg-[#FFF1D6] outline outline-2 outline-[#B7791F]'
+                    ? 'bg-[#FFF1D6] outline-solid outline-2 outline-[#B7791F]'
                     : unparsed.has(index)
                       ? 'border-l-4 border-[#B7791F] bg-white'
                       : ''
@@ -499,7 +499,7 @@ export function LabReviewClient({ studyId, subjectId, reportId, subjectCode, stu
                   <label className="flex cursor-pointer items-start gap-2">
                     <input
                       type="checkbox"
-                      className={`mt-0.5 h-5 w-5 shrink-0 accent-[#0B7A6E] ${focusRing}`}
+                      className={`mt-0.5 h-5 w-5 shrink-0 accent-os-accent ${focusRing}`}
                       checked={sampleDate.unknown}
                       disabled={phase === 'saving'}
                       onChange={(event) => setSampleDate((current) => ({ ...current, unknown: event.target.checked }))}
@@ -512,7 +512,7 @@ export function LabReviewClient({ studyId, subjectId, reportId, subjectCode, stu
                 </div>
                 {fromImage ? (
                   <label className="flex max-w-sm cursor-pointer items-start gap-2 text-sm text-os-ink">
-                    <input type="checkbox" className={`mt-0.5 h-5 w-5 shrink-0 accent-[#0B7A6E] ${focusRing}`} checked={compared} disabled={phase === 'saving'} onChange={(event) => setCompared(event.target.checked)} />
+                    <input type="checkbox" className={`mt-0.5 h-5 w-5 shrink-0 accent-os-accent ${focusRing}`} checked={compared} disabled={phase === 'saving'} onChange={(event) => setCompared(event.target.checked)} />
                     <span>Comparé cada valor con la imagen del informe.</span>
                   </label>
                 ) : null}

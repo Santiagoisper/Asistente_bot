@@ -143,8 +143,8 @@ export default async function AdminPage() {
               {recentAudit.map((entry) => (
                 <tr key={entry.id}>
                   <td className="px-3 py-2 align-top text-alphi-navy">{formatDateTimeWithZone(entry.createdAt, timeZone)}</td>
-                  <td className="px-3 py-2 align-top text-alphi-navy break-words">{entry.action}</td>
-                  <td className="px-3 py-2 align-top text-alphi-muted break-words">{entry.resourceType ?? '—'}:{entry.resourceId ?? '—'}</td>
+                  <td className="px-3 py-2 align-top text-alphi-navy wrap-break-word">{entry.action}</td>
+                  <td className="px-3 py-2 align-top text-alphi-muted wrap-break-word">{entry.resourceType ?? '—'}:{entry.resourceId ?? '—'}</td>
                 </tr>
               ))}
             </tbody>

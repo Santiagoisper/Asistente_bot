@@ -27,9 +27,9 @@ interface Option {
 }
 
 const fieldClass =
-  'min-h-11 w-full rounded-lg border border-alphi-border bg-white px-3 text-sm text-os-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent disabled:bg-os-ground'
+  'min-h-11 w-full rounded-lg border border-alphi-border bg-white px-3 text-sm text-os-ink focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent disabled:bg-os-ground'
 const secondaryButtonClass =
-  'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-os-accent bg-white px-4 text-sm font-semibold text-os-accentdim hover:bg-os-tint disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent'
+  'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-os-accent bg-white px-4 text-sm font-semibold text-os-accentdim hover:bg-os-tint disabled:opacity-50 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent'
 
 function isSubjectList(value: unknown): value is Array<{ id: string; subjectCode: string }> {
   return (
@@ -260,7 +260,7 @@ export function LabUploadForm({ studies, evidenceKept = true }: { studies: Study
             {adding && !noSubjects ? (
               <button
                 type="button"
-                className="min-h-11 rounded-lg px-3 text-sm font-semibold text-os-subtle hover:text-os-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent"
+                className="min-h-11 rounded-lg px-3 text-sm font-semibold text-os-subtle hover:text-os-ink focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent"
                 onClick={() => {
                   setAdding(false)
                   setNewCode('')
@@ -290,7 +290,7 @@ export function LabUploadForm({ studies, evidenceKept = true }: { studies: Study
             key={id}
             type="button"
             aria-pressed={mode === id}
-            className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent ${
+            className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 text-sm font-semibold focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent ${
               mode === id ? 'bg-white text-os-accentdim shadow-alphi-card' : 'text-os-subtle hover:text-os-ink'
             }`}
             onClick={() => {
@@ -310,7 +310,7 @@ export function LabUploadForm({ studies, evidenceKept = true }: { studies: Study
         <>
       <label
             htmlFor={`${formId}-file`}
-            className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-[#9CC9C1] bg-[#F2FAF8] px-4 py-8 text-center focus-within:outline focus-within:outline-2 focus-within:outline-os-accent"
+            className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-[#9CC9C1] bg-[#F2FAF8] px-4 py-8 text-center focus-within:outline-solid focus-within:outline-2 focus-within:outline-os-accent"
           >
             <Upload aria-hidden="true" className="h-8 w-8 text-os-accent" strokeWidth={1.75} />
             <span className="text-sm font-semibold text-os-ink">{file ? file.name : 'Elegí el PDF del laboratorio'}</span>
@@ -341,7 +341,7 @@ export function LabUploadForm({ studies, evidenceKept = true }: { studies: Study
                 type="submit"
                 disabled={!ready}
                 aria-describedby={missing.length > 0 ? `${formId}-missing` : undefined}
-                className="inline-flex min-h-11 items-center justify-center rounded-lg bg-os-accent px-5 text-sm font-semibold text-white hover:bg-os-accentdim disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent"
+                className="inline-flex min-h-11 items-center justify-center rounded-lg bg-os-accent px-5 text-sm font-semibold text-white hover:bg-os-accentdim disabled:opacity-50 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent"
               >
                 {busy ? 'Leyendo el estudio…' : 'Leer el estudio'}
               </button>

@@ -687,7 +687,7 @@ function MedicalChip({ ann }: { ann: MedicalAnnotation }) {
     >
       <span
         className={[
-          'inline-block rounded-sm px-1 py-px text-[8px] font-bold uppercase tracking-wide',
+          'inline-block rounded-xs px-1 py-px text-[8px] font-bold uppercase tracking-wide',
           isSnomed ? 'bg-alphi-teal/20 text-alphi-teal' : 'bg-alphi-sage/25 text-alphi-sage',
         ].join(' ')}
       >

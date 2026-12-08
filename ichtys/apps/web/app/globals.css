@@ -1,6 +1,138 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+@theme {
+  --font-sans:
+    var(--font-sans), ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, Segoe UI, Roboto, sans-serif;
+
+  --color-alphi-navy: #0d1f3c;
+  --color-alphi-navydim: #162847;
+  --color-alphi-teal: #0891b2;
+  --color-alphi-teallit: #e0f2fe;
+  --color-alphi-sage: #059669;
+  --color-alphi-amber: #d97706;
+  --color-alphi-rose: #dc2626;
+  --color-alphi-slate: #f8fafc;
+  --color-alphi-border: #e2e8f0;
+  --color-alphi-muted: #64748b;
+
+  --color-os-accent: #0b7a6e;
+  --color-os-accentdim: #084f48;
+  --color-os-tint: #ddf3ee;
+  --color-os-ground: #f5f8f8;
+  --color-os-ink: #0d1f3c;
+  --color-os-subtle: #475569;
+
+  --shadow-alphi-card:
+    0 1px 3px 0 rgba(13, 31, 60, 0.08), 0 1px 2px -1px rgba(13, 31, 60, 0.06);
+  --shadow-alphi-panel:
+    0 4px 6px -1px rgba(13, 31, 60, 0.1), 0 2px 4px -2px rgba(13, 31, 60, 0.06);
+  --shadow-alphi-modal:
+    0 20px 25px -5px rgba(13, 31, 60, 0.15),
+    0 8px 10px -6px rgba(13, 31, 60, 0.1);
+
+  --animate-pulse-dot: pulseDot 1.4s ease-in-out infinite;
+  --animate-fade-in: fadeIn 0.2s ease-out;
+  --animate-slide-up: slideUp 0.25s ease-out;
+
+  @keyframes pulseDot {
+    0%,
+    80%,
+    100% {
+      opacity: 0.2;
+      transform: scale(0.8);
+    }
+    40% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
+
+/* ─── ALPHI Component Utilities ─────────────────────────────────────────── */
+
+@utility alphi-card {
+  /* Card base */
+  @apply bg-white rounded-xl border border-alphi-border shadow-alphi-card;
+}
+
+@utility alphi-btn-primary {
+  /* Primary button */
+  @apply inline-flex items-center gap-2 bg-alphi-navy text-white text-sm font-semibold
+           px-4 py-2 rounded-lg hover:bg-alphi-navydim active:scale-[0.98]
+           disabled:opacity-40 disabled:cursor-not-allowed
+           transition-all duration-150;
+}
+
+@utility alphi-btn-secondary {
+  /* Secondary button */
+  @apply inline-flex items-center gap-2 bg-white text-alphi-navy text-sm font-medium
+           px-4 py-2 rounded-lg border border-alphi-border
+           hover:bg-alphi-slate active:scale-[0.98]
+           disabled:opacity-40 disabled:cursor-not-allowed
+           transition-all duration-150;
+}
+
+@utility alphi-btn-ghost {
+  /* Ghost button */
+  @apply inline-flex items-center gap-1.5 text-alphi-muted text-sm font-medium
+           px-3 py-1.5 rounded-lg hover:bg-alphi-slate hover:text-alphi-navy
+           transition-all duration-150;
+}
+
+@utility alphi-input {
+  /* Input */
+  @apply w-full bg-white border border-alphi-border rounded-lg px-3 py-2
+           text-sm text-alphi-navy placeholder:text-alphi-muted/60
+           outline-hidden focus:ring-2 focus:ring-alphi-teal/30 focus:border-alphi-teal
+           transition-all duration-150;
+}
+
+@utility alphi-label {
+  /* Section label */
+  @apply text-xs font-semibold uppercase tracking-widest text-alphi-muted;
+}
+
+@utility alphi-pill {
+  /* Pill / status badge */
+  @apply inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold;
+}
 
 /* ─── ALPHI Design Tokens ──────────────────────────────────────────────── */
 @layer base {
@@ -38,57 +170,6 @@
   *::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 99px; }
 }
 
-/* ─── ALPHI Component Utilities ─────────────────────────────────────────── */
-@layer components {
-
-  /* Card base */
-  .alphi-card {
-    @apply bg-white rounded-xl border border-alphi-border shadow-alphi-card;
-  }
-
-  /* Primary button */
-  .alphi-btn-primary {
-    @apply inline-flex items-center gap-2 bg-alphi-navy text-white text-sm font-semibold
-           px-4 py-2 rounded-lg hover:bg-alphi-navydim active:scale-[0.98]
-           disabled:opacity-40 disabled:cursor-not-allowed
-           transition-all duration-150;
-  }
-
-  /* Secondary button */
-  .alphi-btn-secondary {
-    @apply inline-flex items-center gap-2 bg-white text-alphi-navy text-sm font-medium
-           px-4 py-2 rounded-lg border border-alphi-border
-           hover:bg-alphi-slate active:scale-[0.98]
-           disabled:opacity-40 disabled:cursor-not-allowed
-           transition-all duration-150;
-  }
-
-  /* Ghost button */
-  .alphi-btn-ghost {
-    @apply inline-flex items-center gap-1.5 text-alphi-muted text-sm font-medium
-           px-3 py-1.5 rounded-lg hover:bg-alphi-slate hover:text-alphi-navy
-           transition-all duration-150;
-  }
-
-  /* Input */
-  .alphi-input {
-    @apply w-full bg-white border border-alphi-border rounded-lg px-3 py-2
-           text-sm text-alphi-navy placeholder:text-alphi-muted/60
-           outline-none focus:ring-2 focus:ring-alphi-teal/30 focus:border-alphi-teal
-           transition-all duration-150;
-  }
-
-  /* Section label */
-  .alphi-label {
-    @apply text-xs font-semibold uppercase tracking-widest text-alphi-muted;
-  }
-
-  /* Pill / status badge */
-  .alphi-pill {
-    @apply inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold;
-  }
-}
-
 /* ─── Typing dots ────────────────────────────────────────────────────────── */
 .alphi-typing-dot {
   width: 6px;
@@ -107,7 +188,7 @@
 
 /* ─── Footnote superscript links ─────────────────────────────────────────── */
 .alphi-footnote {
-  @apply inline-flex items-center justify-center w-4 h-4 rounded
+  @apply inline-flex items-center justify-center w-4 h-4 rounded-sm
          bg-alphi-teal/10 text-alphi-teal text-[10px] font-bold
          cursor-pointer hover:bg-alphi-teal/20 transition-colors
          align-super leading-none ml-0.5;

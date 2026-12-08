@@ -225,7 +225,7 @@ function CriteriaCard({
         {/* Numeraciones compuestas ("3 [Participantes con T2D - bullet 1]") deben envolver dentro del badge, no desbordarlo. */}
         <span
           title={criterion.number}
-          className="shrink-0 mt-0.5 inline-flex min-h-6 min-w-7 max-w-[6.5rem] items-center justify-center whitespace-normal break-words rounded bg-alphi-slate px-1.5 py-0.5 text-center font-mono text-[11px] font-semibold leading-tight text-alphi-muted"
+          className="shrink-0 mt-0.5 inline-flex min-h-6 min-w-7 max-w-26 items-center justify-center whitespace-normal wrap-break-word rounded-sm bg-alphi-slate px-1.5 py-0.5 text-center font-mono text-[11px] font-semibold leading-tight text-alphi-muted"
         >
           {criterion.number}
         </span>
@@ -239,7 +239,7 @@ function CriteriaCard({
               rows={Math.max(3, Math.ceil(draftText.length / 80))}
               className={[
                 'w-full rounded-md border px-3 py-2 text-sm leading-relaxed text-alphi-navy',
-                'border-alphi-teal/40 bg-white focus:border-alphi-teal focus:outline-none',
+                'border-alphi-teal/40 bg-white focus:border-alphi-teal focus:outline-hidden',
                 'resize-y placeholder:text-alphi-muted',
               ].join(' ')}
               autoFocus
@@ -250,7 +250,7 @@ function CriteriaCard({
               }}
             />
           ) : (
-            <p className="text-sm leading-relaxed text-alphi-navy break-words">{displayText}</p>
+            <p className="text-sm leading-relaxed text-alphi-navy wrap-break-word">{displayText}</p>
           )}
 
           {/* Error message */}
@@ -486,7 +486,7 @@ function EndpointRow({
                   rows={Math.max(2, Math.ceil(draftObjective.length / 80))}
                   disabled={saving}
                   autoFocus
-                  className="w-full rounded-md border border-alphi-teal/40 bg-white px-3 py-2 text-sm leading-relaxed text-alphi-navy focus:border-alphi-teal focus:outline-none resize-y"
+                  className="w-full rounded-md border border-alphi-teal/40 bg-white px-3 py-2 text-sm leading-relaxed text-alphi-navy focus:border-alphi-teal focus:outline-hidden resize-y"
                   onKeyDown={(e) => { if (e.key === 'Escape') handleCancel() }}
                 />
               </div>
@@ -497,7 +497,7 @@ function EndpointRow({
                   onChange={(e) => setDraftEndpoint(e.target.value)}
                   rows={Math.max(2, Math.ceil(draftEndpoint.length / 80))}
                   disabled={saving}
-                  className="w-full rounded-md border border-alphi-teal/40 bg-white px-3 py-2 text-sm leading-relaxed text-alphi-navy focus:border-alphi-teal focus:outline-none resize-y"
+                  className="w-full rounded-md border border-alphi-teal/40 bg-white px-3 py-2 text-sm leading-relaxed text-alphi-navy focus:border-alphi-teal focus:outline-hidden resize-y"
                   onKeyDown={(e) => { if (e.key === 'Escape') handleCancel() }}
                 />
               </div>
@@ -524,8 +524,8 @@ function EndpointRow({
         </>
       ) : (
         <>
-          <td className="px-4 py-3 align-top text-alphi-navy leading-relaxed break-words">{endpoint.objective}</td>
-          <td className="px-4 py-3 align-top text-alphi-muted leading-relaxed break-words">{endpoint.endpoint}</td>
+          <td className="px-4 py-3 align-top text-alphi-navy leading-relaxed wrap-break-word">{endpoint.objective}</td>
+          <td className="px-4 py-3 align-top text-alphi-muted leading-relaxed wrap-break-word">{endpoint.endpoint}</td>
         </>
       )}
 
@@ -703,7 +703,7 @@ function VisitRow({
                 onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))}
                 disabled={saving}
                 autoFocus
-                className="w-full rounded-md border border-alphi-teal/40 bg-white px-3 py-1.5 text-sm text-alphi-navy focus:border-alphi-teal focus:outline-none"
+                className="w-full rounded-md border border-alphi-teal/40 bg-white px-3 py-1.5 text-sm text-alphi-navy focus:border-alphi-teal focus:outline-hidden"
                 onKeyDown={(e) => { if (e.key === 'Escape') handleCancel() }}
               />
             </div>
@@ -715,7 +715,7 @@ function VisitRow({
                 onChange={(e) => setDraft((d) => ({ ...d, label: e.target.value }))}
                 disabled={saving}
                 placeholder="Ej: Semana 12"
-                className="w-full rounded-md border border-alphi-border bg-white px-3 py-1.5 text-sm text-alphi-navy focus:border-alphi-teal focus:outline-none"
+                className="w-full rounded-md border border-alphi-border bg-white px-3 py-1.5 text-sm text-alphi-navy focus:border-alphi-teal focus:outline-hidden"
               />
             </div>
             <div>
@@ -726,7 +726,7 @@ function VisitRow({
                 onChange={(e) => setDraft((d) => ({ ...d, day: e.target.value }))}
                 disabled={saving}
                 placeholder="Ej: 1, -28"
-                className="w-full rounded-md border border-alphi-border bg-white px-3 py-1.5 font-mono text-sm text-alphi-navy focus:border-alphi-teal focus:outline-none"
+                className="w-full rounded-md border border-alphi-border bg-white px-3 py-1.5 font-mono text-sm text-alphi-navy focus:border-alphi-teal focus:outline-hidden"
               />
             </div>
             <VisitWindowFields
@@ -745,7 +745,7 @@ function VisitRow({
                 rows={3}
                 disabled={saving}
                 placeholder="Signos vitales, Analítica de laboratorio, ECG"
-                className="w-full rounded-md border border-alphi-border bg-white px-3 py-2 text-sm leading-relaxed text-alphi-navy focus:border-alphi-teal focus:outline-none resize-y"
+                className="w-full rounded-md border border-alphi-border bg-white px-3 py-2 text-sm leading-relaxed text-alphi-navy focus:border-alphi-teal focus:outline-hidden resize-y"
               />
             </div>
           </div>
@@ -780,7 +780,7 @@ function VisitRow({
     >
       <td className="px-4 py-3 align-top">
         <div className="flex items-start gap-2">
-          <span className="font-semibold text-alphi-navy break-words">{visit.name}</span>
+          <span className="font-semibold text-alphi-navy wrap-break-word">{visit.name}</span>
           {isDraft && (
             <button
               onClick={handleEditStart}
@@ -796,7 +796,7 @@ function VisitRow({
           )}
         </div>
       </td>
-      <td className="px-4 py-3 align-top text-alphi-muted break-words">{visit.label ?? <span className="text-alphi-border">—</span>}</td>
+      <td className="px-4 py-3 align-top text-alphi-muted wrap-break-word">{visit.label ?? <span className="text-alphi-border">—</span>}</td>
       <td className="px-4 py-3 align-top font-mono text-alphi-muted">
         {visit.day !== null && visit.day !== undefined ? visit.day : <span className="text-alphi-border">—</span>}
       </td>
@@ -807,7 +807,7 @@ function VisitRow({
         {visit.procedures.length > 0 ? (
           <div className="flex flex-wrap gap-1">
             {visit.procedures.map((p, j) => (
-              <span key={j} className="inline-block rounded bg-alphi-slate px-1.5 py-0.5 text-[11px] text-alphi-muted break-words">
+              <span key={j} className="inline-block rounded-sm bg-alphi-slate px-1.5 py-0.5 text-[11px] text-alphi-muted wrap-break-word">
                 {p}
               </span>
             ))}
@@ -1033,7 +1033,7 @@ function VisitsDiffSection({ diffs }: { diffs: VisitDiff[] }) {
                     <span
                       key={i}
                       className={[
-                        'inline-block rounded px-1.5 py-0.5 text-[11px]',
+                        'inline-block rounded-sm px-1.5 py-0.5 text-[11px]',
                         p.diffType === 'added'   ? 'bg-emerald-100 text-alphi-sage'  : '',
                         p.diffType === 'removed' ? 'bg-red-100 text-alphi-rose line-through' : '',
                       ].join(' ')}
@@ -1132,7 +1132,7 @@ function SpecDiffPanel({
         <select
           value={compareId}
           onChange={(e) => { setCompareId(e.target.value); setDiff(null) }}
-          className="rounded-md border border-alphi-border bg-white px-3 py-1.5 text-sm text-alphi-navy focus:border-alphi-teal focus:outline-none"
+          className="rounded-md border border-alphi-border bg-white px-3 py-1.5 text-sm text-alphi-navy focus:border-alphi-teal focus:outline-hidden"
         >
           {versions.map((v) => (
             <option key={v.id} value={v.id}>

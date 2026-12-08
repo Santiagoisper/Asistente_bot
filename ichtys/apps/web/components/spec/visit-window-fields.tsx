@@ -66,7 +66,7 @@ export function VisitWindowFields({
             disabled={disabled}
             placeholder="2"
             onChange={(e) => onChange({ before: e.target.value, after })}
-            className="mt-1 w-full rounded-md border border-alphi-border bg-white px-3 py-1.5 font-mono text-sm text-alphi-navy focus:border-alphi-teal focus:outline-none"
+            className="mt-1 w-full rounded-md border border-alphi-border bg-white px-3 py-1.5 font-mono text-sm text-alphi-navy focus:border-alphi-teal focus:outline-hidden"
           />
         </label>
         <label className="flex-1 text-[10px] uppercase tracking-wide text-alphi-muted">
@@ -79,7 +79,7 @@ export function VisitWindowFields({
             disabled={disabled}
             placeholder="3"
             onChange={(e) => onChange({ before, after: e.target.value })}
-            className="mt-1 w-full rounded-md border border-alphi-border bg-white px-3 py-1.5 font-mono text-sm text-alphi-navy focus:border-alphi-teal focus:outline-none"
+            className="mt-1 w-full rounded-md border border-alphi-border bg-white px-3 py-1.5 font-mono text-sm text-alphi-navy focus:border-alphi-teal focus:outline-hidden"
           />
         </label>
         <button

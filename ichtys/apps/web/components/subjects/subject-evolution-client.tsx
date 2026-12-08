@@ -131,7 +131,7 @@ function ConfidenceBadge({ level }: { level?: FieldConfidenceLevel }) {
   if (!level) return null
   return (
     <span
-      className={`ml-2 inline-flex rounded px-1.5 py-0.5 text-[10px] font-semibold ${CONFIDENCE_STYLES[level]}`}
+      className={`ml-2 inline-flex rounded-sm px-1.5 py-0.5 text-[10px] font-semibold ${CONFIDENCE_STYLES[level]}`}
       title={`Confianza de extracción: ${CONFIDENCE_LABELS[level]}`}
     >
       {CONFIDENCE_LABELS[level]}
@@ -819,12 +819,12 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
       )}
 
       {audioNotice ? (
-        <p role="status" className="rounded border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">{audioNotice}</p>
+        <p role="status" className="rounded-sm border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">{audioNotice}</p>
       ) : null}
 
       {/* Mientras se vuelve a leer después de una declaración no se afirma que falló. */}
       {screeningNotRead && !voidBusy ? (
-        <p role="alert" className="rounded border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">{SCREENING_NOT_READ}</p>
+        <p role="alert" className="rounded-sm border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">{SCREENING_NOT_READ}</p>
       ) : null}
 
       {error && (
@@ -903,7 +903,7 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
               <div
                 role="note"
                 data-testid="protocolo-sin-aprobar"
-                className="rounded border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900"
+                className="rounded-sm border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900"
               >
                 <p className="font-medium">{specPendingNotice}</p>
                 <a href={`/studies/${studyId}/spec`} className="mt-2 inline-block font-semibold underline">
@@ -921,13 +921,13 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
             {specNotice ? (
               <p
                 role="note"
-                className="mb-3 rounded border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900"
+                className="mb-3 rounded-sm border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900"
               >
                 {specNotice}
               </p>
             ) : null}
             {newerDraft ? (
-              <p role="note" data-testid="borrador-mas-nuevo" className="mb-3 rounded border border-alphi-border bg-white px-3 py-2 text-xs text-alphi-muted">
+              <p role="note" data-testid="borrador-mas-nuevo" className="mb-3 rounded-sm border border-alphi-border bg-white px-3 py-2 text-xs text-alphi-muted">
                 {newerDraft}{' '}
                 <a href={`/studies/${studyId}/spec`} className="font-semibold underline">Ver el protocolo extraído</a>
               </p>
@@ -939,7 +939,7 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
               {assessments.map((a) => (
                 <li
                   key={`${a.kind}-${a.criterionNumber}`}
-                  className={`rounded border px-3 py-2 text-xs ${STATUS_STYLES[a.status]}`}
+                  className={`rounded-sm border px-3 py-2 text-xs ${STATUS_STYLES[a.status]}`}
                 >
                   <p className="font-semibold">
                     {a.kind === 'inclusion' ? 'Inclusión' : 'Exclusión'} #{a.criterionNumber} — {criterionStatusLabel(a.kind, a.status)}
@@ -996,7 +996,7 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
                   onConfirm={(confirmation) => void handleVoid(evo.id, confirmation)}
                 />
                 {voidsNotReread.includes(evo.id) && !voidBusy ? (
-                  <p role="alert" className="mt-2 rounded border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">{VOID_HISTORY_NOT_REREAD}</p>
+                  <p role="alert" className="mt-2 rounded-sm border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">{VOID_HISTORY_NOT_REREAD}</p>
                 ) : null}
                 <EvolutionAudios
                   studyId={studyId}

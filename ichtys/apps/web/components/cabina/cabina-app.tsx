@@ -11,7 +11,7 @@ import { unresolvedKeys } from '../../lib/cabina/origen'
 import { addDays, diffDays, parseISODate, planVisit, startOfDay, toISODate, type VisitPlan } from '../../lib/cabina/schedule'
 import type { PatientConditions, PatientDef, SheetSection, VisitDef } from '../../lib/cabina/types'
 
-const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F5E73]'
+const focusRing = 'focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F5E73]'
 const fieldClass = `min-h-11 w-full rounded-lg border border-alphi-border bg-white px-3 text-base text-alphi-navy ${focusRing}`
 const cardClass = 'rounded-2xl border border-alphi-border bg-white p-5 shadow-alphi-card'
 const dateFormat = new Intl.DateTimeFormat('es-AR', { weekday: 'short', day: 'numeric', month: 'short' })
@@ -704,7 +704,7 @@ function ConditionTags({ item }: { item: SheetItem }) {
   return (
     <>
       {item.procedure.conditions.map((condition) => (
-        <span key={condition.key} className="ml-1 inline-block rounded bg-[#ECE6F7] px-1.5 py-0.5 text-[11px] font-semibold text-[#4A2F87]">
+        <span key={condition.key} className="ml-1 inline-block rounded-sm bg-[#ECE6F7] px-1.5 py-0.5 text-[11px] font-semibold text-[#4A2F87]">
           {condition.expr}
         </span>
       ))}

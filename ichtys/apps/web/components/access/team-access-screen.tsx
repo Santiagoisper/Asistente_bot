@@ -310,7 +310,7 @@ function MemberRow({
                 aria-label={`Quitar ${FUNCTION_LABELS[fn]}`}
                 disabled={isBusy}
                 onClick={() => onAction({ kind: 'revoke-function', userId: person.userId, functionKey: fn })}
-                className="rounded px-1 text-alphi-muted hover:bg-alphi-teal/20 hover:text-alphi-teal"
+                className="rounded-sm px-1 text-alphi-muted hover:bg-alphi-teal/20 hover:text-alphi-teal"
               >
                 ×
               </button>
@@ -343,7 +343,7 @@ function MemberRow({
               aria-label={`Función para ${person.name}`}
               value={selectedFunction}
               onChange={(e) => setSelectedFunction(e.target.value as MemberFunction | '')}
-              className="rounded border border-alphi-border bg-white px-2 py-1 text-xs text-alphi-navy"
+              className="rounded-sm border border-alphi-border bg-white px-2 py-1 text-xs text-alphi-navy"
             >
               <option value="">Elegir función…</option>
               {assignableFunctions.map((fn) => (
@@ -391,7 +391,7 @@ function MemberRow({
                   type="button"
                   disabled={isBusy}
                   onClick={() => onAction({ kind: 'revoke-membership', userId: person.userId, studyId: membership.studyId })}
-                  className="rounded px-2 py-0.5 text-alphi-muted hover:bg-alphi-rose/10 hover:text-alphi-rose"
+                  className="rounded-sm px-2 py-0.5 text-alphi-muted hover:bg-alphi-rose/10 hover:text-alphi-rose"
                 >
                   Quitar acceso
                 </button>
@@ -410,7 +410,7 @@ function MemberRow({
                 aria-label={`Estudio para ${person.name}`}
                 value={selectedStudy}
                 onChange={(e) => setSelectedStudy(e.target.value)}
-                className="rounded border border-alphi-border bg-white px-2 py-1 text-xs text-alphi-navy"
+                className="rounded-sm border border-alphi-border bg-white px-2 py-1 text-xs text-alphi-navy"
               >
                 <option value="">Elegir estudio…</option>
                 {studies.map((study) => (
@@ -425,7 +425,7 @@ function MemberRow({
                 onChange={(e) => setStudyLabel(e.target.value)}
                 maxLength={60}
                 placeholder="Etiqueta (PI, Sub-PI…)"
-                className="w-40 rounded border border-alphi-border bg-white px-2 py-1 text-xs text-alphi-navy"
+                className="w-40 rounded-sm border border-alphi-border bg-white px-2 py-1 text-xs text-alphi-navy"
               />
               <input
                 type="date"
@@ -435,7 +435,7 @@ function MemberRow({
                 min={isoDate(1)}
                 max={isoDate(MONITOR_MEMBERSHIP_MAX_DAYS)}
                 required={monitorNeedsExpiry || undefined}
-                className="rounded border border-alphi-border bg-white px-2 py-1 text-xs text-alphi-navy"
+                className="rounded-sm border border-alphi-border bg-white px-2 py-1 text-xs text-alphi-navy"
               />
               <button
                 type="button"

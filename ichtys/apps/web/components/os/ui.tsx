@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import type { StatusTone } from '../../lib/os/module-status'
 
 export const focusRing =
-  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent'
+  'focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent'
 
 export const cardClass = 'rounded-2xl border border-alphi-border bg-white p-5 shadow-alphi-card'
 

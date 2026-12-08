@@ -100,7 +100,7 @@ export default async function LaboratoriosPage() {
                     <td className="px-3 py-3 text-right">
                       <Link
                         href={`/studies/${report.studyId}/subjects/${report.subjectId}/labs/${report.reportId}`}
-                        className="inline-flex min-h-11 items-center rounded-lg bg-os-accent px-4 text-sm font-semibold text-white hover:bg-os-accentdim focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent"
+                        className="inline-flex min-h-11 items-center rounded-lg bg-os-accent px-4 text-sm font-semibold text-white hover:bg-os-accentdim focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent"
                       >
                         Revisar
                       </Link>
@@ -139,7 +139,7 @@ export default async function LaboratoriosPage() {
                     <td className="px-3 py-3 text-right">
                       <Link
                         href={`/studies/${row.studyId}/subjects/${row.subjectId}`}
-                        className="inline-flex min-h-11 items-center rounded-lg border-[1.5px] border-os-accent px-4 text-sm font-semibold text-os-accentdim hover:bg-os-tint focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent"
+                        className="inline-flex min-h-11 items-center rounded-lg border-[1.5px] border-os-accent px-4 text-sm font-semibold text-os-accentdim hover:bg-os-tint focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent"
                       >
                         Revisar
                       </Link>

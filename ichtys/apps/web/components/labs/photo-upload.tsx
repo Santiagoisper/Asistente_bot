@@ -28,7 +28,7 @@ interface Props {
 }
 
 const buttonClass =
-  'inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border-[1.5px] border-os-accent bg-white px-4 text-sm font-semibold text-os-accentdim hover:bg-os-tint focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-os-accent'
+  'inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border-[1.5px] border-os-accent bg-white px-4 text-sm font-semibold text-os-accentdim hover:bg-os-tint focus-within:outline-solid focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-os-accent'
 
 /**
  * Carga de un informe como foto o escaneo. Cada hoja se recorta acá, en el
@@ -186,7 +186,7 @@ export function PhotoUpload({ target, missingTarget, evidenceKept }: Props) {
                 <button
                   type="button"
                   disabled={busy}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-[#8C1D3A] hover:bg-[#FBE3E7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-[#8C1D3A] hover:bg-[#FBE3E7] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent"
                   onClick={() => remove(sheet.page.id)}
                 >
                   <Trash2 aria-hidden="true" className="h-4 w-4" />
@@ -205,7 +205,7 @@ export function PhotoUpload({ target, missingTarget, evidenceKept }: Props) {
               <label className="flex cursor-pointer items-start gap-2 text-sm text-os-ink">
                 <input
                   type="checkbox"
-                  className="mt-0.5 h-5 w-5 shrink-0 accent-[#0B7A6E] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent"
+                  className="mt-0.5 h-5 w-5 shrink-0 accent-os-accent focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent"
                   checked={sheet.whole}
                   disabled={busy}
                   onChange={(event) => change(sheet.page.id, { whole: event.target.checked })}
@@ -232,7 +232,7 @@ export function PhotoUpload({ target, missingTarget, evidenceKept }: Props) {
             type="button"
             disabled={!ready}
             aria-describedby={missing.length > 0 ? `${id}-missing` : undefined}
-            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-os-accent px-5 text-sm font-semibold text-white hover:bg-os-accentdim disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent"
+            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-os-accent px-5 text-sm font-semibold text-white hover:bg-os-accentdim disabled:opacity-50 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent"
             onClick={() => void submit()}
           >
             {busy ? 'Leyendo el estudio…' : 'Leer el estudio'}

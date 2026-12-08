@@ -399,7 +399,7 @@ export function DictationPanel({ subjectCode, onDraft, onDiscard, resetSignal }:
                 {takesNotice({ takes, tooLarge, retentionDays: DICTATION_AUDIO_RETENTION_DAYS })}
               </p>
               {draft.repetitions.length > 0 ? (
-                <div role="alert" className="rounded border border-alphi-rose bg-red-50 px-3 py-2 text-xs text-red-900">
+                <div role="alert" className="rounded-sm border border-alphi-rose bg-red-50 px-3 py-2 text-xs text-red-900">
                   <p className="font-semibold">El transcriptor se trabó y repitió una frase. Dejé una sola vez; en ese tramo puede faltar lo que dijiste. Escuchá la grabación y completalo:</p>
                   <ul className="mt-1 list-disc space-y-1 pl-5">
                     {draft.repetitions.map((repetition, index) => (
