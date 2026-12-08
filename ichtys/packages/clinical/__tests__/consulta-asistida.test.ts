@@ -12,7 +12,7 @@ import {
 // Voces simuladas: vectores de 4 dimensiones, sin audio ni datos reales.
 const MEDICO = [1, 0.1, 0, 0]
 const PACIENTE = [0, 0.2, 1, 0.3]
-const PARECIDA = [0.7, 0.7, 0.2, 0] // ni claramente médico ni paciente
+const PARECIDA = [0.5, 0.8, 0.3, 0] // ni claramente médico ni paciente
 
 const tramo = (id: string, emb: number[], ms = 6000, texto = id): Tramo => ({
   id,

@@ -38,11 +38,11 @@ export const DURACION_MINIMA_HUELLA_MS = 10_000
  * es inestable (en la prueba simulada, el único tramo dudoso fue el más corto).
  * El valor es provisional hasta medir con voces reales.
  */
-export const DURACION_MINIMA_TRAMO_MS = 2_500
+export const DURACION_MINIMA_TRAMO_MS = 1_500
 /** Similitud (coseno) desde la que un tramo se atribuye al médico. */
-export const UMBRAL_MEDICO = 0.8
+export const UMBRAL_MEDICO = 0.7
 /** Por debajo de este valor se atribuye al paciente; entre ambos, «incierto». */
-export const UMBRAL_PACIENTE = 0.55
+export const UMBRAL_PACIENTE = 0.45
 
 export function cosine(a: Embedding, b: Embedding): number {
   if (a.length !== b.length || a.length === 0) {
