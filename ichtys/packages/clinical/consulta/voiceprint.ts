@@ -52,9 +52,9 @@ export const SIMILITUD_MAXIMA_PACIENTE = 0.45
  * «Paciente» exige al menos este número de tramos. Un tramo aislado que suena
  * distinto a la huella es igual de probable que sea el médico con ruido o eco
  * que un paciente que habló una vez; con uno solo no se puede saber, así que
- * se deja «incierto». Medido: baja el médico→paciente de las consultas sin
- * paciente de 1,29 % a 0,20 % (con 3 se pierde demasiado cuando el médico
- * habla mucho más que el paciente).
+ * se deja «incierto». Medido con el módulo real en 7 hablantes de prueba: baja
+ * el médico→paciente de las consultas sin paciente de 1,36 % a 0,45 % (con 3
+ * se pierde demasiado cuando el médico habla mucho más que el paciente).
  */
 export const MINIMO_TRAMOS_PACIENTE = 2
 /**
