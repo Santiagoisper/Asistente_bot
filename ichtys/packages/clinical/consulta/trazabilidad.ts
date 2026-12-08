@@ -26,7 +26,7 @@ export interface Revision {
 }
 
 export interface Problema {
-  codigo: 'frase_sin_cita' | 'cita_inexistente' | 'tramo_incierto'
+  codigo: 'nota_vacia' | 'frase_sin_cita' | 'cita_inexistente' | 'tramo_incierto'
   fraseId: string
   detalle: string
 }
@@ -71,6 +71,10 @@ export function problemasDeAprobacion(
 ): Problema[] {
   const porId = new Map(tramos.map((t) => [t.id, t]))
   const out: Problema[] = []
+  // Una nota sin frases no tiene nada que contradecir: sin esto se aprobaría vacía.
+  if (revision.frases.length === 0) {
+    out.push({ codigo: 'nota_vacia', fraseId: '', detalle: 'La nota no tiene ninguna frase' })
+  }
   for (const f of revision.frases) {
     if (f.tramos.length === 0) {
       out.push({ codigo: 'frase_sin_cita', fraseId: f.id, detalle: 'La frase no cita ningún audio' })
