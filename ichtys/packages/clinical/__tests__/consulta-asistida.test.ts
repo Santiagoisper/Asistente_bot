@@ -63,7 +63,7 @@ describe('huella de voz', () => {
     expect(r.some((t) => t.rol === 'incierto')).toBe(true)
   })
 
-  it('la huella decide quién es el médico, aunque hable mucho menos que el paciente (ancla)', () => {
+  it('un médico que habla mucho menos que el paciente sigue siendo médico', () => {
     const t = [tramo('m1', MEDICO), tramo('m2', parecidoAMedico(0.9))]
     for (let i = 0; i < 8; i++) t.push(tramo('p' + i, [0, 0.05 * (i % 3), 1, 0]))
     const r = etiquetarTramos(t, huellaSolida)
@@ -71,11 +71,21 @@ describe('huella de voz', () => {
     expect(r.slice(2).every((x) => x.rol === 'paciente')).toBe(true)
   })
 
+  it('un solo tramo lejano a la huella no se afirma paciente: puede ser el médico con ruido (mínimo de tramos)', () => {
+    const solo = [0, 1, 2, 3, 4, 5].map((i) => tramo('d' + i, parecidoAMedico(0.95 - 0.02 * i)))
+    const lejano = tramo('lejano', [0.3, 0, 0.954, 0]) // parecido 0,30 a la huella: pasa los límites
+    const r = etiquetarTramos([...solo, lejano], huellaSolida)
+    expect(r[6]!.similitud).toBeLessThan(0.45)
+    expect(r[6]!.rol).toBe('incierto')
+    const dos = etiquetarTramos([...solo, lejano, tramo('otro', [0.2, 0, 0.98, 0])], huellaSolida)
+    expect(roles(dos.slice(6))).toEqual(['paciente', 'paciente'])
+  })
+
   it('una huella con poca voz es débil y nunca afirma médico', () => {
     const corta = crearHuella([tramo('e', MEDICO, 3000)])
     expect(corta.debil).toBe(true)
-    const r = etiquetarTramos([tramo('a', MEDICO), tramo('b', PACIENTE)], corta)
-    expect(roles(r)).toEqual(['incierto', 'paciente'])
+    const r = etiquetarTramos([tramo('a', MEDICO), tramo('b', PACIENTE), tramo('c', PACIENTE)], corta)
+    expect(roles(r)).toEqual(['incierto', 'paciente', 'paciente'])
   })
 
   it('un tramo demasiado corto queda incierto aunque suene a médico', () => {
@@ -95,7 +105,7 @@ describe('huella de voz', () => {
 
 describe('trazabilidad', () => {
   const tramos = etiquetarTramos(
-    [tramo('t1', PACIENTE), tramo('t2', MEDICO), tramo('t3', parecidoAMedico(0.5))],
+    [tramo('t1', PACIENTE), tramo('t1b', PACIENTE), tramo('t2', MEDICO), tramo('t3', parecidoAMedico(0.5))],
     huellaSolida,
   )
   const r1 = nuevaRevision('ia', '2026-12-08T10:00:00Z', [

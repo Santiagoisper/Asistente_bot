@@ -49,6 +49,15 @@ export const SIMILITUD_MINIMA_MEDICO = 0.55
 /** Para decir «paciente», el tramo no puede parecerse más que esto a la huella. */
 export const SIMILITUD_MAXIMA_PACIENTE = 0.45
 /**
+ * «Paciente» exige al menos este número de tramos. Un tramo aislado que suena
+ * distinto a la huella es igual de probable que sea el médico con ruido o eco
+ * que un paciente que habló una vez; con uno solo no se puede saber, así que
+ * se deja «incierto». Medido: baja el médico→paciente de las consultas sin
+ * paciente de 1,29 % a 0,20 % (con 3 se pierde demasiado cuando el médico
+ * habla mucho más que el paciente).
+ */
+export const MINIMO_TRAMOS_PACIENTE = 2
+/**
  * Calibrado con voces argentinas reales (OpenSLR 61, 13 hombres, acento y sexo
  * iguales): 6 hablantes para elegir, 7 para probar. Ver la descripción del PR
  * con los números y sus límites. Provisional hasta medir con consultorio real.
@@ -140,7 +149,7 @@ export function etiquetarTramos(tramos: readonly Tramo[], huella: Huella): Tramo
     return normalizar(t.embedding)
   })
   const ventaja = ventajaDelMedico(X, huella.vector)
-  return tramos.map((t, i) => {
+  const etiquetados = tramos.map((t, i) => {
     const similitud = cosine(t.embedding, huella.vector)
     let rol: Rol = 'incierto'
     if (t.finMs - t.inicioMs >= DURACION_MINIMA_TRAMO_MS) {
@@ -153,4 +162,6 @@ export function etiquetarTramos(tramos: readonly Tramo[], huella: Huella): Tramo
     }
     return { ...t, rol, similitud }
   })
+  const hayPaciente = etiquetados.filter((t) => t.rol === 'paciente').length >= MINIMO_TRAMOS_PACIENTE
+  return hayPaciente ? etiquetados : etiquetados.map((t) => (t.rol === 'paciente' ? { ...t, rol: 'incierto' as Rol } : t))
 }
