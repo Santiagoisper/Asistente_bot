@@ -105,7 +105,7 @@ export async function procesarConsulta(entrada: EntradaConsulta): Promise<Result
 
   const revision = nuevaRevision(entrada.autor, entrada.fecha, frases)
   const problemas = problemasDeAprobacion(revision, tramos)
-  return { tramos, revision, problemas, avisos, resumen, aprobable: problemas.length === 0 }
+  return { tramos, revision, problemas, avisos, resumen, aprobable: bloqueos({ problemas, avisos, confirmados: [] }).length === 0 }
 }
 
 /** Aprobación de una consulta: además de quién y cuándo, deja constancia de los avisos que se reconocieron. */
@@ -121,7 +121,7 @@ export interface AprobacionConsulta extends Aprobacion {
  */
 export function aprobarConsulta(
   revision: Revision,
-  tramos: readonly TramoEtiquetado[],
+  tramos: readonly Pick<TramoEtiquetado, 'id' | 'rol'>[],
   avisos: readonly Aviso[],
   confirmados: readonly Aviso[],
   investigador: string,

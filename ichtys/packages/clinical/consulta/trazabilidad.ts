@@ -1,6 +1,4 @@
 import { createHash } from 'node:crypto'
-import { problemasDeAprobacion } from './bloqueos'
-import type { TramoEtiquetado } from './voiceprint'
 
 /**
  * Nota de evolución con trazabilidad: cada frase cita los tramos de audio de
@@ -71,16 +69,6 @@ export interface Aprobacion {
   fecha: string
 }
 
-/** Aprueba solo si no hay problemas; la aprobación queda ligada al hash exacto. */
-export function aprobar(
-  revision: Revision,
-  tramos: readonly TramoEtiquetado[],
-  investigador: string,
-  fecha: string,
-): Aprobacion {
-  const problemas = problemasDeAprobacion(revision, tramos)
-  if (problemas.length > 0) {
-    throw new Error(`No se puede aprobar: ${problemas.map((p) => p.codigo).join(', ')}`)
-  }
-  return { revision, investigador, fecha }
-}
+// La aprobación vive en `aprobarConsulta` (entrada.ts): es la única puerta y exige, además de
+// que no haya problemas en las frases, que se confirmen los avisos que lo piden. Hubo una
+// `aprobar()` anterior que no miraba los avisos; se quitó para que no haya una segunda vía.

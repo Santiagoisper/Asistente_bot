@@ -94,6 +94,10 @@ export const auditAction = [
   // Los tramos de lo dictado (docs/decisions/enlace-frase-audio.md). Texto libre en la base: sin migración.
   'evolution.audio.segments.store',
   'evolution.audio.segments.read',
+  // Consulta asistida (docs/decisions/consulta-guardado.md). Texto libre en la base: sin migración.
+  'consulta.create',
+  'consulta.revision.save',
+  'consulta.approve',
   'profile.view',
   'profile.update',
   'profile.proposal.create',

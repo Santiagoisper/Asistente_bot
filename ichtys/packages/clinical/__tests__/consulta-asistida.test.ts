@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  aprobar,
+  aprobarConsulta,
   crearHuella,
   etiquetarTramos,
   nuevaRevision,
@@ -131,7 +131,7 @@ describe('trazabilidad', () => {
   it('no aprueba frases sin cita (causa exacta)', () => {
     const r = nuevaRevision('ia', 'x', [{ id: 'f2', texto: 'Sin respaldo.', tramos: [] }])
     expect(problemasDeAprobacion(r, tramos).map((p) => p.codigo)).toEqual(['frase_sin_cita'])
-    expect(() => aprobar(r, tramos, 'dra.perez', 'y')).toThrow(/frase_sin_cita/)
+    expect(() => aprobarConsulta(r, tramos, [], [], 'dra.perez', 'y')).toThrow(/frase_sin_cita/)
   })
 
   it('no aprueba citas a tramos inexistentes ni a voz incierta', () => {
@@ -146,7 +146,7 @@ describe('trazabilidad', () => {
   })
 
   it('aprueba una nota completa y la liga al hash exacto', () => {
-    const ap = aprobar(r1, tramos, 'dra.perez', '2026-12-08T10:10:00Z')
+    const ap = aprobarConsulta(r1, tramos, [], [], 'dra.perez', '2026-12-08T10:10:00Z')
     expect(ap.revision.hash).toBe(r1.hash)
   })
 })
