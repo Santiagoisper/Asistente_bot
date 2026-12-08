@@ -42,6 +42,12 @@ describe('huella de voz', () => {
     expect(t!.rol).toBe('incierto')
   })
 
+  it('un tramo demasiado corto queda incierto aunque suene a médico', () => {
+    const [t] = etiquetarTramos([tramo('corto', MEDICO, 1000)], huella)
+    expect(t!.similitud).toBeGreaterThan(0.8)
+    expect(t!.rol).toBe('incierto')
+  })
+
   it('rechaza embeddings de distinta longitud', () => {
     expect(() => etiquetarTramos([tramo('x', [1, 0])], huella)).toThrow(/misma longitud/)
   })

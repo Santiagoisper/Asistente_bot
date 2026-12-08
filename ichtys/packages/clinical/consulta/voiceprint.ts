@@ -33,6 +33,12 @@ export interface TramoEtiquetado extends Tramo {
 
 /** Por debajo de ~10 s de voz la huella confunde voces parecidas. */
 export const DURACION_MINIMA_HUELLA_MS = 10_000
+/**
+ * Un tramo más corto que esto no se atribuye a nadie: con poco audio la huella
+ * es inestable (en la prueba simulada, el único tramo dudoso fue el más corto).
+ * El valor es provisional hasta medir con voces reales.
+ */
+export const DURACION_MINIMA_TRAMO_MS = 2_500
 /** Similitud (coseno) desde la que un tramo se atribuye al médico. */
 export const UMBRAL_MEDICO = 0.8
 /** Por debajo de este valor se atribuye al paciente; entre ambos, «incierto». */
@@ -77,7 +83,8 @@ export function etiquetarTramos(tramos: readonly Tramo[], huella: Huella): Tramo
     const similitud = cosine(t.embedding, huella.vector)
     // Con huella débil nunca se afirma «médico»: se pide una persona.
     let rol: Rol
-    if (similitud >= UMBRAL_MEDICO) rol = huella.debil ? 'incierto' : 'medico'
+    if (t.finMs - t.inicioMs < DURACION_MINIMA_TRAMO_MS) rol = 'incierto'
+    else if (similitud >= UMBRAL_MEDICO) rol = huella.debil ? 'incierto' : 'medico'
     else if (similitud < UMBRAL_PACIENTE) rol = 'paciente'
     else rol = 'incierto'
     return { ...t, rol, similitud }
