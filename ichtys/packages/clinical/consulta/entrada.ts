@@ -5,7 +5,8 @@ import {
   type Tramo,
   type TramoEtiquetado,
 } from './voiceprint'
-import { nuevaRevision, problemasDeAprobacion, type Frase, type Problema, type Revision } from './trazabilidad'
+import { bloqueos, problemasDeAprobacion } from './bloqueos'
+import { nuevaRevision, type Aprobacion, type Frase, type Problema, type Revision } from './trazabilidad'
 
 /**
  * Entrada única de «Consulta asistida» (PROTOTIPO, solo datos simulados).
@@ -105,4 +106,37 @@ export async function procesarConsulta(entrada: EntradaConsulta): Promise<Result
   const revision = nuevaRevision(entrada.autor, entrada.fecha, frases)
   const problemas = problemasDeAprobacion(revision, tramos)
   return { tramos, revision, problemas, avisos, resumen, aprobable: problemas.length === 0 }
+}
+
+/** Aprobación de una consulta: además de quién y cuándo, deja constancia de los avisos que se reconocieron. */
+export interface AprobacionConsulta extends Aprobacion {
+  /** Avisos presentes en la consulta que exigían confirmación y que la persona confirmó. */
+  avisosConfirmados: Aviso[]
+}
+
+/**
+ * Aprueba la nota solo si no queda ningún bloqueo (`bloqueos`): ni problemas en las frases ni
+ * avisos sin confirmar. Recalcula todo desde la revisión que recibe; no confía en lo que la
+ * pantalla haya mostrado. La aprobación queda ligada al hash exacto de la revisión.
+ */
+export function aprobarConsulta(
+  revision: Revision,
+  tramos: readonly TramoEtiquetado[],
+  avisos: readonly Aviso[],
+  confirmados: readonly Aviso[],
+  investigador: string,
+  fecha: string,
+): AprobacionConsulta {
+  const pendientes = bloqueos({ problemas: problemasDeAprobacion(revision, tramos), avisos, confirmados })
+  if (pendientes.length > 0) {
+    const motivos = pendientes.map((b) => (b.tipo === 'problema' ? b.problema.codigo : `aviso_sin_confirmar:${b.aviso}`))
+    throw new Error(`No se puede aprobar: ${motivos.join(', ')}`)
+  }
+  return {
+    revision,
+    investigador,
+    fecha,
+    // Solo cuenta lo que de verdad estaba presente (y se pudo confirmar): confirmar un aviso que no existe no deja rastro.
+    avisosConfirmados: avisos.filter((a) => confirmados.includes(a)),
+  }
 }

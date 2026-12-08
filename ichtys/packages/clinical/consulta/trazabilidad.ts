@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { problemasDeAprobacion } from './bloqueos'
 import type { TramoEtiquetado } from './voiceprint'
 
 /**
@@ -62,34 +63,6 @@ export function verificarCadena(revisiones: readonly Revision[]): boolean {
     previo = hash
   }
   return true
-}
-
-/** Lo que impide aprobar la nota: frases sin respaldo o apoyadas en voz dudosa. */
-export function problemasDeAprobacion(
-  revision: Revision,
-  tramos: readonly TramoEtiquetado[],
-): Problema[] {
-  const porId = new Map(tramos.map((t) => [t.id, t]))
-  const out: Problema[] = []
-  // Una nota sin frases no tiene nada que contradecir: sin esto se aprobaría vacía.
-  if (revision.frases.length === 0) {
-    out.push({ codigo: 'nota_vacia', fraseId: '', detalle: 'La nota no tiene ninguna frase' })
-  }
-  for (const f of revision.frases) {
-    if (f.tramos.length === 0) {
-      out.push({ codigo: 'frase_sin_cita', fraseId: f.id, detalle: 'La frase no cita ningún audio' })
-      continue
-    }
-    for (const id of f.tramos) {
-      const t = porId.get(id)
-      if (!t) {
-        out.push({ codigo: 'cita_inexistente', fraseId: f.id, detalle: `No existe el tramo ${id}` })
-      } else if (t.rol === 'incierto') {
-        out.push({ codigo: 'tramo_incierto', fraseId: f.id, detalle: `El tramo ${id} no tiene hablante confirmado` })
-      }
-    }
-  }
-  return out
 }
 
 export interface Aprobacion {
