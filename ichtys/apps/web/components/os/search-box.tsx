@@ -88,7 +88,7 @@ export function SearchBox() {
         value={query}
         placeholder="Buscar estudios y sujetos…"
         aria-controls={showPanel ? listId : undefined}
-        className="min-h-11 w-full rounded-xl border border-alphi-border bg-white pl-9 pr-16 text-sm text-os-ink placeholder:text-os-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent"
+        className="min-h-11 w-full rounded-xl border border-alphi-border bg-white pl-9 pr-16 text-sm text-os-ink placeholder:text-os-subtle focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent"
         onChange={(event) => {
           setQuery(event.target.value)
           setOpen(true)
@@ -119,7 +119,7 @@ export function SearchBox() {
                     <li key={hit.id}>
                       <Link
                         href={hit.href}
-                        className="flex min-h-11 items-center justify-between gap-3 rounded-lg px-3 text-sm text-os-ink hover:bg-os-tint focus-visible:outline focus-visible:outline-2 focus-visible:outline-os-accent"
+                        className="flex min-h-11 items-center justify-between gap-3 rounded-lg px-3 text-sm text-os-ink hover:bg-os-tint focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-os-accent"
                         onClick={() => setOpen(false)}
                       >
                         <span className="font-semibold">{hit.label}</span>

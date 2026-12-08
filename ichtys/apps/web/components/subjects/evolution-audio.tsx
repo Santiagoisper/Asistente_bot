@@ -110,7 +110,7 @@ export function EvolutionAudio({ studyId, subjectId, audio, several = false }: {
         // La grabación puede venir de otro equipo, en un formato que este no reproduce (D25).
         <audio controls src={url} onError={() => setState('unplayable')} className="h-8 max-w-full" />
       ) : (
-        <button type="button" onClick={() => void listen()} disabled={state === 'loading'} className="rounded border border-alphi-border px-2 py-1 font-semibold text-alphi-navy disabled:opacity-50">
+        <button type="button" onClick={() => void listen()} disabled={state === 'loading'} className="rounded-sm border border-alphi-border px-2 py-1 font-semibold text-alphi-navy disabled:opacity-50">
           {state === 'loading' ? 'Cargando…' : 'Escuchar'}
         </button>
       )}

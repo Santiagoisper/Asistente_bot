@@ -86,7 +86,7 @@ export function EvidenceCard({
           <span className="truncate text-xs font-semibold text-alphi-navy">{evidence.documentName ?? 'Documento'}</span>
         </div>
         {label && (
-          <span className="shrink-0 rounded bg-alphi-slate px-1.5 py-0.5 font-mono text-[10px] text-alphi-muted">
+          <span className="shrink-0 rounded-sm bg-alphi-slate px-1.5 py-0.5 font-mono text-[10px] text-alphi-muted">
             {label}
           </span>
         )}
@@ -108,7 +108,7 @@ export function EvidenceCard({
         {isLong && !expanded && (
           <div
             className={[
-              'pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t to-transparent',
+              'pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-linear-to-t to-transparent',
               highlighted ? 'from-[#0891b20d]' : 'from-white',
             ].join(' ')}
           />
@@ -194,7 +194,7 @@ function HighlightedPageText({ pageText, excerpt }: { pageText: string; excerpt:
   return (
     <p className="whitespace-pre-wrap text-[13px] leading-6 text-alphi-navy/80">
       {before}
-      <span ref={markRef} className="rounded bg-alphi-amber/30 px-0.5 font-medium text-alphi-navy">
+      <span ref={markRef} className="rounded-sm bg-alphi-amber/30 px-0.5 font-medium text-alphi-navy">
         {hit}
       </span>
       {after}
@@ -286,14 +286,14 @@ export function EvidenceList({ evidences, highlightIndex }: { evidences: Evidenc
       </div>
 
       {viewerUrl ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-alphi-navy/70 p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-alphi-navy/70 p-4 backdrop-blur-xs">
           <div className="animate-slide-up flex h-[90dvh] max-h-[90dvh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-white shadow-alphi-modal">
             <div className="flex items-center justify-between border-b border-alphi-border px-5 py-3">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-bold text-alphi-navy">
                   {viewerTitle}
                   {viewerPage !== null && (
-                    <span className="ml-2 rounded bg-alphi-slate px-1.5 py-0.5 font-mono text-[10px] text-alphi-muted">
+                    <span className="ml-2 rounded-sm bg-alphi-slate px-1.5 py-0.5 font-mono text-[10px] text-alphi-muted">
                       p. {viewerPage}
                     </span>
                   )}

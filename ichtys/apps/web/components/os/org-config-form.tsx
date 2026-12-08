@@ -5,7 +5,7 @@ import { useId, useState } from 'react'
 import type { OsModule } from '@ichtys/integrations'
 import { orgConfigError } from '../../lib/os/org-config-messages'
 
-const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent'
+const focusRing = 'focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent'
 const fieldClass = `min-h-11 w-full rounded-lg border border-alphi-border bg-white px-3 text-sm text-os-ink disabled:bg-os-ground ${focusRing}`
 const buttonClass = `inline-flex min-h-11 items-center rounded-lg bg-os-accent px-5 text-sm font-semibold text-white hover:bg-os-accentdim disabled:opacity-50 ${focusRing}`
 

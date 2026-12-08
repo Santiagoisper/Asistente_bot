@@ -148,7 +148,7 @@ export function LibraryClient({ rows }: { rows: LibraryRow[] }) {
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="truncate text-base font-bold text-alphi-navy">{r.name}</h2>
                     {r.protocolCode && (
-                      <span className="rounded bg-alphi-slate px-1.5 py-0.5 font-mono text-[11px] text-alphi-muted">
+                      <span className="rounded-sm bg-alphi-slate px-1.5 py-0.5 font-mono text-[11px] text-alphi-muted">
                         {r.protocolCode}
                       </span>
                     )}

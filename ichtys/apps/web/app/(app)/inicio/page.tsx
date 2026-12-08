@@ -148,7 +148,7 @@ async function TodayAgenda({ ctx }: { ctx: OsContext }) {
         <ol className="flex flex-col">
           {cards.slice(0, 8).map((card) => (
             <li key={card.id}>
-              <Link href="/agenda" className="flex min-h-11 items-center justify-between gap-3 rounded-xl px-3 py-2 hover:bg-os-ground focus-visible:outline focus-visible:outline-2 focus-visible:outline-os-accent">
+              <Link href="/agenda" className="flex min-h-11 items-center justify-between gap-3 rounded-xl px-3 py-2 hover:bg-os-ground focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-os-accent">
                 <span className="flex min-w-0 items-center gap-3">
                   <span className="w-12 shrink-0 text-sm font-bold tabular-nums text-os-ink">{card.time}</span>
                   <span className="min-w-0">
@@ -203,7 +203,7 @@ async function PriorityList({ ctx }: { ctx: OsContext }) {
         </>
       )
       const className =
-        'flex min-h-11 items-center justify-between gap-3 rounded-xl px-3 py-2 hover:bg-os-ground focus-visible:outline focus-visible:outline-2 focus-visible:outline-os-accent'
+        'flex min-h-11 items-center justify-between gap-3 rounded-xl px-3 py-2 hover:bg-os-ground focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-os-accent'
       return (
         <li key={item.id}>
           {item.href === null ? (

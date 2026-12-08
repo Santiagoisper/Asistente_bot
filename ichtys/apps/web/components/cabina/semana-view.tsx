@@ -5,7 +5,7 @@ import { buildSheet } from '../../lib/cabina/filter'
 import { addDays, weekAgenda, type VisitStatus } from '../../lib/cabina/schedule'
 import { closingWindows, prepForDay, visitsOnDay } from '../../lib/cabina/week'
 
-const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F5E73]'
+const focusRing = 'focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F5E73]'
 const dateFormat = new Intl.DateTimeFormat('es-AR', { weekday: 'short', day: 'numeric', month: 'short' })
 
 const STATUS_CLASS: Record<VisitStatus, string> = {

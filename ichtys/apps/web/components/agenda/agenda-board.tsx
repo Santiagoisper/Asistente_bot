@@ -25,7 +25,7 @@ interface Props {
   canEdit: boolean
 }
 
-const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent'
+const focusRing = 'focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent'
 const fieldClass = `min-h-11 w-full rounded-lg border border-alphi-border bg-white px-3 text-sm text-os-ink disabled:bg-os-ground ${focusRing}`
 const ghostButton = `inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-os-accent bg-white px-3 text-sm font-semibold text-os-accentdim hover:bg-os-tint disabled:opacity-50 ${focusRing}`
 const STATUS_CLASS: Record<AgendaItemStatus, string> = {

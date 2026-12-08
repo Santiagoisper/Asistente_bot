@@ -63,7 +63,7 @@ export function ProtocolIntelligence({ studies }: { studies: StudyOption[] }) {
           id={`${formId}-study`}
           value={studyId}
           onChange={(event) => setStudyId(event.target.value)}
-          className="min-h-11 w-full rounded-lg border border-alphi-border bg-white px-3 text-sm text-os-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent"
+          className="min-h-11 w-full rounded-lg border border-alphi-border bg-white px-3 text-sm text-os-ink focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent"
         >
           {studies.map((study) => (
             <option key={study.id} value={study.id}>
@@ -81,13 +81,13 @@ export function ProtocolIntelligence({ studies }: { studies: StudyOption[] }) {
             maxLength={2000}
             onChange={(event) => setQuestion(event.target.value)}
             placeholder="¿Qué evaluaciones requiere la visita 3?"
-            className="min-h-11 w-full min-w-0 rounded-lg border border-alphi-border bg-white px-3 text-sm text-os-ink placeholder:text-os-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent"
+            className="min-h-11 w-full min-w-0 rounded-lg border border-alphi-border bg-white px-3 text-sm text-os-ink placeholder:text-os-subtle focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent"
           />
           <button
             type="submit"
             disabled={busy || !question.trim()}
             aria-label="Preguntar al protocolo"
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-os-accent text-white hover:bg-os-accentdim disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-os-accent text-white hover:bg-os-accentdim disabled:opacity-50 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent"
           >
             <Send aria-hidden="true" className="h-4 w-4" />
           </button>

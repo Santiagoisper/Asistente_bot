@@ -30,7 +30,7 @@ interface Props {
   onCancel: () => void
 }
 
-const BOX = 'mt-0.5 h-4 w-4 shrink-0 accent-[#0B7A6E]'
+const BOX = 'mt-0.5 h-4 w-4 shrink-0 accent-os-accent'
 const ROW = 'flex items-start gap-2 text-sm text-alphi-navy'
 
 /**

@@ -86,7 +86,7 @@ function UnassignedAudioRow({ audio }: { audio: UnassignedAudioItem }) {
           {url ? (
             <audio controls src={url} className="h-8 max-w-full" />
           ) : (
-            <button type="button" onClick={() => void listen()} disabled={state === 'loading'} className="rounded border border-alphi-border px-2 py-1 font-semibold text-alphi-navy disabled:opacity-50">
+            <button type="button" onClick={() => void listen()} disabled={state === 'loading'} className="rounded-sm border border-alphi-border px-2 py-1 font-semibold text-alphi-navy disabled:opacity-50">
               {state === 'loading' ? 'Cargando…' : 'Escuchar'}
             </button>
           )}
@@ -185,7 +185,7 @@ export function UnassignedAudiosPanel({ variant }: { variant: 'inicio' | 'page' 
         )}
       </div>
       {truncated ? (
-        <p role="status" className="rounded border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+        <p role="status" className="rounded-sm border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
           Se muestran las {audios.length} que se retiraron más recientemente. Hay más: las anteriores no aparecen en esta lista.
         </p>
       ) : null}

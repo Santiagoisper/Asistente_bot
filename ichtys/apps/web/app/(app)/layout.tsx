@@ -98,33 +98,33 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
                   // ── Popup card ───────────────────────────────────────────
                   organizationSwitcherPopoverCard:
-                    'bg-white border border-[#E2E8F0] shadow-xl rounded-xl overflow-hidden',
+                    'bg-white border border-alphi-border shadow-xl rounded-xl overflow-hidden',
                   organizationSwitcherPopoverMain:
                     'bg-white',
 
                   // ── Org preview rows inside popup ────────────────────────
                   organizationSwitcherPreviewButton:
-                    'hover:bg-[#F8FAFC] rounded-lg',
+                    'hover:bg-alphi-slate rounded-lg',
                   organizationPreview__organizationSwitcherTrigger:
                     'text-[#0D1F3C]',
 
                   // ── Action buttons (Create org / Manage) ─────────────────
                   organizationSwitcherPopoverActions:
-                    'border-t border-[#E2E8F0] bg-[#F8FAFC]',
+                    'border-t border-alphi-border bg-alphi-slate',
                   organizationSwitcherPopoverActionButton:
-                    'text-[#0D1F3C] hover:bg-[#E2E8F0] rounded-lg font-medium text-sm',
+                    'text-[#0D1F3C] hover:bg-alphi-border rounded-lg font-medium text-sm',
                   organizationSwitcherPopoverActionButtonText:
                     'text-[#0D1F3C]',
                   organizationSwitcherPopoverActionButtonIcon:
-                    'text-[#64748B]',
+                    'text-alphi-muted',
 
                   // ── Footer ────────────────────────────────────────────────
                   organizationSwitcherPopoverFooter:
-                    'border-t border-[#E2E8F0] bg-[#F8FAFC]',
+                    'border-t border-alphi-border bg-alphi-slate',
 
                   // ── Notification badge ────────────────────────────────────
                   notificationBadge:
-                    'bg-[#0891B2] text-white',
+                    'bg-alphi-teal text-white',
                 },
               }}
             />

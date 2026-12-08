@@ -75,7 +75,7 @@ export default async function IntegracionesPage() {
       </Card>
       <p className="text-sm text-os-subtle">
         Cada sistema se enlaza con su dirección y la clave pública del OS. Las credenciales no se cargan desde esta pantalla. El detalle del contrato está en{' '}
-        <code className="rounded bg-white px-1.5 py-0.5 text-xs">packages/integrations/README.md</code>.
+        <code className="rounded-sm bg-white px-1.5 py-0.5 text-xs">packages/integrations/README.md</code>.
       </p>
     </div>
   )

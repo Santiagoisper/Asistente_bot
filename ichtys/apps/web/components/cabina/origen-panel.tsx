@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { quoteParts } from '../../lib/cabina/origen'
 
-const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F5E73]'
+const focusRing = 'focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F5E73]'
 
 export function OrigenPanel({
   visitLabel,
@@ -102,7 +102,7 @@ export function OrigenPanel({
       </div>
       <div>
         <p className="mb-1 text-xs text-alphi-muted">Lo que dice el protocolo, palabra por palabra</p>
-        <blockquote ref={quoteRef} tabIndex={-1} className="rounded-r-xl border-l-4 border-[#0F5E73] bg-alphi-slate px-4 py-3 text-sm leading-relaxed outline-none">
+        <blockquote ref={quoteRef} tabIndex={-1} className="rounded-r-xl border-l-4 border-[#0F5E73] bg-alphi-slate px-4 py-3 text-sm leading-relaxed outline-hidden">
           «
           {parts.map((part, index) =>
             part.hit ? (

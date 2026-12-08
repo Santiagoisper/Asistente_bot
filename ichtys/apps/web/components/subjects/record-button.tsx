@@ -77,7 +77,7 @@ function Spinner() {
   )
 }
 
-const pill = 'inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-teal'
+const pill = 'inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-teal'
 
 export function RecordButton({ state, seconds, level, silent = false, adding = false, onStart, onPause, onResume, onStop }: RecordButtonProps) {
   const lit = Math.round(Math.max(0, Math.min(1, level)) * BARS)
@@ -91,7 +91,7 @@ export function RecordButton({ state, seconds, level, silent = false, adding = f
           onClick={onStart}
           disabled={busy}
           aria-label={busy ? 'Transcribiendo el dictado' : adding ? 'Grabar algo que faltó' : 'Grabar el dictado'}
-          className="inline-flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-alphi-navy text-white shadow-alphi-panel transition-colors hover:bg-alphi-navydim focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-alphi-teal disabled:cursor-wait disabled:opacity-60"
+          className="inline-flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-alphi-navy text-white shadow-alphi-panel transition-colors hover:bg-alphi-navydim focus-visible:outline-solid focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-alphi-teal disabled:cursor-wait disabled:opacity-60"
         >
           {busy ? <Spinner /> : <MicIcon />}
         </button>
@@ -124,7 +124,7 @@ export function RecordButton({ state, seconds, level, silent = false, adding = f
         {paused ? null : (
           <span className="flex h-5 items-end gap-0.5" role="meter" aria-label="Nivel del micrófono" aria-valuemin={0} aria-valuemax={BARS} aria-valuenow={lit}>
             {Array.from({ length: BARS }, (_, index) => (
-              <span key={index} className={`w-1.5 rounded-sm ${index < lit ? 'bg-alphi-rose' : 'bg-alphi-border'}`} style={{ height: `${40 + index * 15}%` }} />
+              <span key={index} className={`w-1.5 rounded-xs ${index < lit ? 'bg-alphi-rose' : 'bg-alphi-border'}`} style={{ height: `${40 + index * 15}%` }} />
             ))}
           </span>
         )}
