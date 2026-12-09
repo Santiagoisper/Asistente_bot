@@ -80,3 +80,6 @@ export function textoBloqueo(b: Bloqueo): string {
     ? textoProblema(b.problema)
     : `Falta confirmar el aviso: ${AVISO_TEXTO[b.aviso].titulo.toLowerCase()}.`
 }
+
+/** Un error cuyo mensaje se puede mostrar tal cual a la persona (nunca lleva texto clínico). */
+export class ErrorDeConsulta extends Error {}

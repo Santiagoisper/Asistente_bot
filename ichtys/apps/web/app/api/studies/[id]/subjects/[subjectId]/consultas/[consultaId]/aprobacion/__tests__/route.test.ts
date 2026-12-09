@@ -125,6 +125,7 @@ describe('lo que decide el servidor', () => {
 
   it.each([
     ['not_found', 404],
+    ['not_creator', 403],
     ['stale', 409],
     ['already_approved', 409],
     ['corrupt', 500],

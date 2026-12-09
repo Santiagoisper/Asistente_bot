@@ -4,7 +4,7 @@ import type { Aviso, Frase } from '@ichtys/clinical'
 // Subruta sin `node:crypto`: el navegador no debe cargar el módulo de hashes.
 import { AVISOS_QUE_EXIGEN_CONFIRMACION, bloqueos, problemasDeAprobacion } from '@ichtys/clinical/consulta/bloqueos'
 import { useMemo, useState } from 'react'
-import { AVISO_TEXTO, marca, ROL_TEXTO, textoBloqueo, textoProblema, type VistaConsulta, type VistaTramo } from '../../lib/consulta/vista'
+import { AVISO_TEXTO, ErrorDeConsulta, marca, ROL_TEXTO, textoBloqueo, textoProblema, type VistaConsulta, type VistaTramo } from '../../lib/consulta/vista'
 
 const focusRing =
   'focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent'
@@ -15,6 +15,8 @@ interface Props {
   onGuardar: (frases: Frase[]) => Promise<void> | void
   /** Aprueba la revisión guardada, dejando constancia de los avisos confirmados. */
   onAprobar: (confirmados: Aviso[]) => Promise<void> | void
+  /** Aviso de arriba. Con datos simulados (la demo) es el texto de prototipo; conectado a las rutas, quien monta lo cambia. */
+  aviso?: string
 }
 
 const ROL_CLASE: Record<VistaTramo['rol'], string> = {
@@ -23,7 +25,7 @@ const ROL_CLASE: Record<VistaTramo['rol'], string> = {
   incierto: 'bg-amber-100 text-amber-900',
 }
 
-export function RevisionConsulta({ vista, onGuardar, onAprobar }: Props) {
+export function RevisionConsulta({ vista, onGuardar, onAprobar, aviso = 'Prototipo con datos simulados. Esta pantalla todavía no guarda nada en el sistema.' }: Props) {
   const [guardadas, setGuardadas] = useState<Frase[]>(vista.frases)
   const [borrador, setBorrador] = useState<Record<string, string>>({})
   const [confirmados, setConfirmados] = useState<Aviso[]>([])
@@ -55,8 +57,8 @@ export function RevisionConsulta({ vista, onGuardar, onAprobar }: Props) {
       await onGuardar(nuevas)
       setGuardadas(nuevas)
       setBorrador({})
-    } catch {
-      setError('No se pudo guardar. Los cambios siguen en pantalla; vuelva a intentarlo.')
+    } catch (e) {
+      setError(e instanceof ErrorDeConsulta ? e.message : 'No se pudo guardar. Los cambios siguen en pantalla; vuelva a intentarlo.')
     } finally {
       setOcupado(false)
     }
@@ -68,8 +70,8 @@ export function RevisionConsulta({ vista, onGuardar, onAprobar }: Props) {
     try {
       await onAprobar(confirmados)
       setAprobada(true)
-    } catch {
-      setError('No se pudo aprobar la nota.')
+    } catch (e) {
+      setError(e instanceof ErrorDeConsulta ? e.message : 'No se pudo aprobar la nota.')
     } finally {
       setOcupado(false)
     }
@@ -82,7 +84,7 @@ export function RevisionConsulta({ vista, onGuardar, onAprobar }: Props) {
   return (
     <div className="flex flex-col gap-4">
       <p className="rounded-lg border border-alphi-border bg-alphi-slate px-3 py-2 text-sm text-alphi-muted">
-        Prototipo con datos simulados. Esta pantalla todavía no guarda nada en el sistema.
+        {aviso}
       </p>
 
       {vista.avisos.length > 0 && (
