@@ -33,6 +33,10 @@ describe('migración 0030', () => {
     expect([...sql.matchAll(/CREATE TABLE IF NOT EXISTS "(\w+)"/g)].map((m) => m[1])).toEqual(['consulta_evoluciones'])
   })
 
+  it('el significado es una lista cerrada también en la base (CHECK), no solo en el servidor', () => {
+    expect(sql).toMatch(/ADD CONSTRAINT "consulta_aprobaciones_meaning_chk" CHECK \("meaning" IN \('aprobacion_responsable'\)\)/)
+  })
+
   it('cada columna del vínculo está en el SQL, y al revés', () => {
     const block = sql.split('CREATE TABLE IF NOT EXISTS "consulta_evoluciones"')[1]!.split(');')[0]!
     expect([...block.matchAll(/^\t"(\w+)"/gm)].map((m) => m[1]).sort()).toEqual([...names(consultaEvoluciones)].sort())

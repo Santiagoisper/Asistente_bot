@@ -58,11 +58,13 @@ describe('crearEvolucionDeConsulta — lo que sí hace', () => {
     expect(m.vinculos).toEqual([{ consultaId: 'c1', evolutionId: 'e1', revisionHash: m.rev1.hash, createdBy: 'user_a' }])
   })
 
-  it('audita con ids y hash, sin el texto clínico', async () => {
+  it('audita con ids y hash, sin el texto clínico, y también como cualquier otra evolución', async () => {
     const m = memoria()
     await run(m)
-    expect(m.audits).toHaveLength(1)
+    expect(m.audits).toHaveLength(2)
     expect(m.audits[0]).toMatchObject({ action: 'consulta.evolution.create', resourceType: 'consulta', resourceId: 'c1', userId: 'user_a' })
+    // Quien lea la auditoría por evolución ve esta evolución igual que las del POST.
+    expect(m.audits[1]).toMatchObject({ action: 'evolution.create', resourceType: 'clinical_evolution', resourceId: 'e1', userId: 'user_a', metadata: { origin: 'consulta', consultaId: 'c1' } })
     expect(JSON.stringify(m.audits)).not.toContain('cefalea')
   })
 

@@ -1,8 +1,11 @@
--- 0030 — Consulta asistida: significado de la firma y vínculo con la evolución clínica
+-- 0030 — Consulta asistida: significado del registro de aprobación y vínculo con la evolución clínica
 -- (docs/decisions/consulta-marco-legal.md). PROTOTIPO.
 -- Aditiva: una columna con valor por defecto y una tabla nueva; ninguna fila existente cambia.
 -- Se puede aplicar antes que el código y el código anterior sigue andando con ella aplicada.
 ALTER TABLE "consulta_aprobaciones" ADD COLUMN IF NOT EXISTS "meaning" text DEFAULT 'aprobacion_responsable' NOT NULL;--> statement-breakpoint
+DO $$ BEGIN
+ ALTER TABLE "consulta_aprobaciones" ADD CONSTRAINT "consulta_aprobaciones_meaning_chk" CHECK ("meaning" IN ('aprobacion_responsable'));
+EXCEPTION WHEN duplicate_object THEN null; END $$;--> statement-breakpoint
 CREATE TABLE IF NOT EXISTS "consulta_evoluciones" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"organization_id" uuid NOT NULL,

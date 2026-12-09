@@ -29,8 +29,8 @@ export interface TramoGuardado {
 }
 
 /**
- * Qué significa la firma de la aprobación (21 CFR 11.50(a)(3)). Una lista cerrada que fija el
- * servidor: el navegador no la manda ni la puede cambiar (el cuerpo es `.strict()`).
+ * Qué significa el registro de aprobación (insumo de 21 CFR 11.50(a)(3), NO una firma electrónica conforme: R7).
+ * Una lista cerrada que fija el servidor: el navegador no la manda ni la puede cambiar (el cuerpo es `.strict()`).
  */
 export const APROBACION_SIGNIFICADO = 'aprobacion_responsable' as const
 

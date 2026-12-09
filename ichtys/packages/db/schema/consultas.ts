@@ -75,7 +75,7 @@ export const consultaAprobaciones = pgTable(
     approvedBy: text('approved_by').notNull(),
     approvedAt: timestamp('approved_at', { withTimezone: true }).notNull().defaultNow(),
     /**
-     * Qué significa esta firma (21 CFR 11.50): código de una lista cerrada que fija el servidor,
+     * Qué significa este registro de aprobación (insumo de 21 CFR 11.50; no es firma electrónica conforme, R7): código de una lista cerrada que fija el servidor,
      * nunca texto que mande el navegador. Se agregó en la 0030.
      */
     meaning: text('meaning').notNull().default('aprobacion_responsable'),
