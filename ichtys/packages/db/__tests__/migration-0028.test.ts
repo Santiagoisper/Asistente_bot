@@ -61,8 +61,8 @@ describe('migración 0028 — el chat sin columnas en claro', () => {
 
   it('está en el índice de migraciones, después de la 0027', () => {
     const journal = JSON.parse(read('meta/_journal.json')) as { entries: Array<{ idx: number; tag: string; when: number }> }
-    const last = journal.entries.at(-1)
-    const previous = journal.entries.at(-2)
+    const last = journal.entries.find((entry) => entry.idx === 28)
+    const previous = journal.entries.find((entry) => entry.idx === 27)
     expect([previous?.idx, previous?.tag]).toEqual([27, '0027_file_fingerprints'])
     expect([last?.idx, last?.tag]).toEqual([28, '0028_drop_chat_plaintext'])
     expect(last!.when).toBeGreaterThan(previous!.when)

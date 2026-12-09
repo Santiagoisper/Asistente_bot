@@ -204,6 +204,13 @@
       "when": 1794737100000,
       "tag": "0028_drop_chat_plaintext",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1794823500000,
+      "tag": "0029_consulta_guardado",
+      "breakpoints": true
     }
   ]
 }

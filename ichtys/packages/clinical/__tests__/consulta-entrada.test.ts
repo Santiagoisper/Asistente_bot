@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
-  aprobar,
+  aprobarConsulta,
   crearHuella,
   nuevaRevision,
   problemasDeAprobacion,
@@ -66,7 +66,7 @@ describe('procesarConsulta (entrada única)', () => {
     expect(r.problemas).toEqual([])
     expect(r.avisos).toEqual([])
     expect(r.aprobable).toBe(true)
-    expect(aprobar(r.revision, r.tramos, 'dra.perez', FECHA).investigador).toBe('dra.perez')
+    expect(aprobarConsulta(r.revision, r.tramos, r.avisos, r.avisos, 'dra.perez', FECHA).investigador).toBe('dra.perez')
   })
 
   it('el redactor recibe una sola vez los tramos con su rol y SIN el vector de voz', async () => {
@@ -84,7 +84,7 @@ describe('procesarConsulta (entrada única)', () => {
     const r = await procesarConsulta(entrada(redactorQue([{ texto: 'Inventada.', tramos: ['zzz'] }])))
     expect(r.problemas.map((p) => [p.codigo, p.fraseId])).toEqual([['cita_inexistente', 'f1']])
     expect(r.aprobable).toBe(false)
-    expect(() => aprobar(r.revision, r.tramos, 'dra.perez', FECHA)).toThrow(/cita_inexistente/)
+    expect(() => aprobarConsulta(r.revision, r.tramos, r.avisos, r.avisos, 'dra.perez', FECHA)).toThrow(/cita_inexistente/)
   })
 
   it('una frase sin cita bloquea la aprobación por esa causa', async () => {
@@ -134,7 +134,7 @@ describe('procesarConsulta (entrada única)', () => {
   it('un redactor que no devuelve frases deja una nota vacía que no se aprueba', async () => {
     const r = await procesarConsulta(entrada(redactorQue([])))
     expect(r.problemas.map((p) => p.codigo)).toEqual(['nota_vacia'])
-    expect(() => aprobar(r.revision, r.tramos, 'dra.perez', FECHA)).toThrow(/nota_vacia/)
+    expect(() => aprobarConsulta(r.revision, r.tramos, r.avisos, r.avisos, 'dra.perez', FECHA)).toThrow(/nota_vacia/)
   })
 
   it('rechaza tramos con el mismo id, porque la cita quedaría ambigua', async () => {
