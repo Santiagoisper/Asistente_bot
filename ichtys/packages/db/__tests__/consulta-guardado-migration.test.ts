@@ -37,7 +37,8 @@ describe('migración 0029', () => {
     for (const [table, name] of [[consultas, 'consultas'], [consultaRevisiones, 'consulta_revisiones'], [consultaAprobaciones, 'consulta_aprobaciones']] as const) {
       const block = sql.split(`CREATE TABLE IF NOT EXISTS "${name}"`)[1]!.split(');')[0]!
       const inSql = [...block.matchAll(/^\t"(\w+)"/gm)].map((m) => m[1]).sort()
-      expect(inSql).toEqual([...names(table)].sort())
+      // `meaning` llegó en la 0030 (su prueba vigila el resto): acá se compara lo que creó la 0029.
+      expect(inSql).toEqual(names(table).filter((column) => column !== 'meaning').sort())
     }
   })
 

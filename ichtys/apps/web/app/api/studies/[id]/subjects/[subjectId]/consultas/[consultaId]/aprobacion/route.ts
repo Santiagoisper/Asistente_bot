@@ -42,6 +42,7 @@ export async function POST(req: Request, { params }: Params): Promise<Response> 
     const result = await db.transaction((tx) => aprobarGuardada(txConsultaStore(tx, scope), { ...scope, consultaId, actorId: access.userId, now: new Date(), ...{ revisionHash: parsed.data.revisionHash, confirmados: parsed.data.confirmados } }))
     if (result.status === 'not_found') return new Response('Not Found', { status: 404 })
     if (result.status === 'stale') return Response.json({ error: 'stale' }, { status: 409 })
+    if (result.status === 'not_creator') return Response.json({ error: 'not_creator' }, { status: 403 })
     if (result.status === 'already_approved') return Response.json({ error: 'already_approved' }, { status: 409 })
     if (result.status === 'corrupt') return Response.json({ error: 'corrupt' }, { status: 500 })
     if (result.status === 'blocked') return Response.json({ error: 'blocked', codigos: result.codigos }, { status: 422 })

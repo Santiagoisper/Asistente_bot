@@ -1,4 +1,5 @@
 import { index, integer, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core'
+import { clinicalEvolutions } from './clinical-evolutions'
 import { organizations } from './organizations'
 import { studies } from './studies'
 import { subjects } from './subjects'
@@ -73,12 +74,43 @@ export const consultaAprobaciones = pgTable(
     avisosConfirmados: text('avisos_confirmados').notNull().default(''),
     approvedBy: text('approved_by').notNull(),
     approvedAt: timestamp('approved_at', { withTimezone: true }).notNull().defaultNow(),
+    /**
+     * Qué significa este registro de aprobación (insumo de 21 CFR 11.50; no es firma electrónica conforme, R7): código de una lista cerrada que fija el servidor,
+     * nunca texto que mande el navegador. Se agregó en la 0030.
+     */
+    meaning: text('meaning').notNull().default('aprobacion_responsable'),
   },
   (table) => ({
     consultaIdx: uniqueIndex('consulta_aprobaciones_consulta_uniq').on(table.consultaId),
   }),
 )
 
+/**
+ * consulta_evoluciones — vínculo de una consulta aprobada con la evolución clínica que se creó a
+ * partir de ella (docs/decisions/consulta-marco-legal.md). Una sola por consulta y una sola por
+ * evolución. Solo ids y el hash de la revisión: el texto vive cifrado en `clinical_evolutions`.
+ */
+export const consultaEvoluciones = pgTable(
+  'consulta_evoluciones',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    organizationId: uuid('organization_id').notNull().references(() => organizations.id, { onDelete: 'cascade' }),
+    studyId: uuid('study_id').notNull().references(() => studies.id, { onDelete: 'cascade' }),
+    subjectId: uuid('subject_id').notNull().references(() => subjects.id, { onDelete: 'cascade' }),
+    consultaId: uuid('consulta_id').notNull().references(() => consultas.id, { onDelete: 'cascade' }),
+    evolutionId: uuid('evolution_id').notNull().references(() => clinicalEvolutions.id, { onDelete: 'cascade' }),
+    /** Hash de la revisión aprobada de la que salió el texto. */
+    revisionHash: text('revision_hash').notNull(),
+    createdBy: text('created_by').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    consultaIdx: uniqueIndex('consulta_evoluciones_consulta_uniq').on(table.consultaId),
+    evolucionIdx: uniqueIndex('consulta_evoluciones_evolucion_uniq').on(table.evolutionId),
+  }),
+)
+
 export type Consulta = typeof consultas.$inferSelect
 export type ConsultaRevision = typeof consultaRevisiones.$inferSelect
 export type ConsultaAprobacion = typeof consultaAprobaciones.$inferSelect
+export type ConsultaEvolucion = typeof consultaEvoluciones.$inferSelect

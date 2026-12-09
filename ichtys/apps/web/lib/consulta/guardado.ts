@@ -28,8 +28,16 @@ export interface TramoGuardado {
   rol: Rol
 }
 
+/**
+ * Qué significa el registro de aprobación (insumo de 21 CFR 11.50(a)(3), NO una firma electrónica conforme: R7).
+ * Una lista cerrada que fija el servidor: el navegador no la manda ni la puede cambiar (el cuerpo es `.strict()`).
+ */
+export const APROBACION_SIGNIFICADO = 'aprobacion_responsable' as const
+
 export interface ConsultaGuardada {
   id: string
+  /** Quien creó la consulta: es la única persona que puede aprobarla. */
+  createdBy: string
   tramos: TramoGuardado[]
   avisos: Aviso[]
 }
@@ -44,7 +52,7 @@ export interface ConsultaStore {
   insertRevision(consultaId: string, revision: Revision, createdBy: string): Promise<boolean>
   hasAprobacion(consultaId: string): Promise<boolean>
   /** `false`: ya estaba aprobada (la fila es única por consulta). */
-  insertAprobacion(row: { consultaId: string; revisionHash: string; avisosConfirmados: Aviso[]; approvedBy: string; approvedAt: Date }): Promise<boolean>
+  insertAprobacion(row: { consultaId: string; revisionHash: string; avisosConfirmados: Aviso[]; approvedBy: string; approvedAt: Date; meaning: typeof APROBACION_SIGNIFICADO }): Promise<boolean>
   audit(entry: AuditLogParams): Promise<void>
 }
 
@@ -120,6 +128,7 @@ export async function guardarRevision(
 export type AprobarResult =
   | { status: 'approved'; hash: string }
   | { status: 'not_found' }
+  | { status: 'not_creator' }
   | { status: 'stale' }
   | { status: 'already_approved' }
   | { status: 'blocked'; codigos: string[] }
@@ -132,6 +141,8 @@ export async function aprobarGuardada(
 ): Promise<AprobarResult> {
   const consulta = await store.findConsulta(params.consultaId)
   if (!consulta) return { status: 'not_found' }
+  // Solo aprueba quien hizo la consulta (decisión de Santiago, 9/12): otro colega con el mismo rol no.
+  if (consulta.createdBy !== params.actorId) return { status: 'not_creator' }
   if (await store.hasAprobacion(consulta.id)) return { status: 'already_approved' }
   const revisiones = await store.revisiones(consulta.id)
   if (revisiones.length === 0 || !verificarCadena(revisiones)) return { status: 'corrupt' }
@@ -150,6 +161,7 @@ export async function aprobarGuardada(
     avisosConfirmados: aprobacion.avisosConfirmados,
     approvedBy: params.actorId,
     approvedAt: params.now,
+    meaning: APROBACION_SIGNIFICADO,
   })
   if (!guardada) return { status: 'already_approved' }
   await store.audit({
@@ -157,7 +169,7 @@ export async function aprobarGuardada(
     action: 'consulta.approve',
     resourceType: 'consulta',
     resourceId: consulta.id,
-    metadata: { subjectId: params.subjectId, hash: aprobacion.revision.hash, avisosConfirmados: aprobacion.avisosConfirmados },
+    metadata: { subjectId: params.subjectId, hash: aprobacion.revision.hash, avisosConfirmados: aprobacion.avisosConfirmados, meaning: APROBACION_SIGNIFICADO },
   })
   return { status: 'approved', hash: aprobacion.revision.hash }
 }

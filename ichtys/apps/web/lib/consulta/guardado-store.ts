@@ -33,13 +33,13 @@ export function txConsultaStore(tx: DbTransaction, scope: ConsultaScope): Consul
     // Bloqueo exclusivo: dos guardados o una aprobación al mismo tiempo se atienden de a uno.
     findConsulta: async (consultaId) => {
       const [found] = await tx
-        .select({ id: consultas.id, contentEncrypted: consultas.contentEncrypted })
+        .select({ id: consultas.id, contentEncrypted: consultas.contentEncrypted, createdBy: consultas.createdBy })
         .from(consultas)
         .where(and(eq(consultas.id, consultaId), ...inScope(consultas)))
         .for('update')
       if (!found) return null
       const content = JSON.parse(decryptClinicalContent(found.contentEncrypted)) as { tramos: TramoGuardado[]; avisos: Aviso[] }
-      return { id: found.id, tramos: content.tramos, avisos: content.avisos }
+      return { id: found.id, tramos: content.tramos, avisos: content.avisos, createdBy: found.createdBy }
     },
 
     revisiones: async (consultaId) => {
@@ -76,10 +76,10 @@ export function txConsultaStore(tx: DbTransaction, scope: ConsultaScope): Consul
       return found.length > 0
     },
 
-    insertAprobacion: async ({ consultaId, revisionHash, avisosConfirmados, approvedBy, approvedAt }) => {
+    insertAprobacion: async ({ consultaId, revisionHash, avisosConfirmados, approvedBy, approvedAt, meaning }) => {
       const inserted = await tx
         .insert(consultaAprobaciones)
-        .values({ ...row, consultaId, revisionHash, avisosConfirmados: avisosConfirmados.join(','), approvedBy, approvedAt })
+        .values({ ...row, consultaId, revisionHash, avisosConfirmados: avisosConfirmados.join(','), approvedBy, approvedAt, meaning })
         .onConflictDoNothing()
         .returning({ id: consultaAprobaciones.id })
       return inserted.length === 1

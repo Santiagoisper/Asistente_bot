@@ -1,6 +1,6 @@
 import { nuevaRevision, type Aviso, type Frase, type Revision } from '@ichtys/clinical'
 import { describe, expect, it } from 'vitest'
-import { aprobarGuardada, crearConsulta, guardarRevision, type ConsultaGuardada, type ConsultaStore, type TramoGuardado } from '../guardado'
+import { aprobarGuardada, crearConsulta, APROBACION_SIGNIFICADO, guardarRevision, type ConsultaGuardada, type ConsultaStore, type TramoGuardado } from '../guardado'
 
 /**
  * Guardar y aprobar una consulta (docs/decisions/consulta-guardado.md). Se prueba el servicio con
@@ -21,7 +21,7 @@ const FRASES_OK: Frase[] = [{ id: 'f1', texto: 'Refiere cefalea desde ayer.', tr
 function memoria(avisos: Aviso[] = []) {
   const consultas = new Map<string, ConsultaGuardada & { createdBy: string }>()
   const revisiones: Array<{ consultaId: string; revision: Revision; createdBy: string }> = []
-  const aprobaciones: Array<{ consultaId: string; revisionHash: string; avisosConfirmados: Aviso[]; approvedBy: string; approvedAt: Date }> = []
+  const aprobaciones: Array<{ consultaId: string; revisionHash: string; avisosConfirmados: Aviso[]; approvedBy: string; approvedAt: Date; meaning: string }> = []
   const audits: Array<Record<string, unknown>> = []
   const store: ConsultaStore = {
     insertConsulta: async ({ tramos, avisos: a, createdBy }) => {
@@ -114,7 +114,7 @@ describe('guardarRevision', () => {
 
   it('no edita una consulta ya aprobada', async () => {
     const { store, revisiones, consultaId, hash0 } = await conConsulta()
-    await aprobarGuardada(store, { ...base, actorId: 'a', consultaId, revisionHash: hash0, confirmados: [] })
+    await aprobarGuardada(store, { ...base, actorId: 'user_a', consultaId, revisionHash: hash0, confirmados: [] })
     const r = await guardarRevision(store, { ...base, actorId: 'a', consultaId, baseHash: hash0, frases: FRASES_OK })
     expect(r).toEqual({ status: 'already_approved' })
     expect(revisiones).toHaveLength(1)
@@ -139,55 +139,66 @@ describe('guardarRevision', () => {
 })
 
 describe('aprobarGuardada', () => {
+  it('solo aprueba quien hizo la consulta: otro colega con el mismo rol recibe not_creator y no queda nada', async () => {
+    const { store, aprobaciones, audits, consultaId, hash0 } = await conConsulta()
+    const antes = audits.length
+    const r = await aprobarGuardada(store, { ...base, actorId: 'user_colega', consultaId, revisionHash: hash0, confirmados: [] })
+    expect(r).toEqual({ status: 'not_creator' })
+    expect(aprobaciones).toHaveLength(0)
+    expect(audits).toHaveLength(antes)
+    // La causa es solo el autor: con quien creó la consulta, la misma llamada aprueba.
+    expect(await aprobarGuardada(store, { ...base, actorId: 'user_a', consultaId, revisionHash: hash0, confirmados: [] })).toEqual({ status: 'approved', hash: hash0 })
+  })
+
   it('aprueba la última revisión con quien aprueba y la hora del servidor, y la liga al hash exacto', async () => {
     const { store, aprobaciones, audits, consultaId, hash0 } = await conConsulta()
-    const r = await aprobarGuardada(store, { ...base, actorId: 'user_medica', consultaId, revisionHash: hash0, confirmados: [] })
+    const r = await aprobarGuardada(store, { ...base, actorId: 'user_a', consultaId, revisionHash: hash0, confirmados: [] })
     expect(r).toEqual({ status: 'approved', hash: hash0 })
-    expect(aprobaciones).toEqual([{ consultaId, revisionHash: hash0, avisosConfirmados: [], approvedBy: 'user_medica', approvedAt: base.now }])
-    expect(audits.at(-1)).toMatchObject({ action: 'consulta.approve', userId: 'user_medica' })
+    expect(aprobaciones).toEqual([{ meaning: 'aprobacion_responsable', consultaId, revisionHash: hash0, avisosConfirmados: [], approvedBy: 'user_a', approvedAt: base.now }])
+    expect(audits.at(-1)).toMatchObject({ action: 'consulta.approve', userId: 'user_a' })
   })
 
   it('rechaza aprobar una pantalla vieja: se aprueba lo guardado, no lo que se vio', async () => {
     const { store, aprobaciones, consultaId, hash0 } = await conConsulta()
     await guardarRevision(store, { ...base, actorId: 'a', consultaId, baseHash: hash0, frases: [{ id: 'f1', texto: 'Cambió.', tramos: ['t2'] }] })
-    expect(await aprobarGuardada(store, { ...base, actorId: 'a', consultaId, revisionHash: hash0, confirmados: [] })).toEqual({ status: 'stale' })
+    expect(await aprobarGuardada(store, { ...base, actorId: 'user_a', consultaId, revisionHash: hash0, confirmados: [] })).toEqual({ status: 'stale' })
     expect(aprobaciones).toHaveLength(0)
   })
 
   it('bloquea citar una voz incierta (los roles salen de lo guardado)', async () => {
     const { store, aprobaciones, consultaId, hash0 } = await conConsulta({ frases: [{ id: 'f1', texto: 'x', tramos: ['t3'] }] })
-    const r = await aprobarGuardada(store, { ...base, actorId: 'a', consultaId, revisionHash: hash0, confirmados: [] })
+    const r = await aprobarGuardada(store, { ...base, actorId: 'user_a', consultaId, revisionHash: hash0, confirmados: [] })
     expect(r).toEqual({ status: 'blocked', codigos: ['tramo_incierto'] })
     expect(aprobaciones).toHaveLength(0)
   })
 
   it('bloquea una frase sin cita y una cita inexistente', async () => {
     const sin = await conConsulta({ frases: [{ id: 'f1', texto: 'x', tramos: [] }] })
-    expect(await aprobarGuardada(sin.store, { ...base, actorId: 'a', consultaId: sin.consultaId, revisionHash: sin.hash0, confirmados: [] })).toEqual({ status: 'blocked', codigos: ['frase_sin_cita'] })
+    expect(await aprobarGuardada(sin.store, { ...base, actorId: 'user_a', consultaId: sin.consultaId, revisionHash: sin.hash0, confirmados: [] })).toEqual({ status: 'blocked', codigos: ['frase_sin_cita'] })
     const falsa = await conConsulta({ frases: [{ id: 'f1', texto: 'x', tramos: ['t99'] }] })
-    expect(await aprobarGuardada(falsa.store, { ...base, actorId: 'a', consultaId: falsa.consultaId, revisionHash: falsa.hash0, confirmados: [] })).toEqual({ status: 'blocked', codigos: ['cita_inexistente'] })
+    expect(await aprobarGuardada(falsa.store, { ...base, actorId: 'user_a', consultaId: falsa.consultaId, revisionHash: falsa.hash0, confirmados: [] })).toEqual({ status: 'blocked', codigos: ['cita_inexistente'] })
   })
 
   it('exige confirmar los avisos que lo piden, y guarda cuáles se confirmaron', async () => {
     const { store, aprobaciones, consultaId, hash0 } = await conConsulta({ avisos: ['huella_debil'] })
-    const sin = await aprobarGuardada(store, { ...base, actorId: 'a', consultaId, revisionHash: hash0, confirmados: [] })
+    const sin = await aprobarGuardada(store, { ...base, actorId: 'user_a', consultaId, revisionHash: hash0, confirmados: [] })
     expect(sin).toEqual({ status: 'blocked', codigos: ['aviso_sin_confirmar:huella_debil'] })
-    const con = await aprobarGuardada(store, { ...base, actorId: 'a', consultaId, revisionHash: hash0, confirmados: ['huella_debil'] })
+    const con = await aprobarGuardada(store, { ...base, actorId: 'user_a', consultaId, revisionHash: hash0, confirmados: ['huella_debil'] })
     expect(con.status).toBe('approved')
     expect(aprobaciones[0]!.avisosConfirmados).toEqual(['huella_debil'])
   })
 
   it('no confirma un aviso que la consulta no tiene (se ignora, no se inventa)', async () => {
     const { store, aprobaciones, consultaId, hash0 } = await conConsulta()
-    await aprobarGuardada(store, { ...base, actorId: 'a', consultaId, revisionHash: hash0, confirmados: ['huella_debil'] })
+    await aprobarGuardada(store, { ...base, actorId: 'user_a', consultaId, revisionHash: hash0, confirmados: ['huella_debil'] })
     expect(aprobaciones[0]!.avisosConfirmados).toEqual([])
   })
 
   it('no aprueba dos veces', async () => {
     const { store, aprobaciones, audits, consultaId, hash0 } = await conConsulta()
-    await aprobarGuardada(store, { ...base, actorId: 'a', consultaId, revisionHash: hash0, confirmados: [] })
+    await aprobarGuardada(store, { ...base, actorId: 'user_a', consultaId, revisionHash: hash0, confirmados: [] })
     const n = audits.length
-    expect(await aprobarGuardada(store, { ...base, actorId: 'b', consultaId, revisionHash: hash0, confirmados: [] })).toEqual({ status: 'already_approved' })
+    expect(await aprobarGuardada(store, { ...base, actorId: 'user_a', consultaId, revisionHash: hash0, confirmados: [] })).toEqual({ status: 'already_approved' })
     expect(aprobaciones).toHaveLength(1)
     expect(audits).toHaveLength(n)
   })
@@ -196,21 +207,32 @@ describe('aprobarGuardada', () => {
     const { store, audits, consultaId, hash0 } = await conConsulta()
     const n = audits.length
     const choque: ConsultaStore = { ...store, insertAprobacion: async () => false }
-    expect(await aprobarGuardada(choque, { ...base, actorId: 'a', consultaId, revisionHash: hash0, confirmados: [] })).toEqual({ status: 'already_approved' })
+    expect(await aprobarGuardada(choque, { ...base, actorId: 'user_a', consultaId, revisionHash: hash0, confirmados: [] })).toEqual({ status: 'already_approved' })
     expect(audits).toHaveLength(n)
   })
 
   it('una consulta sin revisiones o con la cadena rota no se aprueba', async () => {
     const { store, revisiones, consultaId, hash0 } = await conConsulta()
     revisiones[0]!.revision = { ...revisiones[0]!.revision, autor: 'otro' }
-    expect(await aprobarGuardada(store, { ...base, actorId: 'a', consultaId, revisionHash: hash0, confirmados: [] })).toEqual({ status: 'corrupt' })
+    expect(await aprobarGuardada(store, { ...base, actorId: 'user_a', consultaId, revisionHash: hash0, confirmados: [] })).toEqual({ status: 'corrupt' })
     revisiones.length = 0
-    expect(await aprobarGuardada(store, { ...base, actorId: 'a', consultaId, revisionHash: hash0, confirmados: [] })).toEqual({ status: 'corrupt' })
+    expect(await aprobarGuardada(store, { ...base, actorId: 'user_a', consultaId, revisionHash: hash0, confirmados: [] })).toEqual({ status: 'corrupt' })
   })
 
   it('el registro de auditoría no lleva texto clínico', async () => {
     const { store, audits, consultaId, hash0 } = await conConsulta()
     await guardarRevision(store, { ...base, actorId: 'a', consultaId, baseHash: hash0, frases: FRASES_OK })
     expect(JSON.stringify(audits)).not.toMatch(/cefalea|Me duele|Buen día/)
+  })
+})
+
+describe('significado de la firma (21 CFR 11.50)', () => {
+  it('la aprobación guarda el significado de una lista cerrada, que fija el servidor', async () => {
+    const c = await conConsulta()
+    const r = await aprobarGuardada(c.store, { ...base, consultaId: c.consultaId, actorId: 'user_a', revisionHash: c.hash0, confirmados: [] })
+    expect(r.status).toBe('approved')
+    expect(c.aprobaciones[0]!.meaning).toBe('aprobacion_responsable')
+    expect(APROBACION_SIGNIFICADO).toBe('aprobacion_responsable')
+    expect(c.audits.find((a) => a.action === 'consulta.approve')).toMatchObject({ metadata: { meaning: 'aprobacion_responsable' } })
   })
 })
