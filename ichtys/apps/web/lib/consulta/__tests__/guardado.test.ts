@@ -1,6 +1,6 @@
 import { nuevaRevision, type Aviso, type Frase, type Revision } from '@ichtys/clinical'
 import { describe, expect, it } from 'vitest'
-import { aprobarGuardada, crearConsulta, guardarRevision, type ConsultaGuardada, type ConsultaStore, type TramoGuardado } from '../guardado'
+import { aprobarGuardada, crearConsulta, APROBACION_SIGNIFICADO, guardarRevision, type ConsultaGuardada, type ConsultaStore, type TramoGuardado } from '../guardado'
 
 /**
  * Guardar y aprobar una consulta (docs/decisions/consulta-guardado.md). Se prueba el servicio con
@@ -21,7 +21,7 @@ const FRASES_OK: Frase[] = [{ id: 'f1', texto: 'Refiere cefalea desde ayer.', tr
 function memoria(avisos: Aviso[] = []) {
   const consultas = new Map<string, ConsultaGuardada & { createdBy: string }>()
   const revisiones: Array<{ consultaId: string; revision: Revision; createdBy: string }> = []
-  const aprobaciones: Array<{ consultaId: string; revisionHash: string; avisosConfirmados: Aviso[]; approvedBy: string; approvedAt: Date }> = []
+  const aprobaciones: Array<{ consultaId: string; revisionHash: string; avisosConfirmados: Aviso[]; approvedBy: string; approvedAt: Date; meaning: string }> = []
   const audits: Array<Record<string, unknown>> = []
   const store: ConsultaStore = {
     insertConsulta: async ({ tramos, avisos: a, createdBy }) => {
@@ -143,7 +143,7 @@ describe('aprobarGuardada', () => {
     const { store, aprobaciones, audits, consultaId, hash0 } = await conConsulta()
     const r = await aprobarGuardada(store, { ...base, actorId: 'user_medica', consultaId, revisionHash: hash0, confirmados: [] })
     expect(r).toEqual({ status: 'approved', hash: hash0 })
-    expect(aprobaciones).toEqual([{ consultaId, revisionHash: hash0, avisosConfirmados: [], approvedBy: 'user_medica', approvedAt: base.now }])
+    expect(aprobaciones).toEqual([{ meaning: 'aprobacion_responsable', consultaId, revisionHash: hash0, avisosConfirmados: [], approvedBy: 'user_medica', approvedAt: base.now }])
     expect(audits.at(-1)).toMatchObject({ action: 'consulta.approve', userId: 'user_medica' })
   })
 
@@ -212,5 +212,16 @@ describe('aprobarGuardada', () => {
     const { store, audits, consultaId, hash0 } = await conConsulta()
     await guardarRevision(store, { ...base, actorId: 'a', consultaId, baseHash: hash0, frases: FRASES_OK })
     expect(JSON.stringify(audits)).not.toMatch(/cefalea|Me duele|Buen día/)
+  })
+})
+
+describe('significado de la firma (21 CFR 11.50)', () => {
+  it('la aprobación guarda el significado de una lista cerrada, que fija el servidor', async () => {
+    const c = await conConsulta()
+    const r = await aprobarGuardada(c.store, { ...base, consultaId: c.consultaId, actorId: 'user_a', revisionHash: c.hash0, confirmados: [] })
+    expect(r.status).toBe('approved')
+    expect(c.aprobaciones[0]!.meaning).toBe('aprobacion_responsable')
+    expect(APROBACION_SIGNIFICADO).toBe('aprobacion_responsable')
+    expect(c.audits.find((a) => a.action === 'consulta.approve')).toMatchObject({ metadata: { meaning: 'aprobacion_responsable' } })
   })
 })

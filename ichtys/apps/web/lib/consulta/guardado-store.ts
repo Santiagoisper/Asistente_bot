@@ -76,10 +76,10 @@ export function txConsultaStore(tx: DbTransaction, scope: ConsultaScope): Consul
       return found.length > 0
     },
 
-    insertAprobacion: async ({ consultaId, revisionHash, avisosConfirmados, approvedBy, approvedAt }) => {
+    insertAprobacion: async ({ consultaId, revisionHash, avisosConfirmados, approvedBy, approvedAt, meaning }) => {
       const inserted = await tx
         .insert(consultaAprobaciones)
-        .values({ ...row, consultaId, revisionHash, avisosConfirmados: avisosConfirmados.join(','), approvedBy, approvedAt })
+        .values({ ...row, consultaId, revisionHash, avisosConfirmados: avisosConfirmados.join(','), approvedBy, approvedAt, meaning })
         .onConflictDoNothing()
         .returning({ id: consultaAprobaciones.id })
       return inserted.length === 1

@@ -98,6 +98,7 @@ export const auditAction = [
   'consulta.create',
   'consulta.revision.save',
   'consulta.approve',
+  'consulta.evolution.create',
   'profile.view',
   'profile.update',
   'profile.proposal.create',

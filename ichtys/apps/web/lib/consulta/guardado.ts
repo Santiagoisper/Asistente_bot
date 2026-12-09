@@ -28,6 +28,12 @@ export interface TramoGuardado {
   rol: Rol
 }
 
+/**
+ * Qué significa la firma de la aprobación (21 CFR 11.50(a)(3)). Una lista cerrada que fija el
+ * servidor: el navegador no la manda ni la puede cambiar (el cuerpo es `.strict()`).
+ */
+export const APROBACION_SIGNIFICADO = 'aprobacion_responsable' as const
+
 export interface ConsultaGuardada {
   id: string
   tramos: TramoGuardado[]
@@ -44,7 +50,7 @@ export interface ConsultaStore {
   insertRevision(consultaId: string, revision: Revision, createdBy: string): Promise<boolean>
   hasAprobacion(consultaId: string): Promise<boolean>
   /** `false`: ya estaba aprobada (la fila es única por consulta). */
-  insertAprobacion(row: { consultaId: string; revisionHash: string; avisosConfirmados: Aviso[]; approvedBy: string; approvedAt: Date }): Promise<boolean>
+  insertAprobacion(row: { consultaId: string; revisionHash: string; avisosConfirmados: Aviso[]; approvedBy: string; approvedAt: Date; meaning: typeof APROBACION_SIGNIFICADO }): Promise<boolean>
   audit(entry: AuditLogParams): Promise<void>
 }
 
@@ -150,6 +156,7 @@ export async function aprobarGuardada(
     avisosConfirmados: aprobacion.avisosConfirmados,
     approvedBy: params.actorId,
     approvedAt: params.now,
+    meaning: APROBACION_SIGNIFICADO,
   })
   if (!guardada) return { status: 'already_approved' }
   await store.audit({
@@ -157,7 +164,7 @@ export async function aprobarGuardada(
     action: 'consulta.approve',
     resourceType: 'consulta',
     resourceId: consulta.id,
-    metadata: { subjectId: params.subjectId, hash: aprobacion.revision.hash, avisosConfirmados: aprobacion.avisosConfirmados },
+    metadata: { subjectId: params.subjectId, hash: aprobacion.revision.hash, avisosConfirmados: aprobacion.avisosConfirmados, meaning: APROBACION_SIGNIFICADO },
   })
   return { status: 'approved', hash: aprobacion.revision.hash }
 }

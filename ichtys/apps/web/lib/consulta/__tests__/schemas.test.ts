@@ -33,5 +33,7 @@ describe('lo que el navegador puede mandar (todo estricto)', () => {
     expect(aprobarConsultaInput.safeParse({ revisionHash: HASH, confirmados: ['inventado'] }).success).toBe(false)
     expect(aprobarConsultaInput.safeParse({ revisionHash: HASH, confirmados: [], investigador: 'otro' }).success).toBe(false)
     expect(aprobarConsultaInput.safeParse({ revisionHash: HASH, confirmados: [], fecha: '2020-01-01' }).success).toBe(false)
+    // El significado de la firma lo fija el servidor: mandarlo se rechaza, no se ignora.
+    expect(aprobarConsultaInput.safeParse({ revisionHash: HASH, confirmados: [], meaning: 'otro' }).success).toBe(false)
   })
 })

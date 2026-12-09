@@ -73,6 +73,9 @@ const PLAIN: Record<string, string> = {
   'consulta_aprobaciones.revision_hash': 'huella sha256 de la revisión aprobada; no permite reconstruir el contenido',
   'consulta_aprobaciones.avisos_confirmados': 'códigos de aviso confirmados, de una lista cerrada',
   'consulta_aprobaciones.approved_by': 'identificador de quien aprobó',
+  'consulta_aprobaciones.meaning': 'significado de la firma, de una lista cerrada que fija el servidor',
+  'consulta_evoluciones.revision_hash': 'huella sha256 de la revisión aprobada; no permite reconstruir el contenido',
+  'consulta_evoluciones.created_by': 'identificador de quien creó la evolución',
   'agenda_items.title': 'TEXTO LIBRE EN CLARO, heredado: el nombre del turno va cifrado en title_encrypted desde el 15/11/2026 y el código ya no escribe acá. Quedan en claro los turnos anteriores hasta que se rellenen; después la columna se saca con otra migración',
   'conversations.user_id': 'identificador de Clerk de quien conversa: texto técnico, no dato del sujeto',
   'messages.role': 'rol del mensaje, de una lista cerrada (user | assistant)',
@@ -107,7 +110,7 @@ const plainColumns = watched.flatMap((table) =>
 describe('leakage — datos de salud cifrados campo por campo (R5)', () => {
   it('mira las tablas con contenido de un sujeto', () => {
     expect(watched.map((table) => table.name).sort()).toEqual(
-      ['agenda_items', 'clinical_evolutions', 'consulta_aprobaciones', 'consulta_revisiones', 'consultas', 'conversations', 'dictation_audios', 'evolution_voids', 'lab_report_images', 'lab_reports', 'messages', 'patient_profiles', 'screening_assessments', 'subjects', 'unassigned_dictation_audios'].sort(),
+      ['agenda_items', 'clinical_evolutions', 'consulta_aprobaciones', 'consulta_evoluciones', 'consulta_revisiones', 'consultas', 'conversations', 'dictation_audios', 'evolution_voids', 'lab_report_images', 'lab_reports', 'messages', 'patient_profiles', 'screening_assessments', 'subjects', 'unassigned_dictation_audios'].sort(),
     )
   })
 
@@ -116,7 +119,7 @@ describe('leakage — datos de salud cifrados campo por campo (R5)', () => {
   })
 
   it('cada tabla mirada tiene al menos una columna cifrada', () => {
-    const without = watched.filter((table) => !['screening_assessments', 'subjects', 'consulta_aprobaciones'].includes(table.name) && !table.columns.some((column) => column.name.endsWith('_encrypted'))).map((table) => table.name)
+    const without = watched.filter((table) => !['screening_assessments', 'subjects', 'consulta_aprobaciones', 'consulta_evoluciones'].includes(table.name) && !table.columns.some((column) => column.name.endsWith('_encrypted'))).map((table) => table.name)
     expect(without).toEqual([])
   })
 
