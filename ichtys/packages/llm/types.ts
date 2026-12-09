@@ -10,8 +10,17 @@ export type LlmProviderPreference = LlmProviderId | 'auto'
 /**
  * `lab-read`: lectura de informes de laboratorio (texto o imagen). Pide un modelo que lea bien cifras.
  * `lab-read-control`: segunda lectura de la misma imagen, con otro modelo del mismo proveedor.
+ * `consulta-draft`: borrador de evolución a partir del texto transcripto de una consulta. Lleva solo el texto de
+ * cada tramo y quién habló; nunca el audio ni la huella de voz.
  */
-export type LlmPurpose = 'answer' | 'spec' | 'title' | 'clinical-extract' | 'lab-read' | 'lab-read-control'
+export type LlmPurpose =
+  | 'answer'
+  | 'spec'
+  | 'title'
+  | 'clinical-extract'
+  | 'lab-read'
+  | 'lab-read-control'
+  | 'consulta-draft'
 
 /**
  * Proveedores a los que va un pedido cuando nadie eligió uno.
@@ -41,6 +50,8 @@ export const PROVIDERS_BY_PURPOSE: Record<LlmPurpose, readonly LlmProviderId[]> 
   // Informes de laboratorio: renglones de texto o imágenes recortadas.
   'lab-read': ['anthropic'],
   'lab-read-control': ['anthropic'],
+  // Texto transcripto de una consulta (tramos con su rol), sin audio ni huella de voz.
+  'consulta-draft': ['anthropic'],
   // Consulta de la persona, historial de la conversación y fragmentos de documentos.
   answer: ['anthropic'],
   // Primer mensaje de una conversación.
@@ -53,4 +64,4 @@ export const PROVIDERS_BY_PURPOSE: Record<LlmPurpose, readonly LlmProviderId[]> 
  * Clases de dato con información de sujetos. Para estas no vale la preferencia
  * de la organización ni la de la instalación: van siempre a la lista de arriba.
  */
-export const PATIENT_DATA_PURPOSES: readonly LlmPurpose[] = ['clinical-extract', 'lab-read', 'lab-read-control']
+export const PATIENT_DATA_PURPOSES: readonly LlmPurpose[] = ['clinical-extract', 'lab-read', 'lab-read-control', 'consulta-draft']

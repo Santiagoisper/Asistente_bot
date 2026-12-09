@@ -124,6 +124,10 @@ export function getModelId(provider: LlmProviderId, purpose: LlmPurpose): string
       if (purpose === 'title') {
         return process.env.TITLE_MODEL ?? 'claude-haiku-4-5'
       }
+      // Mismo modelo que la extracción de hechos, con variable propia para poder
+      // cambiarlo sin tocar la otra. Los otros proveedores no están aprobados para
+      // esta clase (`PROVIDERS_BY_PURPOSE`): si alguna vez se aprueban, se decide acá.
+      if (purpose === 'consulta-draft') return process.env.CONSULTA_DRAFT_MODEL ?? 'claude-sonnet-4-6'
       if (purpose === 'clinical-extract') {
         return process.env.CLINICAL_EXTRACTION_MODEL ?? 'claude-sonnet-4-6'
       }

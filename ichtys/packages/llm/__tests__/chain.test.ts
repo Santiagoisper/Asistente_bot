@@ -68,6 +68,7 @@ describe('destino por clase de dato', () => {
       'clinical-extract': ['anthropic'],
       'lab-read': ['anthropic'],
       'lab-read-control': ['anthropic'],
+      'consulta-draft': ['anthropic'],
       answer: ['anthropic'],
       title: ['anthropic'],
       spec: ['anthropic'],
@@ -75,7 +76,8 @@ describe('destino por clase de dato', () => {
   })
 
   it('los datos de sujetos no siguen ninguna preferencia', () => {
-    expect([...PATIENT_DATA_PURPOSES].sort()).toEqual(['clinical-extract', 'lab-read', 'lab-read-control'])
+    // 'consulta-draft' se sumó con el redactor de la consulta asistida (cambio controlado R6/R9).
+    expect([...PATIENT_DATA_PURPOSES].sort()).toEqual(['clinical-extract', 'consulta-draft', 'lab-read', 'lab-read-control'])
     for (const purpose of PATIENT_DATA_PURPOSES) {
       for (const preference of ['auto', 'openai', 'google', 'groq', 'glm'] as const) {
         expect(resolveProviderChain(preference, purpose)).toEqual(['anthropic'])
@@ -88,6 +90,7 @@ describe('destino por clase de dato', () => {
     process.env.LLM_PROVIDER = 'openai'
     expect(resolveProviderChain(undefined, 'lab-read')).toEqual(['anthropic'])
     expect(resolveProviderChain(undefined, 'clinical-extract')).toEqual(['anthropic'])
+    expect(resolveProviderChain(undefined, 'consulta-draft')).toEqual(['anthropic'])
     // Para lo demás, una elección explícita sigue siendo cadena de uno.
     expect(resolveProviderChain(undefined, 'answer')).toEqual(['openai'])
     if (prev === undefined) delete process.env.LLM_PROVIDER

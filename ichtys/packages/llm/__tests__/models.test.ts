@@ -19,12 +19,19 @@ describe('getModelId — mapa de modelos Anthropic por propósito', () => {
     expect(getModelId('anthropic', 'clinical-extract')).toBe('claude-sonnet-4-6')
   })
 
+  it('consulta-draft usa claude-sonnet-4-6 por defecto y su env propio manda, sin tocar el de clinical-extract', () => {
+    expect(getModelId('anthropic', 'consulta-draft')).toBe('claude-sonnet-4-6')
+    vi.stubEnv('CONSULTA_DRAFT_MODEL', 'claude-opus-4-6')
+    expect(getModelId('anthropic', 'consulta-draft')).toBe('claude-opus-4-6')
+    expect(getModelId('anthropic', 'clinical-extract')).toBe('claude-sonnet-4-6')
+  })
+
   it('spec usa claude-opus-4-6 por defecto (decisión Foreman, coordinado con sicario; overridable por env)', () => {
     expect(getModelId('anthropic', 'spec')).toBe('claude-opus-4-6')
   })
 
   it('ningún default usa claude-*-5-5 (rechazan temperature y tool_choice que manda ai@4)', () => {
-    const purposes: LlmPurpose[] = ['answer', 'title', 'spec', 'clinical-extract']
+    const purposes: LlmPurpose[] = ['answer', 'title', 'spec', 'clinical-extract', 'consulta-draft']
     for (const purpose of purposes) {
       const id = getModelId('anthropic', purpose)
       expect(id).not.toMatch(/-5-5$/)

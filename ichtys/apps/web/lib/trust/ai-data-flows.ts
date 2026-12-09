@@ -42,6 +42,11 @@ const DATA_SENT: Record<LlmPurpose, { use: string; data: string; choice: Provide
     data: 'Las mismas imágenes que la primera lectura',
     choice: 'fixed',
   },
+  'consulta-draft': {
+    use: 'Armar el borrador de una evolución a partir de lo hablado en la consulta',
+    data: 'El texto transcripto de cada tramo de la consulta y quién habló (médico, paciente o sin identificar), después de reemplazar algunos formatos de documento (7 u 8 cifras seguidas), los correos y algunos formatos de teléfono. No sale el audio, ni la huella de voz, ni los tiempos. No se garantiza que se quite todo dato personal, y los nombres propios no se quitan',
+    choice: 'fixed',
+  },
   answer: {
     use: 'Responder una pregunta en el asistente',
     data: 'La pregunta, los últimos mensajes de la conversación, fragmentos de los documentos del estudio y partes del protocolo extraído ya aprobado. Si quien escribe incluye datos de un paciente, esos datos van también',
@@ -60,7 +65,7 @@ const DATA_SENT: Record<LlmPurpose, { use: string; data: string; choice: Provide
 }
 
 /** El orden en que se leen en la página: primero lo que lleva datos de sujetos. */
-const ORDER: readonly LlmPurpose[] = ['clinical-extract', 'lab-read', 'lab-read-control', 'answer', 'spec', 'title']
+const ORDER: readonly LlmPurpose[] = ['clinical-extract', 'consulta-draft', 'lab-read', 'lab-read-control', 'answer', 'spec', 'title']
 
 export interface AiDataFlow {
   /** Clase de dato del código, o `search-vectors` para los vectores de búsqueda, que eligen proveedor por otro camino. */
