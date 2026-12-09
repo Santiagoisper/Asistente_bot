@@ -218,6 +218,13 @@
       "when": 1794909900000,
       "tag": "0030_consulta_evolucion",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1794996300000,
+      "tag": "0031_audit_logs_inmutable",
+      "breakpoints": true
     }
   ]
 }
