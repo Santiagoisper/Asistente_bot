@@ -36,6 +36,8 @@ export const APROBACION_SIGNIFICADO = 'aprobacion_responsable' as const
 
 export interface ConsultaGuardada {
   id: string
+  /** Quien creó la consulta: es la única persona que puede aprobarla. */
+  createdBy: string
   tramos: TramoGuardado[]
   avisos: Aviso[]
 }
@@ -126,6 +128,7 @@ export async function guardarRevision(
 export type AprobarResult =
   | { status: 'approved'; hash: string }
   | { status: 'not_found' }
+  | { status: 'not_creator' }
   | { status: 'stale' }
   | { status: 'already_approved' }
   | { status: 'blocked'; codigos: string[] }
@@ -138,6 +141,8 @@ export async function aprobarGuardada(
 ): Promise<AprobarResult> {
   const consulta = await store.findConsulta(params.consultaId)
   if (!consulta) return { status: 'not_found' }
+  // Solo aprueba quien hizo la consulta (decisión de Santiago, 9/12): otro colega con el mismo rol no.
+  if (consulta.createdBy !== params.actorId) return { status: 'not_creator' }
   if (await store.hasAprobacion(consulta.id)) return { status: 'already_approved' }
   const revisiones = await store.revisiones(consulta.id)
   if (revisiones.length === 0 || !verificarCadena(revisiones)) return { status: 'corrupt' }

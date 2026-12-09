@@ -22,7 +22,7 @@ function memoria(opts: { aprobada?: boolean; approvedBy?: string; revisiones?: R
   const vinculos: Array<{ consultaId: string; evolutionId: string; revisionHash: string; createdBy: string }> = []
   const audits: Array<Record<string, unknown>> = []
   const store: EvolucionStore = {
-    findConsulta: async (id) => (id === 'c1' ? { id: 'c1', tramos: [], avisos: [] } : null),
+    findConsulta: async (id) => (id === 'c1' ? { id: 'c1', tramos: [], avisos: [], createdBy: 'user_a' } : null),
     revisiones: async () => revisiones,
     aprobacion: async () => (opts.aprobada === false ? null : { revisionHash: rev1.hash, approvedBy: opts.approvedBy ?? 'user_a' }),
     evolucionDe: async () => (opts.yaCreada ? 'e0' : null),

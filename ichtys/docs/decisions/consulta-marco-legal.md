@@ -32,6 +32,13 @@ Estado: PROTOTIPO, sin montar en ninguna pantalla. Apilado sobre el PR #254 (bor
 | Datos de salud = dato sensible | Ley 25.326 arts. 5 y 7; GDPR art. 9 | Contenido cifrado; ninguna columna en claro lleva texto clínico (prueba de fuga) | Reforma de la Ley 25.326: vigencia **no verificada** |
 | Dato biométrico | Ley 25.326; GDPR art. 9; EDPB 02/2021 | La huella de voz nunca va al navegador ni a la base; solo se guarda `{id, inicioMs, finMs, texto, rol}` | Ver «Huellas de voz» |
 
+## Quién puede aprobar (decisión de Santiago, 9/12/2026)
+
+Solo aprueba quien hizo la consulta: `aprobarGuardada` compara `consultas.created_by` con quien aprueba y, si no
+coinciden, devuelve `not_creator` (HTTP 403) sin guardar ni auditar nada. Otro colega con el mismo rol no puede.
+Lo vigila `guardado.test.ts` (con mutación: sin la guardia la prueba falla). Para separar voces, el camino elegido es
+**separar por canales** (una persona por micrófono), sin dato biométrico; la huella de voz sigue deshabilitada.
+
 ## Quién puede crear la evolución
 
 Solo quien aprobó la consulta (`approved_by`). Un segundo investigador no la crea a nombre de un colega:
