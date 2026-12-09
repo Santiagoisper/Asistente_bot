@@ -1,4 +1,4 @@
-import { and, asc, consultaAprobaciones, consultaRevisiones, consultas, eq } from '@ichtys/db'
+import { and, asc, consultaAprobaciones, consultaRevisiones, consultas, desc, eq } from '@ichtys/db'
 import type { Aviso, Revision } from '@ichtys/clinical'
 import { insertAuditLog, type DbTransaction } from '../audit/audited-write'
 import { decryptClinicalContent, encryptClinicalContent } from '../subjects/phi-fields'
@@ -87,4 +87,25 @@ export function txConsultaStore(tx: DbTransaction, scope: ConsultaScope): Consul
 
     audit: (entry) => insertAuditLog(tx, entry),
   }
+}
+
+export interface ConsultaDeLista {
+  id: string
+  createdAt: string
+  esAutor: boolean
+  aprobada: boolean
+}
+
+/** Las consultas de un participante, de la más nueva a la más vieja. Solo id, fecha y estado: nada clínico. */
+export async function listarConsultas(tx: DbTransaction, scope: ConsultaScope, actorId: string): Promise<ConsultaDeLista[]> {
+  const inScope = (table: typeof consultas | typeof consultaAprobaciones) =>
+    [eq(table.organizationId, scope.orgId), eq(table.studyId, scope.studyId), eq(table.subjectId, scope.subjectId)] as const
+  const filas = await tx
+    .select({ id: consultas.id, createdAt: consultas.createdAt, createdBy: consultas.createdBy })
+    .from(consultas)
+    .where(and(...inScope(consultas)))
+    .orderBy(desc(consultas.createdAt))
+    .limit(50)
+  const aprobadas = new Set((await tx.select({ id: consultaAprobaciones.consultaId }).from(consultaAprobaciones).where(and(...inScope(consultaAprobaciones)))).map((a) => a.id))
+  return filas.map((f) => ({ id: f.id, createdAt: f.createdAt.toISOString(), esAutor: f.createdBy === actorId, aprobada: aprobadas.has(f.id) }))
 }
