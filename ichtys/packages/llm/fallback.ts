@@ -1,4 +1,5 @@
 import type { LanguageModel } from 'ai'
+import { getSensitiveDataPolicy } from './data-policy'
 import { getKeySourceForProvider, type OrgLlmApiKeys } from './keys'
 import {
   createLanguageModel,
@@ -244,6 +245,12 @@ export async function runWithLlmFallback<T>(
   }
 
   if (sawQuotaBlock) throw new LlmQuotaExceededError()
+
+  if (getSensitiveDataPolicy() === 'self-hosted-only' && !lastError) {
+    throw new Error(
+      'La política de datos exige modelo propio (SENSITIVE_DATA_POLICY=self-hosted-only) y no está configurado: definí SELF_HOSTED_LLM_BASE_URL y SELF_HOSTED_LLM_MODEL. No se envió nada a ningún proveedor.',
+    )
+  }
 
   throw lastError instanceof Error
     ? lastError

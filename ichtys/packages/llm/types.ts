@@ -1,4 +1,4 @@
-export type LlmProviderId = 'anthropic' | 'openai' | 'google' | 'groq' | 'glm'
+export type LlmProviderId = 'anthropic' | 'openai' | 'google' | 'groq' | 'glm' | 'selfhosted'
 
 /**
  * `auto` = la lista de proveedores aprobada para esa clase de dato
@@ -32,6 +32,8 @@ export type LlmPurpose =
  * restringe. Si el proveedor no responde, la función falla con un diagnóstico
  * claro; el dato no sale a otro lado.
  *
+ * 'selfhosted' (modelo propio, Fase 3) no lo elige ninguna organización: solo lo activa la política
+ * `SENSITIVE_DATA_POLICY=self-hosted-only` (ver `resolveProviderChain`).
  * 'glm' sigue en LlmProviderId solo para reconocer preferencias legadas
  * guardadas (se migran a 'anthropic' al leer).
  */

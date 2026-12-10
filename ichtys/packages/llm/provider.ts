@@ -2,7 +2,8 @@ import { createAnthropic } from '@ai-sdk/anthropic'
 import { createGoogleGenerativeAI } from '@ai-sdk/google'
 import { createGroq } from '@ai-sdk/groq'
 import { createOpenAI } from '@ai-sdk/openai'
-import { assertLlmEgressAllowed } from './data-policy'
+import { assertLlmEgressAllowed, getSensitiveDataPolicy } from './data-policy'
+import { getSelfHostedConfig } from './self-hosted'
 import type { LanguageModel } from 'ai'
 import { withAnthropicPromptCache } from './anthropic-cache'
 import { resolveKeyForProvider } from './keys'
@@ -49,6 +50,8 @@ export function isProviderConfigured(
   provider: LlmProviderId,
   orgKeys?: OrgLlmApiKeys | null,
 ): boolean {
+  // El modelo propio «está configurado» con dirección y modelo; la clave es opcional.
+  if (provider === 'selfhosted') return getSelfHostedConfig() !== null
   return Boolean(resolveKeyForProvider(provider, orgKeys))
 }
 
@@ -76,6 +79,10 @@ export function resolveProviderChain(
   preference?: LlmProviderPreference,
   purpose: LlmPurpose = 'answer',
 ): LlmProviderId[] {
+  // Política «solo propio»: ningún dato sensible sale a un tercero, sin importar la preferencia
+  // ni la clase de dato. Si el modelo propio no está configurado, `resolvePrimaryProvider` da null
+  // y la función falla con un error claro; el dato no sale a otro lado.
+  if (getSensitiveDataPolicy() === 'self-hosted-only') return ['selfhosted']
   // Datos de sujetos: el destino no depende de ninguna preferencia.
   if (PATIENT_DATA_PURPOSES.includes(purpose)) return [...PROVIDERS_BY_PURPOSE[purpose]]
   const resolved = preference ?? getDefaultProviderPreference()
@@ -115,6 +122,24 @@ export function getModel(
 
 export function getModelId(provider: LlmProviderId, purpose: LlmPurpose): string {
   switch (provider) {
+    case 'selfhosted': {
+      const cfg = getSelfHostedConfig()
+      if (!cfg) throw new Error('Modelo propio sin configurar: falta SELF_HOSTED_LLM_BASE_URL o SELF_HOSTED_LLM_MODEL.')
+      // Solo `answer` tiene evidencia medida (banco de modelos, 10/12/2026). Los demás usos
+      // funcionan con el mismo modelo pero NO están validados: ver docs/evals/MODEL-BENCH.md.
+      if (purpose === 'lab-read' || purpose === 'lab-read-control') {
+        if (!cfg.vision) {
+          throw new Error(`El modelo propio no está declarado como lector de imágenes (SELF_HOSTED_LLM_VISION=1): «${purpose}» no se puede ejecutar.`)
+        }
+        if (purpose === 'lab-read-control') {
+          if (!cfg.controlModel || cfg.controlModel === cfg.model) {
+            throw new Error('La segunda lectura de laboratorio exige un modelo propio distinto (SELF_HOSTED_LLM_CONTROL_MODEL).')
+          }
+          return cfg.controlModel
+        }
+      }
+      return cfg.model
+    }
     case 'anthropic':
       // Los claude-*-5-5 rechazan `temperature` y tool_choice "tool"/"any", que
       // ai@4 + @ai-sdk/anthropic@1 envían siempre (verificado en prod 2026-10-22):
@@ -210,6 +235,12 @@ export function createLanguageModel(
       const groq = createGroq({ apiKey })
       return groq(modelId)
     }
+    case 'selfhosted': {
+      const cfg = getSelfHostedConfig()
+      if (!cfg) throw new Error('Modelo propio sin configurar: falta SELF_HOSTED_LLM_BASE_URL o SELF_HOSTED_LLM_MODEL.')
+      // Chat Completions, igual que `glm`. Sin clave, el SDK exige un texto: se usa un marcador.
+      return createOpenAI({ apiKey: cfg.apiKey ?? 'sin-clave', baseURL: cfg.baseUrl }).chat(modelId)
+    }
     case 'glm': {
       const openrouter = createOpenAI({
         apiKey,
@@ -234,6 +265,8 @@ export function providerLabel(provider: LlmProviderId): string {
       return 'Groq'
     case 'glm':
       return 'GLM (OpenRouter)'
+    case 'selfhosted':
+      return 'Modelo propio'
   }
 }
 
@@ -243,4 +276,6 @@ export const BILLING_URLS: Record<LlmProviderId, string> = {
   google: 'https://aistudio.google.com/apikey',
   groq: 'https://console.groq.com/settings/billing',
   glm: 'https://openrouter.ai/settings/credits',
+  // El modelo propio no se factura por un proveedor: no hay página de pago.
+  selfhosted: '',
 }
