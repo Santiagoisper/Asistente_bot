@@ -23,6 +23,18 @@ Conjunto ampliado `mock-metabolic-eval-cases-extended.json`: los 12 casos origin
 
 Lectura: el modelo abierto queda a **un caso** del de referencia y es ~3 veces más rápido; la diferencia no es significativa con 79 casos. Ambos fallan casos distintos (no el mismo sesgo), y los fallos del abierto se reparten entre «contestó con seguridad algo que no está» (adversariales) y «dijo sin evidencia donde sí estaba». Límite: los casos los generó un modelo de la familia de la referencia, lo que puede favorecerla; y todo corre con contexto con evidencia garantizada, así que **no mide la búsqueda real**. Resultados completos en `docs/evals/results/bench-2026-12-10-ampliado.{json,md}`.
 
+## Tercera corrida: modelos abiertos en GPU alquilada (RunPod L40 de 48 GB, vLLM, mismos 79 casos)
+Solo documentos sintéticos. Cada modelo en su propia máquina, apagada al terminar (gasto total ≈ US$0,6 de los US$5 autorizados).
+
+| Modelo | Aciertos | JSON estricto | Cumple esquema | «Sin evidencia» bien | Latencia media |
+|---|---|---|---|---|---|
+| claude-sonnet-4-6 (referencia) | 73/79 | 100% | 100% | 92% | 3,2 s |
+| gpt-oss-120b (Groq) | 72/79 | 100% | 100% | 85% | 1,0 s |
+| **gpt-oss-20b (alquilado)** | **73/79** | 99% | 99% | 92% | 2,0 s |
+| Qwen3.8-27B FP8 (alquilado) | 66/79 | 0% | 90% | 85% | 16,8 s |
+
+Lectura: **gpt-oss-20b, un modelo chico que cabe en una sola GPU, empata con la referencia** en este banco. Qwen3.8-27B queda atrás: 0% de JSON estricto (envuelve o antecede el JSON) y es ~8 veces más lento, así que no es candidato tal como está. Mismos límites que la segunda corrida (casos generados por un modelo de la familia de la referencia; evidencia garantizada, no mide la búsqueda real; faltan más casos y la revisión humana). Resultados en `docs/evals/results/runpod-*`.
+
 ## Para qué sirve
 Decidir con números qué modelo puede quedar «in-house» (Fase 3) cuando la política `SENSITIVE_DATA_POLICY=self-hosted-only` esté encendida, y qué modelo de frontera sirve solo para datos no sensibles. Compara cualquier modelo que hable la forma de la API de chat de OpenAI (Ollama, llama.cpp, vLLM, SGLang o un servicio alquilado) por una dirección configurable.
 
