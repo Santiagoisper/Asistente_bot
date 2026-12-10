@@ -102,8 +102,19 @@ migración de la base. Solo se acepta el largo declarado.
 Los espacios vectoriales de distintos modelos **no son comparables**, aunque midan lo mismo. Al
 pasar a `selfhosted` hay que re-indexar **todos** los estudios con `scripts/re-embed-study.ts`
 antes de abrir las consultas. La huella `proveedor:modelo:dirección` se compara al indexar
-(`chunk-reuse.ts`) pero **no al consultar**: con vectores viejos y consulta nueva la búsqueda
-devuelve resultados sin sentido y sin error. Una guarda al consultar queda como mejora aparte.
+(`chunk-reuse.ts`) y también **al consultar** (`packages/rag/embedding-space-guard.ts`): antes de
+generar el vector de la pregunta se leen las huellas guardadas del estudio (auditoría
+`embeddings.started`, una por documento con vectores) y se comparan con la de hoy.
+
+Modo (`EMBEDDING_FINGERPRINT_GUARD`): `off` no mira; `warn` registra el desvío y deja consultar
+(**por defecto**, nada cambia al desplegar); `enforce` rechaza con `RetrievalError`
+`embedding_space_mismatch` (por defecto con `SENSITIVE_DATA_POLICY=self-hosted-only`; un valor
+desconocido también es `enforce`). Un documento sin huella (indexado antes de que existiera) es
+«desconocido»: no bloquea. En `enforce`, si no se puede leer la auditoría, se rechaza; en `warn`, se
+sigue. El resultado se guarda 30 s en memoria. El aviso lleva solo las huellas, nunca ids ni contenido.
+
+Orden de salida segura: desplegar con `warn` → re-indexar todo → comprobar que el aviso ya no sale →
+pasar a `enforce`.
 
 ## Out of scope
 
