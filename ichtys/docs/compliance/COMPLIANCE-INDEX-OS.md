@@ -29,7 +29,7 @@ Se contó, documento por documento, lo que dice el encabezado y lo que hay en la
 | [`URS.md`](./URS.md) | Aprobado | Vacía (Clinical Lead, Quality/CSV Lead, Security Officer) | Firma de las tres personas, o bajar el encabezado a «borrador» |
 | [`FRS.md`](./FRS.md), [`RTM.md`](./RTM.md), [`FMEA.md`](./FMEA.md) | Aprobado | No tienen | Una tabla de firmas y quién firma |
 | [`DPIA.md`](./DPIA.md) | Aprobado, revisión legal 4/7/2026 | Vacía (DPO, Security Officer, Clinical Lead, Legal) | Firma, o la ubicación del documento firmado |
-| [`HIPAA-RISK-ASSESSMENT.md`](./HIPAA-RISK-ASSESSMENT.md) | Aprobado, revisión legal 4/7/2026 | No tiene | Igual que la DPIA |
+| [`HIPAA-RISK-ASSESSMENT.md`](./HIPAA-RISK-ASSESSMENT.md) | Aprobado, revisión legal 4/7/2026 | Vacía (Security Officer, Privacy Officer) | Igual que la DPIA |
 | [`DPA-BAA-TRACKER.md`](./DPA-BAA-TRACKER.md) | Fase 0 cerrada (aprobación interna del sponsor) | Sin tabla; sin enlaces a los PDF | Enlace o ubicación de cada PDF; Anthropic y OpenAI siguen pendientes |
 | [`VSR.md`](./VSR.md) | Borrador para firma posterior al PQ | Vacía (Quality/CSV Lead, Clinical Lead, Security Officer) | Primero ejecutar el [`PQ.md`](./PQ.md), que no se ejecutó |
 | [`ACCESS-CONTROL-POLICY.md`](./ACCESS-CONTROL-POLICY.md), [`AI-SYSTEMS-INVENTORY.md`](./AI-SYSTEMS-INVENTORY.md), [`URS-OS.md`](./URS-OS.md), [`RTM-OS.md`](./RTM-OS.md) | Borrador | No tienen | Revisión de Calidad, que hoy no tiene persona con nombre |
