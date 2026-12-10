@@ -218,6 +218,16 @@ this phase.
 
 ---
 
+### 10.1 Self-hosted embeddings
+
+With `SENSITIVE_DATA_POLICY=self-hosted-only` the embedding provider becomes `selfhosted`
+(`SELF_HOSTED_EMBEDDING_*`). The egress guard (`assertEmbeddingEgressAllowed`) still runs first:
+residency is declared by the operator (`SELF_HOSTED_EMBEDDING_RESIDENCY=self-hosted`), never
+inferred from the URL, and any other provider name is treated as external. The organization's
+OpenAI key is ignored, `EMBEDDING_BASE_URL` cannot redirect the server, and incomplete or
+credentialed URLs fail closed. Switching provider requires re-indexing every study (vector spaces
+are not mixable); see `docs/decisions/embeddings-indexing.md`.
+
 ## 11. Retrieval base
 
 Retrieval is an internal module that receives `orgId` and `studyId` from an

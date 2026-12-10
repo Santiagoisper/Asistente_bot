@@ -54,9 +54,9 @@ describe('embedBatch con SENSITIVE_DATA_POLICY=self-hosted-only', () => {
     expect(createMock).not.toHaveBeenCalled()
   })
 
-  it('clave de la organización: tampoco sale', async () => {
+  it('clave de la organización: tampoco sale (bajo la política se ignora y manda el destino propio, sin declarar)', async () => {
     const err = await causa(embedBatch(['texto'], { openAiApiKey: 'sk-de-la-organizacion' }))
-    expect(err.provider).toBe('openai')
+    expect(err.provider).toBe('selfhosted')
     expect(constructorMock).not.toHaveBeenCalled()
     expect(createMock).not.toHaveBeenCalled()
   })

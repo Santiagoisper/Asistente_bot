@@ -81,6 +81,30 @@ Embedding indexing writes mandatory audit logs:
 Each audit row carries `organization_id`, `study_id`, `user_id`,
 `resource_type = document_version`, and `resource_id = documentVersionId`.
 
+## Vectores propios (Fase 3, parte B)
+
+Existe un cuarto proveedor de vectores, `selfhosted`: cualquier servidor con la interfaz
+`/v1/embeddings` de OpenAI que el operador declare por entorno. **No se activa solo.** Se elige
+únicamente con `SENSITIVE_DATA_POLICY=self-hosted-only` o con `EMBEDDING_PROVIDER=selfhosted`
+explícito; sin eso, todo funciona como antes.
+
+Variables (`SELF_HOSTED_EMBEDDING_*`): `BASE_URL`, `MODEL`, `DIMENSIONS` (obligatorias),
+`API_KEY` y `PREFIX=e5` (opcionales), y `RESIDENCY=self-hosted` para declarar que el servidor
+está bajo control del operador. La residencia **la declara el operador; nunca se deduce de la
+dirección**. Sin declararla, la política la trata como externa y bloquea. Falta cualquier dato
+obligatorio, dirección inválida o con credenciales, o dimensiones fuera de 1 a 1536: falla cerrado.
+
+Las dimensiones se rellenan con ceros hasta 1536 (el coseno no cambia), así que no hay
+migración de la base. Solo se acepta el largo declarado.
+
+### Procedimiento de re-indexado (obligatorio al cambiar de proveedor)
+
+Los espacios vectoriales de distintos modelos **no son comparables**, aunque midan lo mismo. Al
+pasar a `selfhosted` hay que re-indexar **todos** los estudios con `scripts/re-embed-study.ts`
+antes de abrir las consultas. La huella `proveedor:modelo:dirección` se compara al indexar
+(`chunk-reuse.ts`) pero **no al consultar**: con vectores viejos y consulta nueva la búsqueda
+devuelve resultados sin sentido y sin error. Una guarda al consultar queda como mejora aparte.
+
 ## Out of scope
 
 - retrieval
