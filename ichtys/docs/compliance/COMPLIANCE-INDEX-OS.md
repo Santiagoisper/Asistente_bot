@@ -20,6 +20,24 @@
 | **R10** Hora y continuidad | Matriz, sección R10. [`BACKUP-AND-DR.md`](./BACKUP-AND-DR.md) | Versión de junio de 2026 | **No consta una restauración probada.** Que la hora de cada registro sea la del servidor en UTC no tiene prueba propia |
 | **R11** Afirmar solo lo probado | La plantilla de PR exige «Evidencia» y «Sin verificar». La matriz separa prueba, evidencia y «Sin cubrir» | — | Nada que lo verifique de forma automática: depende de la revisión de cada PR |
 
+## Estado de las firmas (medido el 10/12/2026)
+
+Se contó, documento por documento, lo que dice el encabezado y lo que hay en la tabla de firmas. **Ninguna tabla de firmas del repositorio tiene un solo nombre, fecha o firma cargados.** Un «Aprobado» en el encabezado sin firma en el documento no se puede mostrar a un auditor: puede ser cierto (los PDF firmados de los acuerdos con proveedores están «en repositorio seguro del sponsor, no git») o no, y desde este repositorio no se distingue.
+
+| Documento | Encabezado dice | Tabla de firmas | Qué hace falta |
+|---|---|---|---|
+| [`URS.md`](./URS.md) | Aprobado | Vacía (Clinical Lead, Quality/CSV Lead, Security Officer) | Firma de las tres personas, o bajar el encabezado a «borrador» |
+| [`FRS.md`](./FRS.md), [`RTM.md`](./RTM.md), [`FMEA.md`](./FMEA.md) | Aprobado | No tienen | Una tabla de firmas y quién firma |
+| [`DPIA.md`](./DPIA.md) | Aprobado, revisión legal 4/7/2026 | Vacía (DPO, Security Officer, Clinical Lead, Legal) | Firma, o la ubicación del documento firmado |
+| [`HIPAA-RISK-ASSESSMENT.md`](./HIPAA-RISK-ASSESSMENT.md) | Aprobado, revisión legal 4/7/2026 | Vacía (Security Officer, Privacy Officer) | Igual que la DPIA |
+| [`DPA-BAA-TRACKER.md`](./DPA-BAA-TRACKER.md) | Fase 0 cerrada (aprobación interna del sponsor) | Sin tabla; sin enlaces a los PDF | Enlace o ubicación de cada PDF; Anthropic y OpenAI siguen pendientes |
+| [`VSR.md`](./VSR.md) | Borrador para firma posterior al PQ | Vacía (Quality/CSV Lead, Clinical Lead, Security Officer) | Primero ejecutar el [`PQ.md`](./PQ.md), que no se ejecutó |
+| [`ACCESS-CONTROL-POLICY.md`](./ACCESS-CONTROL-POLICY.md), [`AI-SYSTEMS-INVENTORY.md`](./AI-SYSTEMS-INVENTORY.md), [`URS-OS.md`](./URS-OS.md), [`RTM-OS.md`](./RTM-OS.md) | Borrador | No tienen | Revisión de Calidad, que hoy no tiene persona con nombre |
+
+**Lo que se puede hacer sin Calidad:** nada de esto. Firmar es un acto de una persona, no de un agente ni de un PR. Lo que sí queda hecho es que cada documento dice la verdad sobre su estado.
+
+**Lo que bloquea todo lo demás:** nombrar a la persona de Calidad (el dueño de la línea base figura como «Calidad de la empresa desarrolladora; hasta que exista, la dirección técnica»). Con esa persona definida, el orden razonable es: URS → FRS/RTM/FMEA → DPIA e HIPAA → PQ → VSR.
+
 ## Lo que este índice no es
 
 - No es una declaración de conformidad ni reemplaza la validación que cada centro hace del sistema para su uso previsto.
