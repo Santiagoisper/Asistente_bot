@@ -12,7 +12,7 @@ const ROOT = join(__dirname, '..', '..', '..')
 const SKIP_DIRS = new Set(['node_modules', '.next', '.turbo', 'dist', '.git', 'coverage', '__tests__', 'tests'])
 const SOURCE = /\.(ts|tsx|mjs|js)$/
 const AI_SURFACE =
-  /@ai-sdk\/(anthropic|openai|google|groq)|from 'openai'|from "openai"|@anthropic-ai\/sdk|api\.anthropic\.com|api\.openai\.com|generativelanguage\.googleapis|api\.groq\.com|openrouter\.ai|deepgram|assemblyai|api\.elevenlabs/
+  /@ai-sdk\/(anthropic|openai|google|groq)|from 'openai'|from "openai"|@anthropic-ai\/sdk|api\.anthropic\.com|api\.openai\.com|generativelanguage\.googleapis|api\.groq\.com|openrouter\.ai|deepgram|assemblyai|api\.elevenlabs|chat\/completions/
 
 /** Archivo → por qué puede tocar un proveedor y cómo queda cubierto. */
 const ALLOWED: Record<string, string> = {
@@ -28,6 +28,9 @@ const ALLOWED: Record<string, string> = {
   'scripts/test-groq.mjs': 'sonda manual de conectividad con un texto fijo',
   'scripts/test-llm-auto.mjs': 'sonda manual de conectividad con un texto fijo',
   'scripts/populate-chunks.mjs': 'carga de documentos de ejemplo (mock), sin datos reales',
+  'packages/evals/model-bench/openai-compat.ts':
+    'banco de modelos (Fase 2): dirección configurable sin valor por defecto; solo documentos sintéticos, con la marca verificada en context.ts',
+  'packages/evals/model-bench/run.ts': 'ejecutor manual del banco de modelos: solo sintéticos; una corrida fuera de esta máquina es un gasto aprobado por Santiago',
   'scripts/soa-fixtures/baseline.ts': 'harness de pruebas que intercepta la llamada; no envía datos reales',
 }
 
@@ -52,6 +55,13 @@ describe('salidas hacia proveedores de IA', () => {
     }
     const unexpected = [...found].filter((f) => !(f in ALLOWED))
     expect(unexpected, 'archivo nuevo que habla con un proveedor de IA: decidí si pasa por la política de datos sensibles').toEqual([])
+  })
+
+  it('el banco de modelos solo envía documentos con la marca de dato sintético', () => {
+    const ctx = readFileSync(join(ROOT, 'packages/evals/model-bench/context.ts'), 'utf8')
+    const bench = readFileSync(join(ROOT, 'packages/evals/model-bench/bench.ts'), 'utf8')
+    expect(ctx).toMatch(/!text\.includes\(SYNTHETIC_MARKER\)/)
+    expect(bench).toMatch(/loadMockChunks\(\)/)
   })
 
   it('los dos puntos de salida de datos reales llaman al guardia', () => {
