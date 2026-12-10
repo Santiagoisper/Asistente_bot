@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { loadCases, parseModelOutput, runBench, toAnswerResult } from '../model-bench/bench'
+import { contextsFromRetrieval, loadCases, parseModelOutput, runBench, toAnswerResult } from '../model-bench/bench'
 import { MOCK_DOCS_DIR, freezeContext, hashContexts, loadMockChunks, retrieveLexical } from '../model-bench/context'
 import { makeOpenAiCompat, type CompletionFn } from '../model-bench/openai-compat'
 
@@ -174,5 +174,30 @@ describe('cliente compatible con OpenAI', () => {
   it('un error HTTP se informa como error', async () => {
     const fetchImpl = (async () => new Response('boom', { status: 500 })) as unknown as typeof fetch
     await expect(makeOpenAiCompat({ baseUrl: 'http://x.test/v1', model: 'm', fetchImpl })([])).rejects.toThrow(/500/)
+  })
+})
+
+describe('contexto desde una recuperación externa', () => {
+  const all = loadMockChunks()
+  const [c0, c1] = loadCases().slice(0, 2)
+  const [a, b, c] = all.slice(0, 3).map((x) => x.chunkId)
+  if (!c0 || !c1 || !a || !b || !c) throw new Error('faltan datos de prueba')
+  const cases = [c0, c1]
+
+  it('arma el contexto en el orden recibido, caso por caso', () => {
+    const ctx = contextsFromRetrieval(cases, all, { [c0.id]: [a, b, c], [c1.id]: [c, a] })
+    expect(ctx[0]?.map((x) => x.chunkId)).toEqual([a, b, c])
+    expect(ctx[1]?.map((x) => x.chunkId)).toEqual([c, a])
+    const first = ctx[0]?.[0]?.similarityScore ?? 0
+    const last = ctx[0]?.[2]?.similarityScore ?? 1
+    expect(first).toBeGreaterThan(last)
+  })
+
+  it('falla si falta un caso en la recuperación', () => {
+    expect(() => contextsFromRetrieval(cases, all, { [c0.id]: [a] })).toThrow(/trae el caso/)
+  })
+
+  it('falla si la recuperación nombra un fragmento que no existe', () => {
+    expect(() => contextsFromRetrieval(cases, all, { [c0.id]: ['no-existe'], [c1.id]: [a] })).toThrow(/fragmento desconocido/)
   })
 })

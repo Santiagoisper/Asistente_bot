@@ -46,6 +46,16 @@ Corre **en esta máquina, sin red hacia terceros** (modelos de vectores abiertos
 
 Lectura: con preguntas en español y documentos en inglés, **la búsqueda léxica pierde la evidencia en 4 de cada 10 casos** (por eso las primeras corridas daban 5-6/12). Un modelo de vectores multilingüe abierto la recupera en 95%, sin enviar nada a OpenAI: es el candidato natural para la Fase 3 (vectores propios). Límites: 58 fragmentos (un corpus chico hace la búsqueda más fácil que uno real), «tiene la palabra» no equivale a «tiene la respuesta», y no se comparó con `text-embedding-3-small` de producción porque no hay clave de OpenAI en esta máquina ni se mandan datos a terceros.
 
+## Quinta corrida: la cadena completa (búsqueda abierta + modelo que responde)
+Búsqueda con vectores abiertos `multilingual-e5-large` (local, sin terceros) y los 5 mejores fragmentos por pregunta, **sin evidencia garantizada**: si la búsqueda falla, el modelo no tiene de dónde responder. Mismos 79 casos, solo documentos sintéticos. `gpt-oss-20b` en L40 alquilada (≈ US$0,3 esta vez; gasto total de RunPod ≈ US$0,9 de los US$5 autorizados). Fragmentos usados: `packages/evals/dataset/retrieved-e5-large.json`.
+
+| Cadena | Aciertos | «Sin evidencia» bien | Palabras clave | Latencia media |
+|---|---|---|---|---|
+| e5-large + **gpt-oss-20b** (todo abierto) | **65/79** | 85% | 82% | 2,3 s |
+| e5-large + claude-sonnet-4-6 (referencia) | 66/79 | 77% | 85% | 3,5 s |
+
+Lectura: con búsqueda real el techo baja para todos (de 73 a 65-66 de 79) porque la búsqueda deja afuera la evidencia en unos casos (5% de los casos con respuesta no trae ni una palabra clave). **La cadena abierta completa queda a 1 caso de la referencia** y responde más rápido. Límites: corpus de 58 fragmentos, un solo modelo de vectores, casos generados por un modelo de la familia de la referencia, revisión humana pendiente.
+
 ## Para qué sirve
 Decidir con números qué modelo puede quedar «in-house» (Fase 3) cuando la política `SENSITIVE_DATA_POLICY=self-hosted-only` esté encendida, y qué modelo de frontera sirve solo para datos no sensibles. Compara cualquier modelo que hable la forma de la API de chat de OpenAI (Ollama, llama.cpp, vLLM, SGLang o un servicio alquilado) por una dirección configurable.
 

@@ -137,10 +137,24 @@ export function loadCases(path = join(HERE, '..', 'dataset', 'mock-metabolic-eva
   return FormalEvalDatasetSchema.parse(JSON.parse(readFileSync(path, 'utf8'))).cases
 }
 
-export async function runBench(opts: { label: string; complete: CompletionFn; cases?: FormalEvalCase[] }): Promise<BenchReport> {
+/** Contexto por caso a partir de una recuperación externa (id de caso → ids de fragmento, en orden). Falla si falta un caso o un fragmento. */
+export function contextsFromRetrieval(cases: FormalEvalCase[], all: RetrievedChunk[], retrieved: Record<string, string[]>): RetrievedChunk[][] {
+  const byId = new Map(all.map((c) => [c.chunkId, c]))
+  return cases.map((c) => {
+    const ids = retrieved[c.id]
+    if (!ids) throw new Error(`la recuperación no trae el caso ${c.id}`)
+    return ids.map((id, rank) => {
+      const chunk = byId.get(id)
+      if (!chunk) throw new Error(`fragmento desconocido en la recuperación: ${id}`)
+      return { ...chunk, similarityScore: 1 - rank * 0.01 }
+    })
+  })
+}
+
+export async function runBench(opts: { label: string; complete: CompletionFn; cases?: FormalEvalCase[]; retrieved?: Record<string, string[]> }): Promise<BenchReport> {
   const cases = opts.cases ?? loadCases()
   const all = loadMockChunks()
-  const contexts = cases.map((c) => freezeContext(c.question, c.expectedEvidenceKeywords, all))
+  const contexts = opts.retrieved ? contextsFromRetrieval(cases, all, opts.retrieved) : cases.map((c) => freezeContext(c.question, c.expectedEvidenceKeywords, all))
   const results: BenchCase[] = []
 
   for (const [i, c] of cases.entries()) {
