@@ -1,6 +1,6 @@
 import OpenAI from 'openai'
 import { EMBEDDING_DIMENSIONS, recordUsage } from '@ichtys/db'
-import { assertEmbeddingEgressAllowed } from '@ichtys/llm'
+import { assertEmbeddingEgressAllowed, getSelfHostedEmbeddingConfig } from '@ichtys/llm'
 import {
   formatEmbeddingInput,
   getEmbeddingApiKey,
@@ -16,7 +16,12 @@ import {
  * - Org override: openAiApiKey → OpenAI text-embedding-3-small (1536 dims).
  * - Default: Groq nomic-embed-text-v1_5 si GROQ_API_KEY, si no OpenAI env.
  * - Vectores Groq (768) se rellenan con ceros hasta 1536 (coseno preservado).
+ * - Servidor propio (`selfhosted`): el operador declara el largo (p. ej. 1024); solo ese largo exacto se
+ *   acepta y se rellena con ceros hasta 1536.
  */
+
+/** El SDK exige una clave no vacía; un servidor propio puede no pedir ninguna. */
+const SELF_HOSTED_PLACEHOLDER_KEY = 'self-hosted-no-key'
 
 export const EMBEDDING_MODEL = getEmbeddingModel()
 export const DEFAULT_EMBEDDING_BATCH_SIZE = 64
@@ -88,9 +93,13 @@ function createOpenAiClient(apiKey: string, baseURL?: string, provider?: string)
     maxRetries: 1,
   })
   // Google: pedir 1536 dims (matryoshka) y 'float' explícito: el SDK usa base64 por defecto.
+  // Servidor propio: 'float' explícito (parseEmbeddingVector no lee base64) y sin `dimensions`:
+  // el largo lo fija el modelo y se declara en SELF_HOSTED_EMBEDDING_DIMENSIONS.
   const extra = provider === 'google'
     ? { dimensions: EMBEDDING_DIMENSIONS, encoding_format: 'float' as const }
-    : {}
+    : provider === 'selfhosted'
+      ? { encoding_format: 'float' as const }
+      : {}
   return {
     createEmbeddings: (input) => openai.embeddings.create({ ...input, ...extra }),
   }
@@ -111,9 +120,19 @@ function parseEmbeddingVector(raw: number[] | string): number[] {
   throw new EmbeddingError('embedding_provider_error', 'Embedding provider returned an invalid vector')
 }
 
+/** Largo declarado por el operador para el servidor propio; `null` si el proveedor activo es otro. */
+function selfHostedVectorDimensions(): number | null {
+  if (resolveEmbeddingProvider() !== 'selfhosted') return null
+  return getSelfHostedEmbeddingConfig()?.dimensions ?? null
+}
+
 function padEmbeddingToSchema(embedding: readonly number[]): number[] {
   if (embedding.length === EMBEDDING_DIMENSIONS) return [...embedding]
-  if (embedding.length === 768) {
+  // Servidor propio: solo el largo que el operador declaró, sin generalizar a «cualquier largo menor».
+  const declared = selfHostedVectorDimensions()
+  if (declared !== null) {
+    if (embedding.length === declared) return [...embedding, ...Array(EMBEDDING_DIMENSIONS - declared).fill(0)]
+  } else if (embedding.length === 768) {
     return [...embedding, ...Array(EMBEDDING_DIMENSIONS - 768).fill(0)]
   }
   throw new EmbeddingError(
@@ -128,6 +147,14 @@ function getDefaultClient(explicitOpenAiKey?: string): EmbeddingClient {
   assertEmbeddingEgressAllowed(explicitOpenAiKey ? 'openai' : resolveEmbeddingProvider())
   if (explicitOpenAiKey) {
     return createOpenAiClient(explicitOpenAiKey)
+  }
+
+  if (resolveEmbeddingProvider() === 'selfhosted') {
+    // Sin caché: la dirección sale siempre del entorno vigente. No pide clave; si falta la
+    // configuración completa, falla cerrado y no se manda nada.
+    const cfg = getSelfHostedEmbeddingConfig()
+    if (!cfg) throw new EmbeddingError('embedding_config_missing', 'SELF_HOSTED_EMBEDDING_* is not configured')
+    return createOpenAiClient(cfg.apiKey ?? SELF_HOSTED_PLACEHOLDER_KEY, cfg.baseUrl, 'selfhosted')
   }
 
   if (!defaultClient) {
@@ -280,9 +307,7 @@ function formatBatchInput(
   batch: readonly string[],
   options: EmbedBatchOptions,
 ): string[] {
-  if (effectiveOpenAiKey(options) || resolveEmbeddingProvider() !== 'groq') {
-    return [...batch]
-  }
+  if (effectiveOpenAiKey(options)) return [...batch]
   const task = options.task ?? 'document'
   return batch.map((text) => formatEmbeddingInput(text, task))
 }

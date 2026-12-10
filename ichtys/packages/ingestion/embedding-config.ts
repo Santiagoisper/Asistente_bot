@@ -1,5 +1,5 @@
 /**
- * Configuración del proveedor de embeddings (Groq u OpenAI).
+ * Configuración del proveedor de embeddings (Groq, OpenAI, Google o un servidor propio).
  *
  * Groq: nomic-embed-text-v1_5 vía API OpenAI-compatible (768 dims).
  * OpenAI: text-embedding-3-small (1536 dims).
@@ -8,7 +8,9 @@
  * schema — la similitud coseno se conserva con padding simétrico.
  */
 
-export type EmbeddingProvider = 'groq' | 'openai' | 'google'
+import { getSelfHostedEmbeddingConfig, getSensitiveDataPolicy } from '@ichtys/llm'
+
+export type EmbeddingProvider = 'groq' | 'openai' | 'google' | 'selfhosted'
 
 export const GROQ_EMBEDDING_BASE_URL = 'https://api.groq.com/openai/v1'
 export const GROQ_EMBEDDING_MODEL = 'nomic-embed-text-v1_5'
@@ -20,7 +22,11 @@ export const GOOGLE_EMBEDDING_MODEL = 'gemini-embedding-001'
 
 export function resolveEmbeddingProvider(): EmbeddingProvider {
   const explicit = process.env.EMBEDDING_PROVIDER?.trim().toLowerCase()
-  if (explicit === 'groq' || explicit === 'openai' || explicit === 'google') return explicit
+  // Una elección explícita manda, incluso bajo la política: si es un proveedor externo, el guardia
+  // de salida la bloquea con un error claro en vez de cambiarla en silencio.
+  if (explicit === 'groq' || explicit === 'openai' || explicit === 'google' || explicit === 'selfhosted') return explicit
+  // Con `self-hosted-only` el único destino posible es el propio (no depende de qué claves haya).
+  if (getSensitiveDataPolicy() === 'self-hosted-only') return 'selfhosted'
   // Groq va último: retiró nomic-embed-text-v1_5 (2026); muchos proyectos tienen varias keys.
   if (process.env.OPENAI_API_KEY?.trim()) return 'openai'
   if (process.env.GOOGLE_GENERATIVE_AI_API_KEY?.trim()) return 'google'
@@ -29,6 +35,8 @@ export function resolveEmbeddingProvider(): EmbeddingProvider {
 }
 
 export function getEmbeddingModel(): string {
+  // El servidor propio declara su modelo; EMBEDDING_MODEL no lo pisa.
+  if (resolveEmbeddingProvider() === 'selfhosted') return getSelfHostedEmbeddingConfig()?.model ?? 'selfhosted-unconfigured'
   const configured = process.env.EMBEDDING_MODEL?.trim()
   if (configured) return configured
   switch (resolveEmbeddingProvider()) {
@@ -55,12 +63,16 @@ export function getEmbeddingApiKey(): string | null {
       return process.env.GROQ_API_KEY?.trim() || null
     case 'google':
       return process.env.GOOGLE_GENERATIVE_AI_API_KEY?.trim() || null
+    case 'selfhosted':
+      return getSelfHostedEmbeddingConfig()?.apiKey ?? null
     default:
       return process.env.OPENAI_API_KEY?.trim() || null
   }
 }
 
 export function getEmbeddingBaseUrl(): string | undefined {
+  // Solo la dirección declarada por el operador: nunca EMBEDDING_BASE_URL ni nada de una organización.
+  if (resolveEmbeddingProvider() === 'selfhosted') return getSelfHostedEmbeddingConfig()?.baseUrl
   const configured = process.env.EMBEDDING_BASE_URL?.trim()
   if (configured) return configured
   switch (resolveEmbeddingProvider()) {
@@ -73,8 +85,15 @@ export function getEmbeddingBaseUrl(): string | undefined {
   }
 }
 
-/** Nomic en Groq requiere prefijos de tarea para retrieval. */
+/**
+ * Prefijos de tarea para retrieval. Nomic en Groq usa `search_query:` / `search_document:`; el servidor
+ * propio usa `query:` / `passage:` (E5) solo si el operador lo declaró (no se adivina del nombre del modelo).
+ */
 export function formatEmbeddingInput(text: string, task: 'document' | 'query'): string {
-  if (resolveEmbeddingProvider() !== 'groq') return text
-  return task === 'query' ? `search_query: ${text}` : `search_document: ${text}`
+  const provider = resolveEmbeddingProvider()
+  if (provider === 'groq') return task === 'query' ? `search_query: ${text}` : `search_document: ${text}`
+  if (provider === 'selfhosted' && getSelfHostedEmbeddingConfig()?.prefix === 'e5') {
+    return task === 'query' ? `query: ${text}` : `passage: ${text}`
+  }
+  return text
 }

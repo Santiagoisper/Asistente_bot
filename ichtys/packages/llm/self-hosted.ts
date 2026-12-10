@@ -38,27 +38,37 @@ export const SELF_HOSTED_ENV = {
   controlModel: 'SELF_HOSTED_LLM_CONTROL_MODEL',
 } as const
 
-function clean(v: string | undefined): string | undefined {
+export function clean(v: string | undefined): string | undefined {
   const t = v?.trim()
   return t ? t : undefined
 }
 
-/** `null` si falta la dirección o el modelo, o si la dirección no es http(s) válida. */
-export function getSelfHostedConfig(env: EnvLike = process.env): SelfHostedConfig | null {
-  const rawUrl = clean(env[SELF_HOSTED_ENV.baseUrl])
-  const model = clean(env[SELF_HOSTED_ENV.model])
-  if (!rawUrl || !model) return null
+/**
+ * Valida una dirección de servidor propio (compartida con los vectores propios): http(s) válida y
+ * sin credenciales incrustadas. `null` si no cumple. Devuelve la dirección sin barra final.
+ */
+export function parseSelfHostedBaseUrl(raw: string | undefined): string | null {
+  const value = clean(raw)
+  if (!value) return null
   let url: URL
   try {
-    url = new URL(rawUrl)
+    url = new URL(value)
   } catch {
     return null
   }
   if (url.protocol !== 'https:' && url.protocol !== 'http:') return null
   // Sin credenciales en la dirección: se perderían en los registros.
   if (url.username || url.password) return null
+  return url.toString().replace(/\/+$/, '')
+}
+
+/** `null` si falta la dirección o el modelo, o si la dirección no es http(s) válida. */
+export function getSelfHostedConfig(env: EnvLike = process.env): SelfHostedConfig | null {
+  const baseUrl = parseSelfHostedBaseUrl(env[SELF_HOSTED_ENV.baseUrl])
+  const model = clean(env[SELF_HOSTED_ENV.model])
+  if (!baseUrl || !model) return null
   return {
-    baseUrl: url.toString().replace(/\/+$/, ''),
+    baseUrl,
     model,
     apiKey: clean(env[SELF_HOSTED_ENV.apiKey]),
     residency: clean(env[SELF_HOSTED_ENV.residency])?.toLowerCase() === 'self-hosted' ? 'self-hosted' : 'external',

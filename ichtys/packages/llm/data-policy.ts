@@ -1,4 +1,5 @@
 import { getSelfHostedResidency } from './self-hosted'
+import { getSelfHostedEmbeddingResidency } from './self-hosted-embeddings'
 import type { LlmProviderId, LlmPurpose } from './types'
 
 /**
@@ -77,8 +78,17 @@ export function resolveProviderResidency(provider: LlmProviderId, env: EnvLike =
   return PROVIDER_RESIDENCY[provider]
 }
 
-/** Los proveedores de vectores que existen hoy son todos externos. */
+/** Los proveedores de vectores de terceros (OpenAI, Google, Groq) son externos. */
 export const EMBEDDING_PROVIDER_RESIDENCY: ProviderResidency = 'external'
+
+/**
+ * Residencia efectiva de un proveedor de vectores. Solo `selfhosted` puede salir de `external`, y
+ * solo por declaración del operador; cualquier otro nombre (incluso uno desconocido) es externo.
+ */
+export function resolveEmbeddingResidency(provider: string, env: EnvLike = process.env): ProviderResidency {
+  if (provider === 'selfhosted') return getSelfHostedEmbeddingResidency(env)
+  return EMBEDDING_PROVIDER_RESIDENCY
+}
 
 /**
  * Valor no reconocido = la más estricta. Una errata en la variable no debe abrir la puerta.
@@ -149,7 +159,7 @@ export function assertEmbeddingEgressAllowed(provider: string, env?: EnvLike): v
     surface: 'embeddings',
     provider,
     dataClass: EMBEDDING_DATA_CLASS,
-    residency: EMBEDDING_PROVIDER_RESIDENCY,
+    residency: resolveEmbeddingResidency(provider, env ?? process.env),
     env,
   })
 }
