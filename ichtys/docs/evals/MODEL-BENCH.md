@@ -13,6 +13,16 @@ Lectura honesta: **el banco está saturado.** Con contexto con evidencia garanti
 
 Corrección que hubo que hacer: una primera corrida con búsqueda léxica pura dio 6/12 y 5/12, pero era la búsqueda la que fallaba (preguntas en español, documentos en inglés), no los modelos. Esos números se descartaron.
 
+## Segunda corrida: 79 casos (solo documentos sintéticos)
+Conjunto ampliado `mock-metabolic-eval-cases-extended.json`: los 12 casos originales (intactos) + 67 generados por claude-sonnet-4-6 sobre los mismos documentos (cada palabra de evidencia verificada literal en el documento; costo de generación ≈ US$0,23). Se excluyeron 5 preguntas «sin respuesta» defectuosas (SM-070, 072, 076, 077, 084): los documentos sí traen la respuesta total o parcial y los dos modelos contestaron con razón. Una muestra de respuestas esperadas se verificó a mano; **falta revisión humana completa de los casos generados.**
+
+| Modelo | Aciertos | JSON | «Sin evidencia» bien | Palabras clave | Latencia media |
+|---|---|---|---|---|---|
+| claude-sonnet-4-6 (referencia) | 73/79 (92%) | 100% | 92% | 92% | 3,2 s |
+| gpt-oss-120b (abierto, vía Groq) | 72/79 (91%) | 100% | 85% | 94% | 1,0 s |
+
+Lectura: el modelo abierto queda a **un caso** del de referencia y es ~3 veces más rápido; la diferencia no es significativa con 79 casos. Ambos fallan casos distintos (no el mismo sesgo), y los fallos del abierto se reparten entre «contestó con seguridad algo que no está» (adversariales) y «dijo sin evidencia donde sí estaba». Límite: los casos los generó un modelo de la familia de la referencia, lo que puede favorecerla; y todo corre con contexto con evidencia garantizada, así que **no mide la búsqueda real**. Resultados completos en `docs/evals/results/bench-2026-12-10-ampliado.{json,md}`.
+
 ## Para qué sirve
 Decidir con números qué modelo puede quedar «in-house» (Fase 3) cuando la política `SENSITIVE_DATA_POLICY=self-hosted-only` esté encendida, y qué modelo de frontera sirve solo para datos no sensibles. Compara cualquier modelo que hable la forma de la API de chat de OpenAI (Ollama, llama.cpp, vLLM, SGLang o un servicio alquilado) por una dirección configurable.
 
