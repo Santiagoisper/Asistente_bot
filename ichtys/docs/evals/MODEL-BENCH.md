@@ -35,6 +35,17 @@ Solo documentos sintéticos. Cada modelo en su propia máquina, apagada al termi
 
 Lectura: **gpt-oss-20b, un modelo chico que cabe en una sola GPU, empata con la referencia** en este banco. Qwen3.8-27B queda atrás: 0% de JSON estricto (envuelve o antecede el JSON) y es ~8 veces más lento, así que no es candidato tal como está. Mismos límites que la segunda corrida (casos generados por un modelo de la familia de la referencia; evidencia garantizada, no mide la búsqueda real; faltan más casos y la revisión humana). Resultados en `docs/evals/results/runpod-*`.
 
+## Cuarta medición: la búsqueda (qué tan seguido el contexto trae la evidencia)
+Corre **en esta máquina, sin red hacia terceros** (modelos de vectores abiertos con `fastembed`, CPU). Mide, sobre los 66 casos con respuesta, cuántas veces los 5 fragmentos recuperados contienen las palabras de evidencia esperadas. Script: `packages/evals/model-bench/retrieval-eval.py` (usa `chunks.json` y `cases.json` exportados del banco).
+
+| Método de búsqueda | Casos con ≥1 palabra de evidencia | Casos con todas | Cobertura media |
+|---|---|---|---|
+| Léxica (palabras exactas, la del banco) | 41/66 (62%) | 30/66 | 54% |
+| Vectores abiertos `paraphrase-multilingual-mpnet-base-v2` | 56/66 (84%) | 41/66 | 74% |
+| Vectores abiertos `multilingual-e5-large` | **63/66 (95%)** | **53/66** | **89%** |
+
+Lectura: con preguntas en español y documentos en inglés, **la búsqueda léxica pierde la evidencia en 4 de cada 10 casos** (por eso las primeras corridas daban 5-6/12). Un modelo de vectores multilingüe abierto la recupera en 95%, sin enviar nada a OpenAI: es el candidato natural para la Fase 3 (vectores propios). Límites: 58 fragmentos (un corpus chico hace la búsqueda más fácil que uno real), «tiene la palabra» no equivale a «tiene la respuesta», y no se comparó con `text-embedding-3-small` de producción porque no hay clave de OpenAI en esta máquina ni se mandan datos a terceros.
+
 ## Para qué sirve
 Decidir con números qué modelo puede quedar «in-house» (Fase 3) cuando la política `SENSITIVE_DATA_POLICY=self-hosted-only` esté encendida, y qué modelo de frontera sirve solo para datos no sensibles. Compara cualquier modelo que hable la forma de la API de chat de OpenAI (Ollama, llama.cpp, vLLM, SGLang o un servicio alquilado) por una dirección configurable.
 
