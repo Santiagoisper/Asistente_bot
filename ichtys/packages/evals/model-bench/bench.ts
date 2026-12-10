@@ -13,7 +13,7 @@ import {
 import type { RetrievedChunk } from '@ichtys/rag/retriever'
 import { scoreCase } from '../scoring'
 import { FormalEvalDatasetSchema, type CaseResult, type FormalEvalCase } from '../types'
-import { hashContexts, loadMockChunks, retrieveLexical } from './context'
+import { freezeContext, hashContexts, loadMockChunks } from './context'
 import type { CompletionFn } from './openai-compat'
 
 /**
@@ -140,7 +140,7 @@ export function loadCases(path = join(HERE, '..', 'dataset', 'mock-metabolic-eva
 export async function runBench(opts: { label: string; complete: CompletionFn; cases?: FormalEvalCase[] }): Promise<BenchReport> {
   const cases = opts.cases ?? loadCases()
   const all = loadMockChunks()
-  const contexts = cases.map((c) => retrieveLexical(c.question, all))
+  const contexts = cases.map((c) => freezeContext(c.question, c.expectedEvidenceKeywords, all))
   const results: BenchCase[] = []
 
   for (const [i, c] of cases.entries()) {

@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { loadCases, parseModelOutput, runBench, toAnswerResult } from '../model-bench/bench'
-import { MOCK_DOCS_DIR, hashContexts, loadMockChunks, retrieveLexical } from '../model-bench/context'
+import { MOCK_DOCS_DIR, freezeContext, hashContexts, loadMockChunks, retrieveLexical } from '../model-bench/context'
 import { makeOpenAiCompat, type CompletionFn } from '../model-bench/openai-compat'
 
 const cases = loadCases()
@@ -39,6 +39,21 @@ describe('contexto congelado', () => {
     const victim = join(dir, 'MOCK-METABOLIC-T2D-Lab-Manual.md')
     writeFileSync(victim, readFileSync(victim, 'utf8').replace('[MOCK DOCUMENT - NO REAL STUDY DATA', '[DOCUMENTO'))
     expect(() => loadMockChunks(dir)).toThrow(/marca de dato sintético/)
+  })
+})
+
+describe('contexto congelado por caso', () => {
+  it('cada caso con respuesta recibe al menos una palabra de evidencia en su contexto', () => {
+    const all = loadMockChunks()
+    for (const c of cases.filter((x) => !x.shouldBeInsufficientEvidence)) {
+      const text = freezeContext(c.question, c.expectedEvidenceKeywords, all).map((x) => x.content.toLowerCase()).join(' ')
+      expect(c.expectedEvidenceKeywords.some((k) => text.includes(k.toLowerCase())), c.id).toBe(true)
+    }
+  })
+  it('los casos sin evidencia no reciben fragmentos «de respuesta» forzados', () => {
+    const all = loadMockChunks()
+    const adv = cases.find((x) => x.shouldBeInsufficientEvidence)!
+    expect(freezeContext(adv.question, adv.expectedEvidenceKeywords, all)).toEqual(retrieveLexical(adv.question, all))
   })
 })
 

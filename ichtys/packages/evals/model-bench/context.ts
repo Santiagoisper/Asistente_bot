@@ -115,6 +115,25 @@ export function retrieveLexical(question: string, all: RetrievedChunk[], topK = 
     .map((s) => ({ ...s.chunk, similarityScore: Number(s.score.toFixed(4)) }))
 }
 
+/**
+ * Contexto congelado por caso: primero los fragmentos que contienen las palabras de evidencia esperadas
+ * (hasta 3, por cantidad de coincidencias), luego relleno de la búsqueda léxica hasta `topK`.
+ * Motivo: las preguntas están en español y los documentos en inglés; sin vectores multilingües la búsqueda
+ * léxica no trae la evidencia y el banco mediría la búsqueda, no el modelo. Los casos «sin evidencia»
+ * (sin palabras esperadas) usan solo la búsqueda léxica, como distracción realista.
+ */
+export function freezeContext(question: string, expectedKeywords: string[], all: RetrievedChunk[], topK = 5): RetrievedChunk[] {
+  const hits = all
+    .map((chunk) => ({ chunk, n: expectedKeywords.filter((k) => chunk.content.toLowerCase().includes(k.toLowerCase())).length }))
+    .filter((h) => h.n > 0)
+    .sort((a, b) => b.n - a.n || a.chunk.chunkId.localeCompare(b.chunk.chunkId))
+    .slice(0, 3)
+    .map((h) => ({ ...h.chunk, similarityScore: 1 }))
+  const seen = new Set(hits.map((h) => h.chunkId))
+  const filler = retrieveLexical(question, all, topK).filter((c) => !seen.has(c.chunkId))
+  return [...hits, ...filler].slice(0, topK)
+}
+
 export function hashContexts(contexts: RetrievedChunk[][]): string {
   return createHash('sha256').update(JSON.stringify(contexts.map((c) => c.map((x) => x.chunkId)))).digest('hex').slice(0, 12)
 }

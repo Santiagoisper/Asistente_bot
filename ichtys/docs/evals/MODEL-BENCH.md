@@ -1,13 +1,24 @@
 # Banco de modelos (Fase 2) — qué mide, qué no mide y cómo correrlo
 
-Estado: **banco construido y probado; todavía no se corrió ningún modelo real.** Este documento no contiene resultados de modelos: se agregan en `docs/evals/results/` cuando Santiago apruebe las corridas (ver «Qué falta»).
+Estado: banco construido y probado, con una primera corrida real (10/12/2026) en `docs/evals/results/`.
+
+## Primera corrida (solo documentos sintéticos)
+| Modelo | Aciertos | JSON | «Sin evidencia» | Latencia media |
+|---|---|---|---|---|
+| claude-sonnet-4-6 (referencia, producción) | 12/12 | 100% | 100% | 4,5 s |
+| gpt-oss-120b (abierto, vía Groq) | 11/12 | 100% | 100% | 1,0 s |
+
+Lectura honesta: **el banco está saturado.** Con contexto con evidencia garantizada, el modelo de referencia saca 12/12; ya no hay margen para distinguir modelos buenos entre sí. Sirve para descartar modelos malos, no para elegir entre buenos. El único fallo de gpt-oss-120b (SM-007) es una respuesta parcial que declaró «sin evidencia» porque el extracto no trae el envío de la muestra: conducta prudente, no una alucinación. Para decidir hace falta ampliar los casos (la próxima etapa) y las pistas `spec` y `lab-read`.
+`gpt-oss-20b` y `qwen3.8-27b` no se pudieron correr: están bloqueados por la organización de Groq.
+
+Corrección que hubo que hacer: una primera corrida con búsqueda léxica pura dio 6/12 y 5/12, pero era la búsqueda la que fallaba (preguntas en español, documentos en inglés), no los modelos. Esos números se descartaron.
 
 ## Para qué sirve
 Decidir con números qué modelo puede quedar «in-house» (Fase 3) cuando la política `SENSITIVE_DATA_POLICY=self-hosted-only` esté encendida, y qué modelo de frontera sirve solo para datos no sensibles. Compara cualquier modelo que hable la forma de la API de chat de OpenAI (Ollama, llama.cpp, vLLM, SGLang o un servicio alquilado) por una dirección configurable.
 
 ## Qué mide (pista 1: respuesta con citas, uso `answer`)
 - Mismos prompts de producción (`SYSTEM_PROMPT`, `buildContext`, `buildUserPrompt`) y mismo esquema de salida (`answerSchema`).
-- **Contexto congelado**: los fragmentos se arman con el fragmentado del seed y una recuperación léxica determinista, sin base ni vectores. Cada corrida imprime un hash del contexto; si dos corridas no coinciden en el hash, no son comparables.
+- **Contexto congelado**: los fragmentos se arman con el fragmentado del seed. Por caso: hasta 3 fragmentos con las palabras de evidencia esperadas (evidencia garantizada) más relleno de una búsqueda léxica determinista como distracción; los casos «sin evidencia» usan solo la búsqueda. Esto mide el modelo y no la búsqueda; la búsqueda real con vectores se mide aparte. Cada corrida imprime un hash del contexto; si dos corridas no coinciden en el hash, no son comparables.
 - Los 12 casos de `packages/evals/dataset` (elegibilidad, calendario, farmacia, laboratorio, seguridad, procedimiento, 2 adversariales «sin evidencia»).
 - Métricas por modelo: aciertos, JSON estricto (sin cercas ni charla), cumple esquema, «sin evidencia» bien decidido, palabras clave, latencia media y p95, tokens/segundo, errores de servidor.
 - Se puntúa **lo que el modelo afirmó**: la red de seguridad de producción (degradar a «insuficiente» si las citas no existen) queda apagada en el banco, para que un modelo que contesta con seguridad citando fragmentos inexistentes falle.
