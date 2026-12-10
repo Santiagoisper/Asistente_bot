@@ -126,7 +126,7 @@ export interface ExtractStudySpecOptions {
 type UsageRecordingCtx = Pick<ExtractStudySpecOptions, 'orgId' | 'studyId' | 'userId'>
 
 /** Proveedores que no aceptan un PDF adjunto (visto: groq rechaza la parte `file`). */
-export const PROVIDERS_WITHOUT_PDF_INPUT: ReadonlySet<string> = new Set(['groq'])
+export const PROVIDERS_WITHOUT_PDF_INPUT: ReadonlySet<string> = new Set(['groq', 'selfhosted'])
 
 async function generateSpecObject<T>(params: {
   schema: z.ZodType<T>

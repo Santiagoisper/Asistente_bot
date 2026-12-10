@@ -99,8 +99,9 @@ describe('createLanguageModel con SENSITIVE_DATA_POLICY=self-hosted-only', () =>
 
   it('el orquestador falla con el error de política y no cae a otro proveedor', async () => {
     const run = vi.fn()
-    await expect(runWithLlmFallback({ purpose: 'answer', providerPreference: 'openai' }, run)).rejects.toBeInstanceOf(
-      SensitiveDataEgressError,
+    // Con la política encendida el destino es solo el modelo propio: sin configurar, falla cerrado.
+    await expect(runWithLlmFallback({ purpose: 'answer', providerPreference: 'openai' }, run)).rejects.toThrow(
+      /modelo propio/,
     )
     expect(run).not.toHaveBeenCalled()
     expect(fetchSpy).not.toHaveBeenCalled()

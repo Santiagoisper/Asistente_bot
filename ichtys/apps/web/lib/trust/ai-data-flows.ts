@@ -15,6 +15,7 @@ export const PROVIDER_NAMES: Record<LlmProviderId, string> = {
   google: 'Google',
   groq: 'Groq',
   glm: 'Zhipu (GLM)',
+  selfhosted: 'Modelo propio',
 }
 
 /**

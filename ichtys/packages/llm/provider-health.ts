@@ -139,6 +139,9 @@ export async function checkProviderHealth(
       case 'glm':
         await probeGlm(apiKey, modelId)
         break
+      case 'selfhosted':
+        // No se prueba desde acá: la salud del modelo propio se mide en su propio servidor.
+        return { provider, status: 'not_configured', message: null, modelId: null }
     }
     return { provider, status: 'ok', message: null, modelId }
   } catch (err) {

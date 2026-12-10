@@ -1,3 +1,4 @@
+import { getSelfHostedResidency } from './self-hosted'
 import type { LlmProviderId, LlmPurpose } from './types'
 
 /**
@@ -65,6 +66,15 @@ export const PROVIDER_RESIDENCY: Record<LlmProviderId, ProviderResidency> = {
   google: 'external',
   groq: 'external',
   glm: 'external',
+  // Valor estático = el más estricto. La residencia real del modelo propio la declara el operador
+  // (`resolveProviderResidency`), nunca se deduce de la dirección.
+  selfhosted: 'external',
+}
+
+/** Residencia efectiva de un proveedor. Solo el modelo propio puede salir de `external`, y solo por declaración del operador. */
+export function resolveProviderResidency(provider: LlmProviderId, env: EnvLike = process.env): ProviderResidency {
+  if (provider === 'selfhosted') return getSelfHostedResidency(env)
+  return PROVIDER_RESIDENCY[provider]
 }
 
 /** Los proveedores de vectores que existen hoy son todos externos. */
@@ -128,7 +138,7 @@ export function assertLlmEgressAllowed(purpose: LlmPurpose, provider: LlmProvide
     surface: purpose,
     provider,
     dataClass: DATA_CLASS_BY_PURPOSE[purpose],
-    residency: PROVIDER_RESIDENCY[provider],
+    residency: resolveProviderResidency(provider, env ?? process.env),
     env,
   })
 }
