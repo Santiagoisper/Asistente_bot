@@ -17,7 +17,7 @@ import { criterionStatusLabel } from '../../lib/subjects/screening-labels'
 import { EvolutionAudios, type EvolutionAudioInfo } from './evolution-audio'
 import { EvolutionBody, type EvolutionVoidInfo } from './evolution-body'
 import { EvolutionVoidControl, type VoidConfirmation, type VoidFeedback } from './evolution-void-control'
-import { ProfileSummary } from './profile-summary'
+import { ProfileSummary, type ProfileLabView } from './profile-summary'
 import { VoidedOriginNoticeCard } from './voided-origin-notice'
 import { VoidedOriginReviewForm, type RetireChoice } from './voided-origin-review'
 import { labNamesFromEvolution, retireErrorMessage, storedBloodPressureText, voidedOriginNotice } from '../../lib/subjects/voided-origin'
@@ -56,7 +56,7 @@ type FieldConfidenceLevel = 'high' | 'medium' | 'low'
 interface PatientProfileView {
   demographics?: { ageYears?: number }
   vitals?: { bloodPressureLabel?: string; systolic?: number; diastolic?: number }
-  labs: Array<{ name: string; value: number; unit?: string }>
+  labs: ProfileLabView[]
   medications: Array<{ name: string; dose?: string; frequency?: string }>
   conditions: string[]
   fieldConfidence?: {

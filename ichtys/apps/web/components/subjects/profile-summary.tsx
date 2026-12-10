@@ -1,13 +1,17 @@
 import type { ReactNode } from 'react'
+import { labProvenanceText, type LabProvenanceInput } from '../../lib/subjects/lab-provenance'
 import { measurementSection } from '../../lib/subjects/profile-sections'
 import { storedBloodPressureText } from '../../lib/subjects/voided-origin'
 
 export type ProfileConfidenceLevel = 'high' | 'medium' | 'low'
 
+/** Un valor del perfil tal como llega a la pantalla; `source` y `sampleDate` pueden faltar (perfiles anteriores). */
+export type ProfileLabView = { name: string; value: number; unit?: string } & LabProvenanceInput
+
 export interface ProfileSummaryData {
   demographics?: { ageYears?: number }
   vitals?: { bloodPressureLabel?: string; systolic?: number; diastolic?: number }
-  labs: Array<{ name: string; value: number; unit?: string }>
+  labs: ProfileLabView[]
   medications: Array<{ name: string; dose?: string; frequency?: string }>
   conditions: string[]
   fieldConfidence?: {
@@ -51,11 +55,18 @@ export function ProfileSummary({ profile, badge = () => null }: { profile: Profi
   const labs = profile.labs.filter((lab) => measurementSection(lab.name) === 'laboratorio')
   const vitals = profile.labs.filter((lab) => measurementSection(lab.name) === 'vitales')
   const anthropometry = profile.labs.filter((lab) => measurementSection(lab.name) === 'antropometria')
-  const measurement = (lab: ProfileSummaryData['labs'][number]) => (
+  // En «Laboratorios» cada valor dice de dónde salió y de qué día es la muestra (nota C4). Los
+  // signos vitales y la antropometría no: no vienen de un informe de laboratorio.
+  const measurement = (lab: ProfileLabView, withProvenance = false) => (
     <p key={lab.name}>
       {lab.name}: {lab.value}
       {lab.unit ? ` ${lab.unit}` : ''}
       {badge(fc?.labs?.[lab.name.toLowerCase()])}
+      {withProvenance ? (
+        <span data-provenance className="block text-xs text-alphi-muted">
+          {labProvenanceText(lab)}
+        </span>
+      ) : null}
     </p>
   )
   return (
@@ -89,7 +100,7 @@ export function ProfileSummary({ profile, badge = () => null }: { profile: Profi
       ) : null}
       {labs.length > 0 ? (
         <Block id="laboratorios" title="Laboratorios">
-          {labs.map(measurement)}
+          {labs.map((lab) => measurement(lab, true))}
         </Block>
       ) : null}
       {pressure || vitals.length > 0 ? (
@@ -100,12 +111,12 @@ export function ProfileSummary({ profile, badge = () => null }: { profile: Profi
               {badge(fc?.bloodPressure)}
             </p>
           ) : null}
-          {vitals.map(measurement)}
+          {vitals.map((lab) => measurement(lab))}
         </Block>
       ) : null}
       {anthropometry.length > 0 ? (
         <Block id="antropometria" title="Antropometría">
-          {anthropometry.map(measurement)}
+          {anthropometry.map((lab) => measurement(lab))}
         </Block>
       ) : null}
     </dl>
