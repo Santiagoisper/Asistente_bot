@@ -226,7 +226,9 @@ residency is declared by the operator (`SELF_HOSTED_EMBEDDING_RESIDENCY=self-hos
 inferred from the URL, and any other provider name is treated as external. The organization's
 OpenAI key is ignored, `EMBEDDING_BASE_URL` cannot redirect the server, and incomplete or
 credentialed URLs fail closed. Switching provider requires re-indexing every study (vector spaces
-are not mixable); see `docs/decisions/embeddings-indexing.md`.
+are not mixable); see `docs/decisions/embeddings-indexing.md`. At query time the retriever compares the
+indexed fingerprints with the current one (`EMBEDDING_FINGERPRINT_GUARD`: `off`/`warn`/`enforce`; default
+`warn`, `enforce` under `self-hosted-only`).
 
 ## 11. Retrieval base
 

@@ -216,6 +216,11 @@ vi.mock('drizzle-orm', () => ({
   sql: mocks.sql,
 }))
 
+vi.mock('../../embedding-space-guard', () => ({
+  assertEmbeddingSpaceMatches: vi.fn(),
+  EmbeddingSpaceMismatchError: class extends Error {},
+}))
+
 vi.mock('@ichtys/ingestion/embedder', () => ({
   EmbeddingError: mocks.EmbeddingError,
   embedQuery: mocks.embedQuery,

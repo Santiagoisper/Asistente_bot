@@ -8,6 +8,7 @@ import {
   type DocumentType,
 } from '@ichtys/db'
 import { embedQuery, EmbeddingError, type EmbeddingErrorCode } from '@ichtys/ingestion/embedder'
+import { assertEmbeddingSpaceMatches, EmbeddingSpaceMismatchError } from './embedding-space-guard'
 
 /**
  * retriever.ts - pgvector similarity search over embedded chunks.
@@ -23,6 +24,7 @@ export type RetrievalErrorCode =
   | EmbeddingErrorCode
   | 'retrieval_invalid_input'
   | 'query_embedding_failed'
+  | 'embedding_space_mismatch'
 
 export class RetrievalError extends Error {
   constructor(
@@ -139,6 +141,15 @@ export async function embedRetrievalQuery(
  */
 export async function retrieveRelevantChunks(params: RetrieveParams): Promise<RetrievedChunk[]> {
   const parsed = parseParams(params)
+  // Antes de gastar la consulta: si los vectores del estudio son de otro modelo, la búsqueda sería basura.
+  try {
+    await assertEmbeddingSpaceMatches(parsed.orgId, parsed.studyId)
+  } catch (err) {
+    if (err instanceof EmbeddingSpaceMismatchError) {
+      throw new RetrievalError('embedding_space_mismatch', 'Study must be re-indexed with the current embedding model')
+    }
+    throw err
+  }
   const queryEmbedding = await embedRetrievalQuery(parsed.queryText, parsed.openAiApiKey, {
     orgId: parsed.orgId,
     studyId: parsed.studyId,

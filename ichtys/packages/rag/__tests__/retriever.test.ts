@@ -210,6 +210,11 @@ vi.mock('drizzle-orm', () => ({
   sql: mocks.sql,
 }))
 
+vi.mock('../embedding-space-guard', () => ({
+  assertEmbeddingSpaceMatches: vi.fn(),
+  EmbeddingSpaceMismatchError: class extends Error {},
+}))
+
 vi.mock('@ichtys/ingestion/embedder', () => ({
   EmbeddingError: mocks.EmbeddingError,
   embedQuery: mocks.embedQuery,
@@ -238,6 +243,7 @@ import {
   embedRetrievalQuery,
   retrieveRelevantChunks,
 } from '../retriever'
+import { assertEmbeddingSpaceMatches, EmbeddingSpaceMismatchError } from '../embedding-space-guard'
 
 describe('embedRetrievalQuery', () => {
   beforeEach(() => {
@@ -296,6 +302,32 @@ describe('retrieveRelevantChunks', () => {
       limit: null,
     }
     mocks.embedQuery.mockResolvedValue(createEmbedding())
+  })
+
+  it('vectores de otro modelo: RetrievalError embedding_space_mismatch, sin gastar el embedding ni buscar', async () => {
+    vi.mocked(assertEmbeddingSpaceMatches).mockRejectedValueOnce(
+      new EmbeddingSpaceMismatchError({ mismatched: ['openai:x:default'], unknown: 0 }),
+    )
+    const err = await retrieveRelevantChunks({ queryText: 'q', orgId: '11111111-1111-4111-8111-111111111111', studyId: '22222222-2222-4222-8222-222222222222' }).catch(
+      (e: unknown) => e,
+    )
+    expect(err).toBeInstanceOf(RetrievalError)
+    expect((err as RetrievalError).code).toBe('embedding_space_mismatch')
+    expect(mocks.embedQuery).not.toHaveBeenCalled()
+    expect(mocks.queryState.limit).toBeNull()
+  })
+
+  it('la guarda recibe la organización y el estudio de la consulta', async () => {
+    mocks.rows.push()
+    await retrieveRelevantChunks({ queryText: 'q', orgId: '11111111-1111-4111-8111-111111111111', studyId: '22222222-2222-4222-8222-222222222222' })
+    expect(assertEmbeddingSpaceMatches).toHaveBeenCalledWith('11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222')
+  })
+
+  it('un fallo inesperado de la guarda no se disfraza de desvío de modelo', async () => {
+    vi.mocked(assertEmbeddingSpaceMatches).mockRejectedValueOnce(new Error('db caída'))
+    await expect(
+      retrieveRelevantChunks({ queryText: 'q', orgId: '11111111-1111-4111-8111-111111111111', studyId: '22222222-2222-4222-8222-222222222222' }),
+    ).rejects.toThrow('db caída')
   })
 
   it('filters by orgId and studyId inside the vector query', async () => {

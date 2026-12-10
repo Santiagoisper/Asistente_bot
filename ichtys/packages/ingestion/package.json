@@ -10,6 +10,7 @@
     "./parser": "./parser.ts",
     "./chunker": "./chunker.ts",
     "./embedder": "./embedder.ts",
+    "./embedding-config": "./embedding-config.ts",
     "./indexer": "./indexer.ts",
     "./study-spec": "./study-spec.ts",
     "./spec-extractor": "./spec-extractor.ts",
