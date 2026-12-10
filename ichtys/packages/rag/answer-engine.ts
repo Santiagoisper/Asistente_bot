@@ -406,7 +406,7 @@ export function buildHistoryBlock(history: ConversationTurn[]): string {
     .join('\n')
 }
 
-function buildUserPrompt(
+export function buildUserPrompt(
   question: string,
   context: string,
   history?: ConversationTurn[],

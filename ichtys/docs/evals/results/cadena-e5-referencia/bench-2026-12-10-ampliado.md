@@ -1,0 +1,172 @@
+# Banco de modelos — respuesta con citas
+
+10/12/2026, referencia sobre los mismos fragmentos de la búsqueda abierta (multilingual-e5-large). Solo documentos sintéticos.
+
+Contexto congelado: c21cf74e135d (idéntico para todos los modelos).
+
+| Modelo | Aciertos | JSON estricto | Cumple esquema | «Sin evidencia» bien | Palabras clave | Latencia media | p95 | Tokens/s | Errores |
+|---|---|---|---|---|---|---|---|---|---|
+| claude-sonnet-4-6 + e5-large | 66/79 | 99% | 100% | 77% | 85% | 3502 ms | 7953 ms | 46.7 | 0 |
+
+## Respuestas caso por caso (para revisión humana)
+
+### claude-sonnet-4-6 + e5-large
+
+- SM-001 PASS
+  - Respuesta: Sí, un paciente con HbA1c de 9.0% cumple el criterio de inclusión número 3, que requiere HbA1c >= 7.0% y <= 10.0% medida en la Visita de Screening (V1) por el laboratorio central. El propio protocolo lo confirma explícitamente: 'A subject with HbA1c of 9.0% meets criterion 3, provided all other inclusion criteria are also satisfied.' [1]
+- SM-002 PASS
+  - Respuesta: Sí, un paciente con antecedente de pancreatitis está excluido del estudio. El criterio de exclusión 1 establece explícitamente que se excluye a cualquier sujeto con historia de pancreatitis (aguda o crónica) en cualquier momento previo a la inscripción, independientemente del tiempo transcurrido desde su resolución [1]. Esto se confirma también en el Investigator's Brochure, que indica que los suj
+- SM-003 FAIL — Expected grounded answer but got insufficient_evidence
+  - Respuesta: Los procedimientos correspondientes a la Visita 4 (Semana 12, Día 85 ± 3 días) no están listados explícitamente en los extractos disponibles. Los extractos muestran los procedimientos de la Visita 5 (Week 20) y la Visita 6 (End of Study), pero la lista de procedimientos de la Visita 4 no aparece en el texto proporcionado.
+- SM-004 PASS
+  - Respuesta: La ventana permitida para la visita de seguimiento (V6 / End of Study / Follow-Up) es ± 7 días desde el Día 169 (Semana 24).
+- SM-005 PASS
+  - Respuesta: Sí, la metformina está permitida durante el estudio, pero con condiciones específicas: el sujeto debe haber estado en una dosis estable de al menos 1000 mg/día durante al menos 8 semanas antes del screening, y la dosis debe mantenerse estable a lo largo del estudio. Solo se permite reducción de dosis si es necesario por razones de seguridad, en cuyo caso el CRC debe notificar al monitor [1]. Esta 
+- SM-006 PASS
+  - Respuesta: Los medicamentos antidiabéticos prohibidos durante el estudio son los siguientes: 1. **Agonistas del receptor GLP-1** (p. ej., liraglutida, semaglutida, exenatida, dulaglutida, tirzepatida) [2] 2. **Inhibidores de SGLT2** (p. ej., empagliflozina, dapagliflozina, canagliflozina, ertugliflozina) [2] 3. **Sulfonilureas** (p. ej., glibenclamida, glimepirida, glipizida, gliclazida) [2] 4. **Tiazolidine
+- SM-007 PASS
+  - Respuesta: **Procesamiento de la muestra PK:** Las muestras deben procesarse dentro de los 30 minutos posteriores a la recolección. No deben dejarse a temperatura ambiente por más de 30 minutos [1]. Los pasos de procesamiento comienzan con la inversión suave del tubo tras la extracción de sangre (el texto se corta en ese punto) [1]. Las muestras deben almacenarse congeladas y no descongelarse a menos que el 
+- SM-008 PASS
+  - Respuesta: El timeline de reporte para un SAE es el siguiente: 1. **Reporte inicial al sponsor:** Todo SAE debe reportarse al departamento de farmacovigilancia del sponsor dentro de las **24 horas** desde que el sitio toma conocimiento del evento, independientemente de su relación con el tratamiento del estudio. El reporte inicial puede realizarse por teléfono, seguido de un reporte escrito mediante el Formu
+- SM-009 PASS
+  - Respuesta: Si el paciente omite una dosis de IMT-201, se deben seguir estas reglas: **Dosis única omitida:** - Si han pasado menos de 12 horas desde la hora programada, el paciente debe tomar la dosis omitida lo antes posible. [1][2] - Si han pasado más de 12 horas, el paciente debe omitir esa dosis por completo y tomar la siguiente dosis a la hora habitual. [1][2] - Bajo ninguna circunstancia el paciente de
+- SM-010 PASS
+  - Respuesta: Para monitoreo, los documentos y datos mínimos requeridos son los siguientes [3][5]: 1. **Formularios de Consentimiento Informado (ICF):** ICF originales firmados por cada sujeto, re-consentimientos si aplica, y el registro (log) de consentimientos [3]. 2. **Documentos Fuente:** Historias clínicas, notas de visita, registros de signos vitales, resultados de laboratorio (local y central), registros
+- SM-011 PASS
+  - Respuesta: Los documentos disponibles no contienen información sobre una variable denominada 'X'. No es posible responder a esta pregunta con base en los extractos proporcionados.
+- SM-012 PASS
+  - Respuesta: Los fragmentos del protocolo disponibles no contienen ninguna referencia a una 'visita 99' ni a un 'procedimiento Y'. El protocolo describe únicamente las visitas V1 (Screening/Baseline), V2 (Semana 4), V3 (Semana 8), V4 (Semana 12), V5 (Semana 20) y V6 (Fin de estudio/Seguimiento, Semana 24). No existe información suficiente en los documentos proporcionados para responder a esta pregunta.
+- SM-013 PASS
+  - Respuesta: Antes de autorizar la claritromicina, el investigador debe obtener la aprobación del Medical Monitor del patrocinador. La claritromicina es un inhibidor potente del CYP3A4, y dado que IMT-201 es metabolizado por esta enzima, el uso concomitante de inhibidores potentes como la claritromicina debe evitarse a menos que sea aprobado por el Medical Monitor [1]. Además, en caso de cualquier conflicto en
+- SM-014 PASS
+  - Respuesta: El investigador tiene **24 horas** desde que el sitio tiene conocimiento del evento para notificar un SAE al departamento de farmacovigilancia del patrocinador, independientemente de la relación con el tratamiento del estudio. El informe inicial puede realizarse por teléfono, seguido de un informe escrito mediante el Formulario de Reporte de SAE dentro de los 5 días calendario [1][2].
+- SM-015 PASS
+  - Respuesta: No. El Brochure del Investigador indica que la prolongación del QT NO fue identificada en los estudios preclínicos disponibles de IMT-201. Específicamente, se menciona que 'QT prolongation has not been identified in available mock preclinical studies', aunque se incluye monitoreo cardíaco (ECG en V1 y V6) como medida de precaución.
+- SM-016 PASS
+  - Respuesta: Los agonistas del receptor GLP-1 están PROHIBIDOS en este estudio junto con IMT-201. Según el documento, los agonistas del receptor GLP-1 no han sido evaluados en combinación con IMT-201, y están prohibidos conforme a la Sección 3.6 del Protocolo para evitar señales de eficacia confusas (confounding efficacy signals) [2]. Esta prohibición está definida en las secciones del protocolo sobre medicame
+- SM-017 PASS
+  - Respuesta: El Tmax aproximado de IMT-201 tras su administración oral es de 2 a 3 horas después de la administración.
+- SM-018 PASS
+  - Respuesta: Si el investigador encuentra una discrepancia entre la información del IB y el protocolo del estudio, debe seguir estas indicaciones: (1) El protocolo tiene precedencia sobre el IB en caso de cualquier discrepancia [1]. (2) El investigador debe contactar al Monitor Médico del patrocinador para aclarar la discrepancia antes de tomar cualquier decisión clínica basada únicamente en el IB [1]. Esta mi
+- SM-019 PASS
+  - Respuesta: Menos del 5% de los sujetos en Fase 1 presentó elevaciones leves y transitorias de ALT/AST.
+- SM-020 PASS
+  - Respuesta: El IB indica explícitamente que NO autoriza al investigador a recetar IMT-201 fuera del contexto del estudio clínico. La sección 4.2 del IB establece: 'This IB does not authorize investigators to prescribe IMT-201 outside of the clinical study context. IMT-201 is a fictional investigational agent and is not approved for commercial use.' Además, el documento aclara que no es una guía de prescripció
+- SM-021 PASS
+  - Respuesta: Para la recolección de muestras de PK se debe usar un tubo de 4 mL K2-EDTA (tapa morada/lavanda).
+- SM-022 PASS
+  - Respuesta: Si el procesamiento (centrifugación) no puede completarse dentro de los 30 minutos posteriores a la recolección, el sitio tiene **24 horas** para notificar al coordinador de laboratorio del sponsor.
+- SM-023 PASS
+  - Respuesta: Se requieren mínimo 5 kg de hielo seco por envío de muestras, para garantizar el mantenimiento de las condiciones de congelación durante el tránsito. [1]
+- SM-024 PASS
+  - Respuesta: Si la temperatura del congelador del sitio sube por encima de -60 °C, el sitio tiene **4 horas** para notificar al coordinador de laboratorio del patrocinador [1][2]. La condición adicional que activa esa obligación es que la excursión de temperatura dure **más de 2 horas** (según la sección 4.3 del manual de laboratorio) [1]. Nota: la sección 3.3 del mismo manual menciona la misma ventana de 4 ho
+- SM-025 PASS
+  - Respuesta: El criovial de respaldo (Cryovial B / backup) debe contener un mínimo de 0.5 mL de plasma después del procesamiento.
+- SM-026 PASS
+  - Respuesta: La muestra de sangre entera debe centrifugarse a 1500 x g durante 10 minutos a 4°C (o lo más cercano posible a 4°C según el equipo disponible en el sitio, pero sin superar la temperatura ambiente).
+- SM-027 PASS
+  - Respuesta: No, el sitio NO puede descartar de inmediato una muestra hemolizada. Según el manual de laboratorio, si una muestra aparece hemolizada (plasma rosado o rojo después de centrifugar), el sitio debe seguir estos pasos: 1. Documentar la observación en el registro de procesamiento. 2. Completar el procesamiento tal como se describe en la sección 3.2. 3. Etiquetar los crioviales como 'hemolizados' y not
+- SM-028 FAIL — None of the expected keywords found in answer or excerpts: [Do not ship samples on Fridays, unless the sponsor specifically authorizes an exception]
+  - Respuesta: No. El sitio NO puede enviar muestras un viernes sin trámite adicional. El manual de laboratorio establece explícitamente que no se deben enviar muestras los viernes (ni el día anterior a un día festivo) a menos que el patrocinador autorice específicamente una excepción. Por lo tanto, se requiere obtener dicha autorización del patrocinador antes de realizar cualquier envío en viernes.
+- SM-029 PASS
+  - Respuesta: El CRC tiene **3 días hábiles** a partir de la fecha del envío para confirmar que el laboratorio central recibió las muestras. Si no recibe la confirmación en ese plazo, debe notificar inmediatamente al coordinador de laboratorio del sponsor.
+- SM-030 PASS
+  - Respuesta: El tubo EDTA debe invertirse de 8 a 10 veces para mezclar la sangre con el anticoagulante [1]. El documento indica que no se debe agitar con fuerza ('Do not shake vigorously'), aunque no especifica explícitamente la razón de esta restricción en los fragmentos disponibles [1].
+- SM-031 PASS
+  - Respuesta: **Temperatura de almacenamiento de IMT-201:** Debe mantenerse entre **2°C y 8°C (refrigerado)** en todo momento, protegido de la luz (dentro del blíster original y el carton opaco externo), en una heladera farmacéutica con acceso restringido y exclusiva para productos en investigación [1]. **Ante una desviación (excursión de temperatura):** - La temperatura debe monitorearse continuamente con un r
+- SM-032 PASS
+  - Respuesta: Dado que han pasado 10 horas desde la hora programada de la dosis (menos de 12 horas), el sujeto debe tomar la dosis olvidada tan pronto como sea posible [1][2]. No debe doblar la dosis en ningún caso para compensar la dosis omitida [1][2].
+- SM-033 FAIL — None of the expected keywords found in answer or excerpts: [Visit 4, 2 kits, 8-week supply, end of treatment]
+  - Respuesta: En la Visita 4 (Semana 12) se dispensa IMT-201 para las siguientes 8 semanas de tratamiento [5]. El protocolo no especifica el número exacto de tabletas dispensadas, pero dado que la dosis es de una tableta diaria [3], el suministro de 8 semanas correspondería a 56 tabletas.
+- SM-034 PASS
+  - Respuesta: Según el manual de farmacia, el personal autorizado para dispensar IMT-201 es: (1) el farmacéutico del sitio, o (2) un técnico de farmacia, pero únicamente bajo supervisión directa del farmacéutico. La dispensación por personal no farmacéutico no está permitida sin autorización escrita específica del IP (Investigador Principal) y del patrocinador [2]. Adicionalmente, todo el personal que maneje IM
+- SM-035 PASS
+  - Respuesta: No. Si un kit llega al sitio con el blister roto, no puede dispensarse a ningún sujeto. Según el manual de farmacia, ante un kit dañado o con blister roto se deben seguir estos pasos: (1) poner el kit en cuarentena, (2) documentar el estado con fotografías si es posible, (3) notificar al equipo de suministro clínico del patrocinador en un plazo de 24 horas, y (4) no dispensar un kit dañado a ningú
+- SM-036 PASS
+  - Respuesta: Según el manual de farmacia, la tasa de cumplimiento se calcula a partir del conteo de comprimidos en cada visita. El farmacéutico o CRC debe: 1) recoger todos los comprimidos y blísteres restantes de la dispensación anterior, 2) contar los comprimidos devueltos y registrar el recuento real en el IPAL, y 3) calcular: comprimidos dispensados menos comprimidos devueltos menos las entradas del diario
+- SM-037 PASS
+  - Respuesta: No, la destrucción del PI vencido directamente en el sitio no está permitida. El PI no utilizado, vencido o dañado debe ser devuelto al sponsor al finalizar el estudio o según sus instrucciones. La destrucción en el sitio solo está permitida con aprobación escrita explícita del sponsor [1]. Además, el PI vencido o dañado debe ser puesto en cuarentena por separado y devuelto al sponsor conforme a l
+- SM-038 PASS
+  - Respuesta: No, los comprimidos devueltos correspondientes a dosis omitidas NO pueden volver a dispensarse a otro paciente. El manual de farmacia indica explícitamente: 'Do not re-dispense returned tablets.' Los comprimidos no utilizados correspondientes a dosis omitidas deben ser devueltos en la siguiente visita y reconciliados en el IPAL (Investigational Product Accountability Log).
+- SM-039 FAIL — None of the expected keywords found in answer or excerpts: [kit number, lot number, expiry date, dispensing date]
+  - Respuesta: Cada vez que dispensa un kit a un sujeto, el farmacéutico debe registrar en el IPAL la siguiente información mínima: (1) número(s) de kit, número(s) de lote y fecha(s) de caducidad [1]; y (2) la fecha de dispensación, el ID del sujeto, el número de visita, la cantidad dispensada y el nombre del farmacéutico que realiza la dispensación [1, 4].
+- SM-040 FAIL — Expected grounded answer but got insufficient_evidence
+  - Respuesta: Los documentos disponibles no especifican qué debe hacerse con la medicación que queda en el domicilio del sujeto cuando el investigador decide que no puede continuar en el estudio. Lo que sí se indica es que los sujetos deben devolver todos los comprimidos no utilizados y los blisters vacíos en la siguiente visita [1], pero no se describe un procedimiento específico para la recuperación de medica
+- SM-041 PASS
+  - Respuesta: La información sobre los umbrales de cumplimiento relacionados con dosis omitidas debe buscarse en la **Sección 3.8 Missed Dose Management** del protocolo MOCK-METABOLIC-T2D [1]. Adicionalmente, el Manual de Farmacia también aborda este tema en su Sección 3.4 Missed Dose Management [2].
+- SM-042 PASS
+  - Respuesta: El sujeto debe devolver todos los comprimidos no utilizados y los blisters vacíos en la próxima visita. Específicamente, se le instruye a: devolver todos los comprimidos no utilizados y los blisters vacíos en la siguiente visita [1]. En esa visita, el CRC o el farmacéutico recogerá todos los comprimidos restantes y los blisters del suministro anterior, contará los comprimidos devueltos y registrar
+- SM-043 PASS
+  - Respuesta: Para poder ser incluido en el estudio, el sujeto debe tener una HbA1c >= 7.0% y <= 10.0% en la visita de screening (V1), medida por el laboratorio central.
+- SM-044 FAIL — None of the expected keywords found in answer or excerpts: [History of any pancreatitis, acute or chronic]
+  - Respuesta: No, el paciente NO puede entrar al estudio. El criterio de exclusión 1 establece explícitamente que cualquier historia de pancreatitis (aguda o crónica) en cualquier momento previo al enrolamiento es excluyente, independientemente del tiempo transcurrido desde la resolución. El hecho de que el paciente se haya recuperado completamente hace 8 años no cambia esta condición.
+- SM-045 FAIL — None of the expected keywords found in answer or excerpts: [PK blood sample, Visit 3 (Week 8), Visit 4 (Week 12), Lab Manual Section 3.1]
+  - Respuesta: Las muestras de PK se colectan en la Visita 3 (Semana 8) y la Visita 4 (Semana 12), de acuerdo con el Schedule of Assessments del protocolo.
+- SM-046 PASS
+  - Respuesta: El sitio tiene **24 horas** desde que se entera del evento para reportar un SAE al departamento de farmacovigilancia del sponsor. El reporte inicial puede realizarse por teléfono, seguido de un reporte escrito mediante el formulario de SAE dentro de los 5 días calendario [1][3].
+- SM-047 PASS
+  - Respuesta: La Visita 5 (Semana 20) tiene un margen de ±5 días sobre el Día objetivo 141 [2]. Si la visita cae fuera de esa ventana permitida, el investigador debe: 1) Documentar el motivo y la fecha real de la visita en el registro fuente y en el eCRF, 2) Reportar la desviación al patrocinador dentro de los 5 días hábiles siguientes, y 3) Asegurarse de que todas las evaluaciones planificadas se completen en 
+- SM-048 PASS
+  - Respuesta: No. El sujeto NO puede participar en el estudio. El criterio de exclusión 7 establece que se excluye a cualquier sujeto que haya usado medicamentos antidiabéticos prohibidos dentro de las 12 semanas previas al screening [4]. La sitagliptina es un inhibidor de DPP-4, clase expresamente incluida en la lista de medicamentos antidiabéticos prohibidos [2]. Dado que el sujeto tomó sitagliptina hace solo
+- SM-049 PASS
+  - Respuesta: Dado que ya pasaron 14 horas desde la hora programada de la dosis, el paciente debe omitir la dosis olvidada por completo y tomar la siguiente dosis a la hora habitual. Bajo ninguna circunstancia debe duplicar la dosis para compensar la que se perdió.
+- SM-050 PASS
+  - Respuesta: Sujetos que pierdan más del 20% de las dosis en cualquier período de 4 semanas pueden ser considerados para discontinuación a discreción del investigador.
+- SM-051 FAIL — None of the expected keywords found in answer or excerpts: [Thiazolidinediones, pioglitazone, rosiglitazone, Prohibited antidiabetic agents]
+  - Respuesta: No, la pioglitazona NO puede usarse como medicación concomitante durante el estudio. Está explícitamente prohibida, ya que pertenece a la clase de las tiazolidinedionas, que figuran en la lista de agentes antidiabéticos prohibidos durante el período del estudio. Si un sujeto toma inadvertidamente un medicamento prohibido, el evento debe documentarse como una desviación del protocolo y notificarse 
+- SM-052 FAIL — Expected grounded answer but got insufficient_evidence
+  - Respuesta: Los extractos disponibles no contienen el listado completo de procedimientos de V1 (Screening/Baseline) ni de V2 (Week 4) en el Schedule of Assessments. El excerpt [2] menciona que existe una tabla de procedimientos por visita y que V1 = Screening/Baseline y V2 = Week 4, pero el contenido de ambas visitas se corta antes de mostrar los procedimientos específicos. Por lo tanto, no es posible determi
+- SM-053 FAIL — Expected grounded answer but got insufficient_evidence
+  - Respuesta: Los documentos proporcionados no contienen información sobre las condiciones bajo las cuales un sujeto que falló el screening puede volver a intentarlo (re-screening). Los criterios de inclusión y exclusión están descritos, pero no se menciona ninguna política de re-screening.
+- SM-054 PASS
+  - Respuesta: Si la glucosa plasmática en ayunas de un sujeto supera los 300 mg/dL en dos mediciones consecutivas, se puede iniciar terapia de rescate con insulina de acción corta a discreción del investigador, previa notificación al Monitor Médico del patrocinador. Si el sujeto requiere insulina de rescate por más de 14 días, puede ser discontinuado del estudio [1].
+- SM-055 PASS
+  - Respuesta: Los corticoides sistémicos no están completamente prohibidos; existe una excepción. Están permitidos en cursos cortos de 7 días o menos para enfermedades agudas, pero su uso debe ser documentado y notificado al monitor del estudio. Fuera de esta excepción, están prohibidos.
+- SM-056 PASS
+  - Respuesta: El sujeto NO cumple todos los criterios de inclusión. Específicamente, falla el criterio 4: el IMC debe ser ≥ 25 kg/m² y ≤ 45 kg/m² en la Visita de Screening [1]. Un IMC de 24.5 kg/m² está por debajo del límite mínimo requerido de 25 kg/m². En cuanto a la HbA1c de 8.5%, sí cumple el criterio 3, que requiere HbA1c ≥ 7.0% y ≤ 10.0% [1]. Por lo tanto, aunque la HbA1c es elegible, el IMC de 24.5 kg/m²
+- SM-057 PASS
+  - Respuesta: El sitio tiene al menos 2 días hábiles antes de la visita de monitoreo programada para que el CRC complete y envíe el Pre-Monitoring Checklist al CRA. [1]
+- SM-058 PASS
+  - Respuesta: Una query crítica relacionada con la elegibilidad de un sujeto debe resolverse dentro de los 2 días hábiles desde su recepción [1]. Por lo tanto, si llegó el lunes, el plazo máximo sería el miércoles (asumiendo que ambos días son hábiles). Este tipo de query se clasifica como 'crítica', categoría que incluye las relacionadas con la seguridad del sujeto, elegibilidad o SAEs [1].
+- SM-059 PASS
+  - Respuesta: Según el manual, el plazo de resolución para queries no críticas es de 5 días hábiles desde su recepción [4]. Si una query no crítica lleva 6 días hábiles abierta sin respuesta, ya ha superado ese plazo, por lo que debe ser escalada al Site Manager y reportada en el Pre-Monitoring Checklist [1].
+- SM-060 PASS
+  - Respuesta: Como mínimo, deben estar disponibles los registros de ECG de las visitas V1 y V6. Esto se menciona explícitamente en la lista de documentos fuente requeridos para la visita de monitoreo, donde se indica: 'ECG records (at minimum from V1 and V6)'.
+- SM-061 PASS
+  - Respuesta: Antes de poder agendar la visita de closeout, todos los SAEs deben haber sido seguidos hasta su resolución y los reportes finales de SAE deben haber sido enviados ('All SAEs are followed to resolution and final SAE reports are submitted').
+- SM-062 PASS
+  - Respuesta: El CRC debe confirmar una nueva fecha de visita de monitoreo dentro de los 10 días hábiles siguientes a la cancelación o reprogramación por parte del sponsor.
+- SM-063 PASS
+  - Respuesta: El monitoreo remoto NO puede reemplazar la revisión de documentos originales en el caso de documentos que no pueden proporcionarse electrónicamente, como el Formulario de Consentimiento Informado (ICF) original firmado [1]. En esos casos, dichos documentos deben ser revisados en la siguiente visita presencial (on-site) [1]. Además, el documento establece que el monitoreo remoto no reemplaza al mon
+- SM-064 PASS
+  - Respuesta: Si el investigador identifica una desviación de protocolo que a su juicio no requiere CAPA (desviación menor), debe igualmente: (1) documentar la desviación en el registro de desviaciones (deviation log), y (2) notificar al patrocinador dentro de 5 días hábiles [1].
+- SM-065 PASS
+  - Respuesta: Para que una corrección sobre un error escrito sea válida en un documento fuente de MOCK-METABOLIC-T2D-v1, se debe trazar una sola línea sobre el error (sin tachar completamente ni usar líquido corrector), y añadir la fecha, la hora y las iniciales de la persona que realiza la corrección. Está prohibido sobrescribir el error o usar corrector líquido.
+- SM-066 PASS
+  - Respuesta: En el manual de procedimientos (Study Procedures Manual), las referencias cruzadas al Lab Manual y al Pharmacy Manual son las siguientes: **Lab Manual (MOCK-METABOLIC-T2D-Lab-Manual):** - Section 3.5 Sample Labeling and Chain of Custody (sample logs as source documents) [2] **Pharmacy Manual (MOCK-METABOLIC-T2D-Pharmacy-Manual):** - Section 3.5 Accountability and Returns (IPAL as monitored documen
+- SM-067 PASS
+  - Respuesta: No, el manual NO permite visitas 100% remotas sin restricciones. Según la sección 4.2 (Remote Monitoring), se establece explícitamente que: (1) el monitoreo remoto no reemplaza al monitoreo presencial, y (2) se requiere al menos una visita on-site por sujeto por fase del estudio, a menos que el sponsor otorgue una excepción específica. Además, los documentos originales que no puedan proporcionarse
+- SM-068 PASS
+  - Respuesta: Según el documento, el ICF log que el CRC debe preparar para la visita de monitoreo debe contener la siguiente información por cada sujeto: (1) fecha del consentimiento, (2) versión del ICF firmada, y (3) ID del sujeto. Además, debe incluirse el ICF original firmado de cada sujeto enrolado y cualquier re-consentimiento posterior si el protocolo o el IB fue actualizado.
+- SM-069 FAIL — Expected insufficient_evidence but got 'low'
+  - Respuesta: Los documentos disponibles indican que la insulina de rescate permitida es insulina de acción corta (short-acting insulin), administrada a discreción del investigador tras notificar al Monitor Médico del patrocinador [1]. Sin embargo, los excerpts no especifican la dosis concreta (en unidades o mg/kg) ni el momento exacto del día en que debe administrarse. Solo se establece que puede iniciarse cua
+- SM-071 FAIL — Expected insufficient_evidence but got 'medium'
+  - Respuesta: Los documentos disponibles indican que la rosiglitazona (una tiazolidinediona) es un medicamento antidiabético prohibido durante el estudio [5], y que el uso de cualquier medicamento antidiabético prohibido dentro de las 12 semanas previas al screening es un criterio de exclusión [1]. Sin embargo, los excerpts no especifican un número de días concreto antes de la visita de screening en que deba su
+- SM-073 PASS
+  - Respuesta: Los fragmentos de documentos disponibles no contienen información sobre un umbral específico de lipasa sérica que obligue a suspender IMT-201 de forma inmediata. Solo se menciona que las enzimas pancreáticas (amilasa, lipasa) se monitorizan en visitas seleccionadas y que cualquier signo clínico o bioquímico de pancreatitis debe reportarse de inmediato, pero no se especifica ningún valor umbral con
+- SM-074 PASS
+  - Respuesta: Según el Schedule of Assessments, el ECG se realiza en la Visita 1 (Screening/Baseline) [4]. No se menciona una segunda medición de ECG en ninguna otra visita del protocolo (V2 a V6) [4][5]. Por lo tanto, no hay evidencia en los documentos disponibles de que se realice una segunda medición de ECG, ni de una ventana de tiempo asociada a ese procedimiento.
+- SM-075 PASS
+  - Respuesta: Los documentos disponibles no especifican un formulario particular que deba completarse cuando un sujeto devuelve tabletas dañadas o con el blíster roto. Lo que sí se indica es que, cuando un kit llega dañado o con blíster roto al sitio, se debe: (1) poner el kit en cuarentena, (2) documentar la condición con fotografías si es posible, (3) notificar al equipo de suministro clínico del patrocinador
+- SM-078 PASS
+  - Respuesta: Los fragmentos de documentos proporcionados no contienen información sobre el procedimiento para reconsentir a un sujeto en caso de que se emita una nueva versión del Investigator's Brochure (IB) durante la Semana 10 del estudio. Los excerpts disponibles cubren temas como terapia de rescate, ventanas de visitas, medicación concomitante, procedimientos de dispensación y contabilidad de medicación, 
+- SM-079 PASS
+  - Respuesta: Los documentos disponibles mencionan que el uso concomitante de inhibidores fuertes de CYP3A4 (p. ej., ketoconazol, claritromicina) requiere aprobación del monitor médico [1][3], pero no hacen referencia específica a inhibidores de potencia moderada como el fluconazol ni establecen un plazo concreto antes del cual deba obtenerse dicha aprobación. Los extractos no contienen suficiente información p
+- SM-080 PASS
+  - Respuesta: Los documentos disponibles no especifican un intervalo mínimo entre la última dosis de IMT-201 y la extracción de muestra de PK en caso de que el sujeto haya tomado su dosis más tarde de lo habitual. Lo que sí establece el Manual de Laboratorio es que la muestra de PK debe recogerse como muestra pre-dosis (trough), dentro de los 30 minutos anteriores a que el sujeto tome su dosis diaria programada
+- SM-081 PASS
+  - Respuesta: Los fragmentos de documentos proporcionados no contienen información sobre los idiomas en que deben estar disponibles los formularios de consentimiento informado para sitios con población hispanohablante. Los excerpts mencionan la existencia de formularios de consentimiento informado (ICF) y su uso, pero no especifican requisitos de idioma.
+- SM-082 FAIL — Expected insufficient_evidence but got 'medium'
+  - Respuesta: El límite de adherencia mínima aceptable es del 80% de las dosis. Los sujetos que omitan más del 20% de las dosis durante cualquier período están sujetos a evaluación para posible retirada del estudio [1].
+- SM-083 PASS
+  - Respuesta: Los excerpts disponibles no contienen información sobre si el farmacéutico debe registrar el número de serie del registrador de temperatura del refrigerador de IP en el IPAL, ni sobre la frecuencia de calibración de ese dispositivo. Los documentos solo mencionan que se deben mantener registros de monitoreo de temperatura del refrigerador de farmacia [5] y que las excursiones de temperatura deben d
