@@ -2,6 +2,7 @@ import { createAnthropic } from '@ai-sdk/anthropic'
 import { createGoogleGenerativeAI } from '@ai-sdk/google'
 import { createGroq } from '@ai-sdk/groq'
 import { createOpenAI } from '@ai-sdk/openai'
+import { assertLlmEgressAllowed } from './data-policy'
 import type { LanguageModel } from 'ai'
 import { withAnthropicPromptCache } from './anthropic-cache'
 import { resolveKeyForProvider } from './keys'
@@ -179,6 +180,10 @@ export function createLanguageModel(
   purpose: LlmPurpose,
   orgKeys?: OrgLlmApiKeys | null,
 ): LanguageModel {
+  // Punto de salida único de los datos hacia un modelo: la política se aplica acá, antes de
+  // resolver la clave o crear el cliente, para que ni una preferencia ni una clave de la
+  // organización puedan saltearla.
+  assertLlmEgressAllowed(purpose, provider)
   const modelId = getModelId(provider, purpose)
   const apiKey = resolveKeyForProvider(provider, orgKeys)
 
