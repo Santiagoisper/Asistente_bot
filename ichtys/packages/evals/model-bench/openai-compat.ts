@@ -27,6 +27,10 @@ export interface OpenAiCompatConfig {
   temperature?: number
   maxTokens?: number
   timeoutMs?: number
+  /** Reintentos ante 429 (por defecto 6). */
+  maxRetries?: number
+  /** Milisegundos por «segundo» de espera; solo para pruebas. */
+  retryWaitScale?: number
   fetchImpl?: typeof fetch
 }
 
@@ -34,8 +38,11 @@ export function makeOpenAiCompat(cfg: OpenAiCompatConfig): CompletionFn {
   const doFetch = cfg.fetchImpl ?? fetch
   const url = `${cfg.baseUrl.replace(/\/+$/, '')}/chat/completions`
   return async (messages) => {
-    const started = Date.now()
-    const res = await doFetch(url, {
+    let started = Date.now()
+    let res: Response
+    for (let attempt = 0; ; attempt++) {
+      started = Date.now()
+      res = await doFetch(url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -48,7 +55,12 @@ export function makeOpenAiCompat(cfg: OpenAiCompatConfig): CompletionFn {
         max_tokens: cfg.maxTokens ?? 1024,
       }),
       signal: AbortSignal.timeout(cfg.timeoutMs ?? 120_000),
-    })
+      })
+      // Límite de uso por minuto (429): se espera lo que pida el servidor y se reintenta; la latencia es la del intento exitoso.
+      if (res.status !== 429 || attempt >= (cfg.maxRetries ?? 6)) break
+      const wait = Number(res.headers.get('retry-after'))
+      await new Promise((r) => setTimeout(r, (Number.isFinite(wait) && wait > 0 ? wait : 15) * (cfg.retryWaitScale ?? 1000)))
+    }
     const latencyMs = Date.now() - started
     if (!res.ok) throw new Error(`el servidor respondió ${res.status}: ${(await res.text()).slice(0, 200)}`)
     const data = (await res.json()) as {

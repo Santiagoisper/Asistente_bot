@@ -143,6 +143,19 @@ describe('cliente compatible con OpenAI', () => {
     expect((seen!.init.headers as Record<string, string>).Authorization).toBeUndefined()
     expect(JSON.parse(seen!.init.body as string)).toMatchObject({ model: 'm1', temperature: 0 })
   })
+  it('ante 429 espera y reintenta; agotados los reintentos informa el error', async () => {
+    let calls = 0
+    const ok = JSON.stringify({ choices: [{ message: { content: 'ya' } }] })
+    const fetchImpl = (async () => {
+      calls++
+      return calls < 3 ? new Response('límite', { status: 429, headers: { 'retry-after': '1' } }) : new Response(ok, { status: 200 })
+    }) as unknown as typeof fetch
+    const out = await makeOpenAiCompat({ baseUrl: 'http://x.test/v1', model: 'm', fetchImpl, retryWaitScale: 1 })([])
+    expect(out.text).toBe('ya')
+    expect(calls).toBe(3)
+    const always = (async () => new Response('límite', { status: 429 })) as unknown as typeof fetch
+    await expect(makeOpenAiCompat({ baseUrl: 'http://x.test/v1', model: 'm', fetchImpl: always, retryWaitScale: 1, maxRetries: 2 })([])).rejects.toThrow(/429/)
+  })
   it('un error HTTP se informa como error', async () => {
     const fetchImpl = (async () => new Response('boom', { status: 500 })) as unknown as typeof fetch
     await expect(makeOpenAiCompat({ baseUrl: 'http://x.test/v1', model: 'm', fetchImpl })([])).rejects.toThrow(/500/)
