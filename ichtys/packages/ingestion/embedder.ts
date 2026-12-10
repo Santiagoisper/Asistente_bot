@@ -1,5 +1,6 @@
 import OpenAI from 'openai'
 import { EMBEDDING_DIMENSIONS, recordUsage } from '@ichtys/db'
+import { assertEmbeddingEgressAllowed } from '@ichtys/llm'
 import {
   formatEmbeddingInput,
   getEmbeddingApiKey,
@@ -122,6 +123,9 @@ function padEmbeddingToSchema(embedding: readonly number[]): number[] {
 }
 
 function getDefaultClient(explicitOpenAiKey?: string): EmbeddingClient {
+  // Los vectores llevan el texto de documentos y preguntas: misma política que el modelo de
+  // lenguaje. Va antes de las dos ramas (clave de la organización y clave de la instalación).
+  assertEmbeddingEgressAllowed(explicitOpenAiKey ? 'openai' : resolveEmbeddingProvider())
   if (explicitOpenAiKey) {
     return createOpenAiClient(explicitOpenAiKey)
   }

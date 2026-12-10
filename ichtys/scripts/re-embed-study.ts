@@ -12,11 +12,14 @@
  */
 import { db, eq } from '../packages/db/index'
 import { chunks } from '../packages/db/schema/index'
+import { assertEmbeddingEgressAllowed } from '../packages/llm/data-policy'
 
 const DEFAULT_STUDY_ID = '508fa9c9-dbb9-49aa-abd5-7f7fe968bbc6'
 const BATCH_SIZE = 20
 
 async function getEmbedding(text: string, apiKey: string): Promise<number[]> {
+  // Manda fragmentos de un estudio real a un tercero: respeta la política de datos sensibles.
+  assertEmbeddingEgressAllowed('openai')
   const res = await fetch('https://api.openai.com/v1/embeddings', {
     method: 'POST',
     headers: {

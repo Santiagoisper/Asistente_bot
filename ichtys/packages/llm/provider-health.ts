@@ -1,6 +1,6 @@
 import type { OrgLlmApiKeys } from './keys'
 import type { LlmProviderId } from './types'
-import { createLanguageModel, getModelId } from './provider'
+import { getModelId } from './provider'
 
 export type ProviderHealthStatus = 'ok' | 'quota_exceeded' | 'invalid_key' | 'error' | 'not_configured'
 
@@ -114,9 +114,8 @@ export async function checkProviderHealth(
   orgKeys?: OrgLlmApiKeys | null,
 ): Promise<ProviderHealthResult> {
   const modelId = getModelId(provider, 'answer')
-  const model = createLanguageModel(provider, 'answer', orgKeys)
-  void model
-
+  // El ping lleva solo «ping», sin contenido de ningún sujeto ni protocolo: no pasa por el guardia
+  // de datos sensibles y no construye un modelo (antes lo construía y lo descartaba).
   const { resolveKeyForProvider } = await import('./keys')
   const apiKey = resolveKeyForProvider(provider, orgKeys)
   if (!apiKey) {
