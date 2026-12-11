@@ -2,6 +2,7 @@ import { applySpokenCorrections, type SpokenCorrection } from './corrections'
 import { findUnknownMedications, type UnknownMedication } from './medications'
 import { collapseRepetitions, type RepetitionNotice } from './repetition'
 import { plain } from './text'
+import type { WeakSpeechSegment } from './segment-speech'
 import { DICTATION_BLOCKS, NOT_MENTIONED, splitIntoBlocks, type DictationBlock, type DictationBlockId } from './template'
 
 /**
@@ -17,6 +18,8 @@ export interface DictationDraft {
   corrections: SpokenCorrection[]
   /** Frases que el transcriptor repitió en bucle. Se dejó una; el tramo hay que revisarlo. */
   repetitions: RepetitionNotice[]
+  /** Tramos de nivel bajo: escuchar la grabación antes de guardar. No se quita texto automáticamente. */
+  weakSegments: WeakSpeechSegment[]
   /** Apartados de la plantilla que no se nombraron. En `narrative` es una lista de control, no un faltante. */
   missing: DictationBlockId[]
   /**
@@ -83,7 +86,7 @@ export function composeEvolutionDraft(blocks: readonly DictationBlock[], layout:
 }
 
 /** De la transcripción al borrador: bucles del transcriptor, correcciones dictadas y, al final, los bloques. */
-export function buildDictationDraft(transcript: string): DictationDraft {
+export function buildDictationDraft(transcript: string, weakSegments: readonly WeakSpeechSegment[] = []): DictationDraft {
   const cleaned = collapseRepetitions(transcript.replace(/\s+/g, ' ').trim())
   const corrected = applySpokenCorrections(cleaned.text)
   const blocks = splitIntoBlocks(corrected.text)
@@ -94,6 +97,7 @@ export function buildDictationDraft(transcript: string): DictationDraft {
     blocks,
     corrections: corrected.corrections,
     repetitions: cleaned.repetitions,
+    weakSegments: [...weakSegments],
     missing,
     vitalsElsewhere: findVitalsElsewhere(blocks, layout),
     unknownMedications: findUnknownMedications(blocks),

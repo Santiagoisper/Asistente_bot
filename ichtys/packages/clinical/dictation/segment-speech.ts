@@ -106,6 +106,43 @@ export function segmentSpeech(samples: Float32Array, sampleRate: number, options
   return segments
 }
 
+/** Un tramo mucho más tenue que la mediana requiere escuchar la grabación. */
+export interface WeakSpeechSegment {
+  startSec: number
+  endSec: number
+  relativeDb: number
+}
+
+/**
+ * Compara el RMS de cada tramo con la mediana de los tramos de esta misma toma.
+ * Solo marca, nunca elimina: una voz médica baja o una ganancia automática también
+ * pueden dar un RMS menor. Una voz simultánea queda mezclada en el mismo tramo.
+ */
+export function findWeakSpeechSegments(
+  samples: Float32Array,
+  segments: readonly SpeechSegment[],
+  sampleRate: number,
+  thresholdDb = -9,
+): WeakSpeechSegment[] {
+  if (sampleRate <= 0 || segments.length < 3) return []
+  const levels = segments.map(({ start, end }) => {
+    if (start < 0 || end > samples.length || end <= start) return 0
+    let sum = 0
+    for (let i = start; i < end; i++) sum += samples[i]! * samples[i]!
+    return Math.sqrt(sum / (end - start))
+  })
+  const sorted = [...levels].sort((a, b) => a - b)
+  const mid = Math.floor(sorted.length / 2)
+  const median = sorted.length % 2 ? sorted[mid]! : (sorted[mid - 1]! + sorted[mid]!) / 2
+  if (median <= 0) return []
+  return segments.flatMap((segment, index) => {
+    const relativeDb = 20 * Math.log10(levels[index]! / median)
+    return relativeDb < thresholdDb
+      ? [{ startSec: segment.start / sampleRate, endSec: segment.end / sampleRate, relativeDb: Math.round(relativeDb * 10) / 10 }]
+      : []
+  })
+}
+
 /**
  * Une lo que el modelo devolvió para cada tramo. Cada tramo es algo que la persona dijo
  * entre dos pausas: se cierra con punto si el modelo no lo cerró, y así las pausas de

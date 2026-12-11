@@ -3,7 +3,7 @@
  * Todo ocurre en el navegador: el audio se decodifica, se lleva a 16 kHz mono
  * y se marca dónde hay voz, cortando por las pausas (D15). Acá no se sube nada.
  */
-import { segmentSpeech, type SpeechSegment } from '@ichtys/clinical'
+import { findWeakSpeechSegments, segmentSpeech, type SpeechSegment, type WeakSpeechSegment } from '@ichtys/clinical'
 
 export const TARGET_SAMPLE_RATE = 16_000
 
@@ -40,6 +40,8 @@ export interface PreparedAudio {
   samples: Float32Array
   /** Los tramos de voz, uno por cada cosa dicha entre dos pausas. Vacío: no hay voz. */
   segments: SpeechSegment[]
+  /** Tramos de voz de nivel bajo para revisión humana; no se borran. */
+  weakSegments: WeakSpeechSegment[]
   /** Duración de lo grabado (segundos). */
   durationSec: number
 }
@@ -51,7 +53,8 @@ export async function prepareAudio(blob: Blob): Promise<PreparedAudio> {
     const decoded = await context.decodeAudioData(await blob.arrayBuffer())
     const channels = Array.from({ length: decoded.numberOfChannels }, (_, index) => decoded.getChannelData(index))
     const mono = resampleLinear(mixToMono(channels), decoded.sampleRate, TARGET_SAMPLE_RATE)
-    return { samples: mono, segments: segmentSpeech(mono, TARGET_SAMPLE_RATE), durationSec: Math.round(decoded.duration) }
+    const segments = segmentSpeech(mono, TARGET_SAMPLE_RATE)
+    return { samples: mono, segments, weakSegments: findWeakSpeechSegments(mono, segments, TARGET_SAMPLE_RATE), durationSec: Math.round(decoded.duration) }
   } finally {
     void context.close()
   }
