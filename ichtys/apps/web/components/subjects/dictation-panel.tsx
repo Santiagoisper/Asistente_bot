@@ -410,6 +410,27 @@ export function DictationPanel({ subjectCode, onDraft, onDiscard, resetSignal }:
                   </ul>
                 </div>
               ) : null}
+              {draft.vitalsElsewhere.length > 0 ? (
+                <div role="alert" className="rounded-sm border border-alphi-rose bg-red-50 px-3 py-2 text-xs text-red-900">
+                  <p className="font-semibold">
+                    Hay cifras de presión o de frecuencia cardíaca fuera de «Signos vitales», en: {draft.vitalsElsewhere.map(titleOf).join(', ')}.
+                  </p>
+                  <p className="mt-1">No las moví. Si son signos vitales, pasalas a ese apartado antes de guardar.</p>
+                </div>
+              ) : null}
+              {draft.unknownMedications.length > 0 ? (
+                <div role="alert" className="rounded-sm border border-alphi-amber bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                  <p className="font-semibold">No reconozco estos nombres de medicamento. Revisá cómo están escritos:</p>
+                  <ul className="mt-1 list-disc space-y-1 pl-5">
+                    {draft.unknownMedications.map((medication) => (
+                      <li key={medication.heard}>
+                        «{medication.heard}»{medication.suggestion ? <> — ¿será <strong>{medication.suggestion}</strong>?</> : null}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-1">No cambié el texto: lo corregís vos.</p>
+                </div>
+              ) : null}
               {draft.corrections.length > 0 ? (
                 <div className="text-xs">
                   <p className="font-semibold">Correcciones que dictaste ({draft.corrections.length}). Quedó el segundo valor:</p>
