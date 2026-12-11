@@ -98,6 +98,14 @@ Frecuencia programada: anual o tras incidente S1/S2.
 3. Definir `BACKUP_UPLOAD_CMD` (recibe el archivo local y el nombre remoto) con credenciales que **solo puedan agregar objetos**, no borrarlos.
 4. Programar la corrida diaria y el aviso de vencido en el equipo elegido.
 
+**Destino elegido (11/12/2026): Vercel Blob, almacén privado aparte del de los documentos**, con su propio token. Lo corre la tarea `.github/workflows/backup-diario.yml` (GitHub Actions), que instala `pg_dump` 18 porque Neon corre Postgres 18. Está como **borrador**: solo se dispara a mano y no tiene horario. Sin los secretos `BACKUP_DATABASE_URL`, `BACKUP_RECIPIENT_CERT` y `BACKUP_BLOB_READ_WRITE_TOKEN` avisa y sale sin fallar.
+
+**Costos aceptados con esta elección (a revisar):**
+1. Mismo proveedor que la aplicación: si se bloquea la cuenta de Vercel se pierden la app y los respaldos. Mitiga que el contenido está cifrado; una segunda copia en otro proveedor queda pendiente. Falta comprobar que la cuenta de Vercel no sea la misma que administra Neon (el paso 1 de arriba pide cuentas distintas).
+2. El token de Blob puede leer, escribir y **borrar**: no cumple «solo agregar objetos» del paso 3. Mitigación pendiente: token exclusivo de este almacén y, más adelante, una segunda copia.
+3. La clasificación de datos solo preveía documentos en Blob: se agregó la fila del volcado cifrado.
+4. El archivo de estado de las 26 h vive en el equipo de la corrida y se descarta: hoy solo se ve si la corrida falla. **Falta un vigilante aparte** que mire cuándo fue el último archivo subido; sin él, que la tarea no corra nunca no avisa.
+
 **Para restaurar:** descifrar con la clave privada (`openssl cms -decrypt -binary -inform DER -in archivo.dump.cms -recip cert.pem -inkey clave.pem -out dump.custom`), crear una rama Neon nueva y vaciada, y `pg_restore --no-owner --no-privileges --dbname=<rama>`. Sin la clave `PHI_ENCRYPTION_KEY` los campos clínicos cifrados no se pueden leer: el volcado y esa clave se necesitan juntos.
 
 **Estado (9/12/2026):** scripts y pruebas listos (el cifrado y su vuelta se prueban con `openssl` real y binarios falsos de base). **Sin verificar:** correr `pg_dump` contra la base real (esta VPS no tiene `pg_dump` instalado), que `PGDATABASE` acepte la URL completa de Neon, la subida al destino real y una restauración completa a una rama nueva. Hasta que eso se haga y se anote en §7, este respaldo no cuenta como protección.
