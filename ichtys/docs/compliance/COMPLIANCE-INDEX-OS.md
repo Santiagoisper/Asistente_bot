@@ -38,6 +38,28 @@ Se contó, documento por documento, lo que dice el encabezado y lo que hay en la
 
 **Lo que bloquea todo lo demás:** nombrar a la persona de Calidad (el dueño de la línea base figura como «Calidad de la empresa desarrolladora; hasta que exista, la dirección técnica»). Con esa persona definida, el orden razonable es: URS → FRS/RTM/FMEA → DPIA e HIPAA → PQ → VSR.
 
+## Pendientes legales (medido el 11/12/2026)
+
+Se juntó en un solo lugar lo que hoy depende de una persona de Legales o de una decisión de quien dirige el producto. **Esto no es asesoramiento legal ni resuelve ninguno de los puntos:** dice qué falta, de dónde sale el dato y qué cierra cada cosa.
+
+| # | Pendiente | Estado hoy (de dónde sale) | Qué lo cierra | Qué bloquea |
+|---|---|---|---|---|
+| 1 | Acuerdo con **Anthropic** (BAA / retención cero) | «Pendiente de firma», corregido el 15/11/2026 ([`DPA-BAA-TRACKER.md`](./DPA-BAA-TRACKER.md) §3) | Contrato firmado y su PDF enlazado, o decidir que no se mandan datos de sujetos a ese proveedor | Enviar datos reales de sujetos a Anthropic. La guarda `self-hosted-only` ([`AI-SYSTEMS-INVENTORY.md`](./AI-SYSTEMS-INVENTORY.md), punto 5) existe para no hacerlo |
+| 2 | Acuerdo con **OpenAI** (vectores de búsqueda) | «Pendiente de firma» (mismo registro) | Contrato firmado, o usar el proveedor propio de vectores | Vectores de documentos por OpenAI con datos reales |
+| 3 | **Neon, Vercel, Clerk, Upstash**: acuerdos «firmados el 4/7/2026» | El registro los da por firmados; **no enlaza ningún PDF** (R9, [`REGULATORY-BASELINE.md`](./REGULATORY-BASELINE.md) §4) | Enlace o ubicación de cada PDF, o corregir el registro como se hizo con Anthropic y OpenAI | Poder afirmar ante una auditoría que los acuerdos existen |
+| 4 | **Vercel Blob de respaldos** (11/12/2026): ahora guarda el volcado completo de la base, solo cifrado | Fila agregada en [`DATA-CLASSIFICATION.md`](./DATA-CLASSIFICATION.md); región y acuerdo figuran «[Verificar]» | Confirmar que el acuerdo con Vercel cubre este uso y la región del almacén | Activar la corrida diaria de respaldo con datos reales |
+| 5 | **Marco legal por región** | La línea base cubre Argentina (Ley 25.326, ANMAT), EE. UU. (Part 11, HIPAA) y la UE (guía EMA, GDPR). **No hay otras normas regionales relevadas** | Que Legales indique en qué países se va a usar y qué norma local aplica; recién entonces se agrega a la línea base | Usar Alphi en un centro de un país no relevado |
+| 6 | **Revisión de la línea base** | Versión 1.13: «propuesta, pendiente de revisión por Calidad y Legales» | Revisión y firma de una persona de Legales y la de Calidad ([«Estado de las firmas»](#estado-de-las-firmas-medido-el-10122026)) | Que la línea base deje de ser propuesta |
+| 7 | **Borrado por organización o país** | La política de retención dice que el borrado del Art. 17 del GDPR se rechaza por la obligación legal de retener ([`DATA-RETENTION-POLICY.md`](./DATA-RETENTION-POLICY.md)). No se verificó en el código que exista un borrado por organización | Decisión de quien dirige el producto sobre qué se borra, cuándo y en qué país | Dar de baja a una organización con garantías |
+| 8 | **Guardar o no el original del informe de laboratorio** | Decisión abierta de quien dirige el producto | Decidirlo y anotar la base legal | Retención de documentos fuente |
+| 9 | **Dónde corre el modelo «propio»** | Decisión abierta: la ubicación del servidor define si hay transferencia internacional de datos | Decidir el lugar y registrarlo como proveedor en el mismo registro | Afirmar que el modelo propio no manda datos al exterior |
+
+**Lo que se puede hacer sin Legales:** mantener cada documento diciendo la verdad sobre su estado, como se hizo con las firmas y con el registro de proveedores, y usar la guarda `self-hosted-only` mientras los puntos 1 y 2 sigan abiertos. No se firma, no se archiva ningún contrato y no se interpreta ninguna ley desde el repositorio.
+
+**Lo que bloquea todo lo demás:** nombrar a la persona de Legales, igual que falta la de Calidad. Los puntos 1, 2, 5 y 6 se resuelven con ella; el 3 y el 4 con quien guarda los PDF; el 7, 8 y 9 con quien dirige el producto.
+
+---
+
 ## Lo que este índice no es
 
 - No es una declaración de conformidad ni reemplaza la validación que cada centro hace del sistema para su uso previsto.
