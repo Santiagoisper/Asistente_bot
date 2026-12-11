@@ -37,6 +37,11 @@ describe('medición de voces realmente superpuestas con Whisper real', () => {
     const rms = (samples: Float32Array): number =>
       Math.sqrt(samples.reduce((sum, value) => sum + value * value, 0) / samples.length)
     const primary = clean.slice(start, end)
+    const maxDifference = (mixed: Float32Array, from: number, to: number): number => {
+      let max = 0
+      for (let index = from; index < to; index += 1) max = Math.max(max, Math.abs(mixed[index]! - clean[index]!))
+      return max
+    }
     expect(primary.length).toBe(2.5 * 16000)
     for (let offset = 0; offset < primary.length; offset += 1600) {
       expect(rms(primary.slice(offset, offset + 1600))).toBeGreaterThan(0.02)
@@ -44,8 +49,8 @@ describe('medición de voces realmente superpuestas con Whisper real', () => {
     for (const db of [-6, -12, -20]) {
       const mixed = wav(resolve(fixtureDir, `dictado-superpuesto-${db}.wav`))
       expect(mixed.length).toBe(clean.length)
-      expect(mixed.slice(0, start)).toEqual(clean.slice(0, start))
-      expect(mixed.slice(end)).toEqual(clean.slice(end))
+      expect(maxDifference(mixed, 0, start)).toBe(0)
+      expect(maxDifference(mixed, end, clean.length)).toBe(0)
       const interruption = mixed.slice(start, end).map((sample, index) => sample - primary[index]!)
       const measuredDb = 20 * Math.log10(rms(interruption) / rms(primary))
       expect(measuredDb).toBeCloseTo(db, 1)
