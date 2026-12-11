@@ -9,8 +9,8 @@
 export interface RecordingNoticeProps {
   subjectCode: string
   retentionDays: number
-  /** Qué sigue al aceptar: grabar con el micrófono o elegir un archivo de audio. */
-  action: 'record' | 'upload'
+  /** Qué sigue al aceptar: grabar con el micrófono, usar el teléfono o elegir un archivo de audio. */
+  action: 'record' | 'upload' | 'phone'
   onAccept: () => void
   onCancel: () => void
 }
@@ -28,7 +28,11 @@ export function RecordingNotice({ subjectCode, retentionDays, action, onAccept, 
     <div className="space-y-2 rounded-lg border border-alphi-border bg-alphi-slate p-3 text-sm" role="group" aria-label="Antes de grabar">
       {ready ? (
         <p className="font-semibold text-alphi-navy">
-          {action === 'record' ? 'Vas a grabar en el sujeto ' : 'El audio que subas va a quedar en el sujeto '}
+          {action === 'record'
+            ? 'Vas a grabar en el sujeto '
+            : action === 'phone'
+              ? 'Vas a grabar desde el teléfono en el sujeto '
+              : 'El audio que subas va a quedar en el sujeto '}
           <span className="font-mono">{code}</span>. Si no es el sujeto de esta consulta, no sigas.
         </p>
       ) : (
@@ -41,7 +45,9 @@ export function RecordingNotice({ subjectCode, retentionDays, action, onAccept, 
       </p>
       <div className="flex flex-wrap gap-3">
         <button type="button" onClick={onAccept} disabled={!ready} className="alphi-btn-primary disabled:opacity-40">
-          {ready ? `Es ${code}, ${action === 'record' ? 'empezar a grabar' : 'elegir el audio'}` : 'Cargando el sujeto…'}
+          {ready
+            ? `Es ${code}, ${action === 'record' ? 'empezar a grabar' : action === 'phone' ? 'mostrar el código QR' : 'elegir el audio'}`
+            : 'Cargando el sujeto…'}
         </button>
         <button type="button" onClick={onCancel} className="alphi-btn-secondary">
           No es este sujeto
