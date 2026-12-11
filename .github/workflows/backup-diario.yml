@@ -1,0 +1,66 @@
+name: Respaldo diario
+
+# BORRADOR: solo se dispara a mano. NO tiene horario, a propósito.
+# Para activar la corrida diaria, descomentar `schedule` DESPUÉS de cargar los 3 secretos
+# y de probar una corrida manual (ver ichtys/docs/compliance/BACKUP-AND-DR.md §8).
+on:
+  workflow_dispatch:
+  # schedule:
+  #   - cron: '17 6 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: respaldo-diario
+  cancel-in-progress: false
+
+jobs:
+  respaldo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+      BACKUP_RECIPIENT_CERT_PEM: ${{ secrets.BACKUP_RECIPIENT_CERT }}
+      BLOB_READ_WRITE_TOKEN: ${{ secrets.BACKUP_BLOB_READ_WRITE_TOKEN }}
+    steps:
+      # Sin los 3 secretos no falla ni corre: avisa y sale (mismo patrón que db-check.yml).
+      - id: guard
+        run: |
+          if [ -z "$DATABASE_URL" ] || [ -z "$BACKUP_RECIPIENT_CERT_PEM" ] || [ -z "$BLOB_READ_WRITE_TOKEN" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::Respaldo omitido: faltan BACKUP_DATABASE_URL, BACKUP_RECIPIENT_CERT o BACKUP_BLOB_READ_WRITE_TOKEN."
+          fi
+      - if: steps.guard.outputs.skip != 'true'
+        uses: actions/checkout@v7
+      - if: steps.guard.outputs.skip != 'true'
+        uses: pnpm/action-setup@v6
+        with:
+          version: 9
+      - if: steps.guard.outputs.skip != 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      # Neon corre Postgres 18 (medido el 11/12/2026): pg_dump tiene que ser 18 o más nuevo.
+      - if: steps.guard.outputs.skip != 'true'
+        name: Instalar pg_dump 18
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-18
+          echo "/usr/lib/postgresql/18/bin" >> "$GITHUB_PATH"
+      - if: steps.guard.outputs.skip != 'true'
+        name: Respaldar (volcado, cifrado, subida)
+        working-directory: ichtys
+        run: |
+          umask 077
+          CERT="$RUNNER_TEMP/backup-cert.pem"
+          printf '%s\n' "$BACKUP_RECIPIENT_CERT_PEM" > "$CERT"
+          export BACKUP_RECIPIENT_CERT="$CERT"
+          export BACKUP_UPLOAD_CMD="$PWD/scripts/backup/upload-vercel-blob.sh"
+          # El archivo de estado vive solo en esta corrida (el equipo se descarta): ver BACKUP-AND-DR.md §8.
+          export BACKUP_STATUS_FILE="$RUNNER_TEMP/backup-status"
+          bash scripts/backup/backup-db.sh
+          bash scripts/backup/verify-backup-age.sh

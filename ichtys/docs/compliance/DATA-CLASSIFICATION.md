@@ -52,7 +52,8 @@ Las preguntas de chat pueden contener datos hipotéticos de pacientes. Política
 | Proveedor | Clases almacenadas | Región | Acuerdo |
 |-----------|-------------------|--------|---------|
 | Neon Postgres | D1–D5, D7 | [Verificar en DPA] | [Pendiente BAA/DPA] |
-| Vercel Blob | D2 | [Verificar] | [Pendiente] |
+| Vercel Blob (documentos) | D2 | [Verificar] | [Pendiente] |
+| Vercel Blob (almacén aparte de respaldos) | Volcado completo de la base (D1–D5, D7) **solo cifrado** con clave pública; la clave privada no está en ningún proveedor | [Verificar] | DPA/BAA con Vercel: el registro lo da por firmado el 4/7/2026, sin PDF enlazado (ver DPA-BAA-TRACKER) |
 | Vercel Functions | D3 transient | Edge/US | [Pendiente] |
 | Anthropic | D3, D5 transient (inferencia) | US | [Pendiente BAA] |
 | OpenAI | Embeddings D2 | US | [Pendiente BAA] |
