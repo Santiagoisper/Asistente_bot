@@ -629,6 +629,8 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
         <div className="min-w-0 space-y-4">
         <DictationPanel
           subjectCode={subjectCode}
+          studyId={studyId}
+          subjectId={subjectId}
           resetSignal={savedCount}
           onDraft={(draft, source, recording) => {
             // Lo dictado va al mismo cuadro donde se escribe. Si ya había texto, lo nuevo se suma
