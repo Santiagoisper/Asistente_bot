@@ -17,6 +17,8 @@ export interface SpeechSegment {
   end: number
 }
 
+import { matchLoneHeading } from './template'
+
 export interface SegmentSpeechOptions {
   /** Piso de amplitud RMS por debajo del cual un instante es silencio. */
   threshold?: number
@@ -113,9 +115,20 @@ export function joinSegmentTexts(texts: readonly string[]): string {
   return texts
     .map((text) => text.replace(/\s+/g, ' ').trim())
     .filter((text) => text.replace(/[\s.,;:!?¡¿-]/g, '').length > 0)
+    .filter((text) => !isFiller(text))
+    .map((text) => matchLoneHeading(text) ?? text)
     .map((text) => {
       const closed = /[.!?;:,]$/.test(text) ? text.replace(/[,:;]$/, '.') : `${text}.`
       return closed.charAt(0).toUpperCase() + closed.slice(1)
     })
     .join(' ')
+}
+
+/**
+ * Un tramo que es solo una muletilla («ehhmm», «Ehm...», «mm»): el transcriptor transcribe el
+ * titubeo de quien piensa. Solo se descarta el tramo entero; una muletilla dentro de una frase se deja.
+ */
+function isFiller(text: string): boolean {
+  const word = text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, '')
+  return /^(?:e+h*m*|a+h+m*|h+m+|u+h*m+|m{2,})$/.test(word)
 }

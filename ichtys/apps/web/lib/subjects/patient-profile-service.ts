@@ -8,6 +8,7 @@ import {
   type PatientProfile,
   type PendingProfileProposal,
 } from '@ichtys/clinical'
+import { applyProposalEdits, ProposalEditError, type ProposalEdits } from './proposal-edits'
 import { and, db, eq, getOrgLlmApiKeys, patientProfiles, recordUsage } from '@ichtys/db'
 import { PhiCryptoError } from '@ichtys/crypto'
 import { runWithLlmFallback } from '@ichtys/llm'
@@ -313,7 +314,7 @@ export async function updatePatientProfile(
   throw new ProfileConflictError()
 }
 
-export type ProfileProposalErrorCode = 'no_pending_proposal'
+export type ProfileProposalErrorCode = 'no_pending_proposal' | 'invalid_proposal_edit'
 
 export class ProfileProposalError extends Error {
   constructor(readonly code: ProfileProposalErrorCode) {
@@ -400,17 +401,32 @@ function withProposals(profile: PatientProfile, rest: PendingProfileProposal[]):
 }
 
 /** Una persona acepta la propuesta: recién ahí sus datos pasan al perfil. */
-export async function confirmProfileProposal(params: ProposalScope): Promise<PatientProfile> {
+export async function confirmProfileProposal(params: ProposalScope, edits?: ProposalEdits): Promise<PatientProfile> {
   let factCount = 0
+  let editedCount = 0
   return updatePatientProfile(
     params,
     (current) => {
-      const { proposal, rest } = takeProposal(current, params.evolutionId)
+      const taken = takeProposal(current, params.evolutionId)
+      const { rest } = taken
+      let proposal = taken.proposal
+      editedCount = 0
+      if (edits && edits.medications.length > 0) {
+        try {
+          const applied = applyProposalEdits(proposal, edits)
+          proposal = applied.proposal
+          editedCount = applied.changed
+        } catch (err) {
+          if (err instanceof ProposalEditError) throw new ProfileProposalError('invalid_proposal_edit')
+          throw err
+        }
+      }
       factCount = proposalFactCount(proposal.facts)
       const merged = mergeProfileWithExtraction(current, { facts: proposal.facts, fieldConfidence: proposal.fieldConfidence }, params.evolutionId)
       return withProposals(merged, rest)
     },
-    () => proposalAudit(params, 'profile.update', { automated: false, humanConfirmed: true, factCount }),
+    // Solo cuántos nombres corrigió la persona, nunca el contenido clínico (queda en el perfil cifrado).
+    () => proposalAudit(params, 'profile.update', { automated: false, humanConfirmed: true, factCount, ...(editedCount > 0 ? { editedByHuman: true, editedCount } : {}) }),
   )
 }
 

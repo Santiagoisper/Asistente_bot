@@ -1,5 +1,7 @@
 import { applySpokenCorrections, type SpokenCorrection } from './corrections'
+import { findUnknownMedications, type UnknownMedication } from './medications'
 import { collapseRepetitions, type RepetitionNotice } from './repetition'
+import { plain } from './text'
 import { DICTATION_BLOCKS, NOT_MENTIONED, splitIntoBlocks, type DictationBlock, type DictationBlockId } from './template'
 
 /**
@@ -17,8 +19,36 @@ export interface DictationDraft {
   repetitions: RepetitionNotice[]
   /** Apartados de la plantilla que no se nombraron. En `narrative` es una lista de control, no un faltante. */
   missing: DictationBlockId[]
+  /**
+   * Apartados (que no son «Signos vitales») donde aparece una cifra de presión o de frecuencia cardíaca.
+   * Es un aviso: el texto no se mueve, la persona decide si va a «Signos vitales».
+   */
+  vitalsElsewhere: DictationBlockId[]
+  /**
+   * Nombres pegados a una dosis que no están en la lista de fármacos conocidos («Mexformina 850 mg»).
+   * Aviso con una pista de cuál podría ser; el texto no se corrige solo.
+   */
+  unknownMedications: UnknownMedication[]
   /** Texto listo para el cuadro de la evolución. */
   text: string
+}
+
+/** Presión: «142 sobre 73». Un segundo número menor de 30 es una fecha («15/12») o una escala («10 sobre 10»). */
+const BLOOD_PRESSURE = /\b(\d{2,3})\s*(?:sobre|\/)\s*(\d{2,3})\b/g
+const HEART_RATE = /\b(?:frecuencia\s+cardiaca|fc|pulso)\W+(?:de\W+)?\d{2,3}\b/
+
+/** Apartados distintos de «Signos vitales» que traen una presión o una frecuencia con su cifra. */
+export function findVitalsElsewhere(blocks: readonly DictationBlock[], layout: DictationLayout = 'blocks'): DictationBlockId[] {
+  // En texto corrido todo queda en la apertura: no hay un apartado «Signos vitales» al que mandarlo.
+  if (layout === 'narrative') return []
+  return blocks
+    .filter((block) => block.id !== 'vitales' && block.text !== null)
+    .filter((block) => {
+      const text = plain(block.text!)
+      const pressure = [...text.matchAll(BLOOD_PRESSURE)].some((m) => Number(m[1]) >= 70 && Number(m[2]) >= 30)
+      return pressure || HEART_RATE.test(text)
+    })
+    .map((block) => block.id)
 }
 
 /** La apertura no cuenta como faltante: es lo que se dijo antes del primer encabezado. */
@@ -65,6 +95,8 @@ export function buildDictationDraft(transcript: string): DictationDraft {
     corrections: corrected.corrections,
     repetitions: cleaned.repetitions,
     missing,
+    vitalsElsewhere: findVitalsElsewhere(blocks, layout),
+    unknownMedications: findUnknownMedications(blocks),
     text: composeEvolutionDraft(blocks, layout),
   }
 }

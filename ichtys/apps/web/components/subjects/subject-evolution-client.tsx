@@ -240,6 +240,8 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
   const [labOcrText, setLabOcrText] = useState('')
   const [labBusy, setLabBusy] = useState(false)
   const [proposalBusy, setProposalBusy] = useState(false)
+  // Nombres de medicamento que la persona corrigió en una propuesta, por evolución y nombre leído.
+  const [medicationEdits, setMedicationEdits] = useState<Record<string, Record<string, string>>>({})
 
   /** Qué más decir en este estudio para este sujeto: sale de los criterios a revisar. */
   const studyPrompts = useMemo(() => studyDictationPrompts(assessments), [assessments])
@@ -558,7 +560,15 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
     setProposalBusy(true)
     setError(null)
     try {
-      const res = await fetch(`/api/studies/${studyId}/subjects/${subjectId}/profile/proposals/${evolutionId}/${decision}`, { method: 'POST' })
+      const edited = decision === 'confirm'
+        ? Object.entries(medicationEdits[evolutionId] ?? {})
+            .map(([from, to]) => ({ from, to: to.trim() }))
+            .filter((edit) => edit.to !== '' && edit.to !== edit.from)
+        : []
+      const res = await fetch(`/api/studies/${studyId}/subjects/${subjectId}/profile/proposals/${evolutionId}/${decision}`, {
+        method: 'POST',
+        ...(edited.length > 0 ? { headers: { 'content-type': 'application/json' }, body: JSON.stringify({ medications: edited }) } : {}),
+      })
       const code = res.ok ? null : await errorCode(res)
       // 409: otra persona ya la resolvió. Se recarga y se muestra lo que hay. Salvo que la
       // evolución se haya anulado (D24): la propuesta sigue ahí, y hay que decir por qué no entra.
@@ -764,7 +774,7 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
         <div key={proposal.evolutionId} className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3">
           <p className="text-sm font-semibold text-amber-900">Propuesta para el perfil: falta que una persona la revise</p>
           <p className="mt-1 text-xs text-amber-900">
-            Esto se leyó automáticamente en una evolución. Todavía no forma parte del perfil ni del screening. Comparalo con la evolución antes de aceptar.
+            Esto se leyó automáticamente en una evolución. Todavía no forma parte del perfil ni del screening. Comparalo con la evolución antes de aceptar. Si un medicamento está mal escrito, corregí el nombre en su casillero.
           </p>
           <ul className="mt-2 space-y-1 text-sm text-amber-950">
             {proposal.facts.ageYears !== undefined ? <li>Edad: {proposal.facts.ageYears} años</li> : null}
@@ -777,7 +787,18 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
             ))}
             {proposal.facts.medications.map((med) => (
               <li key={`med-${med.name}`}>
-                Medicación · {med.name}
+                Medicación ·{' '}
+                <input
+                  type="text"
+                  aria-label={`Nombre del medicamento: ${med.name}`}
+                  maxLength={120}
+                  value={medicationEdits[proposal.evolutionId]?.[med.name] ?? med.name}
+                  onChange={(event) => {
+                    const value = event.target.value
+                    setMedicationEdits((prev) => ({ ...prev, [proposal.evolutionId]: { ...prev[proposal.evolutionId], [med.name]: value } }))
+                  }}
+                  className="rounded-sm border border-amber-400 bg-white px-1 py-0.5 text-sm"
+                />
                 {med.dose ? ` ${med.dose}` : ''}
                 {med.frequency ? ` ${med.frequency}` : ''}
               </li>

@@ -224,6 +224,28 @@ describe('perfil del sujeto — lo que se extrae de una evolución espera a una 
     expect(store.looseWrites).toBe(0)
   })
 
+  it('aceptar con el nombre del medicamento corregido: el perfil guarda el corregido y el registro solo cuenta cuántos', async () => {
+    const { confirmProfileProposal } = await import('../patient-profile-service')
+    writeDirectly({ ...stored(), pendingEvolutionProposals: [proposal(EVO, 'HbA1c', 8.2)] })
+
+    const profile = await confirmProfileProposal({ ...who, evolutionId: EVO }, { medications: [{ from: 'Metformina', to: 'Ibuprofeno' }] })
+
+    expect(profile.medications.map((entry) => entry.name)).toEqual(['Ibuprofeno'])
+    expect(store.audits[0]!.metadata).toEqual({ source: 'evolution_extraction', evolutionId: EVO, automated: false, humanConfirmed: true, factCount: 2, editedByHuman: true, editedCount: 1 })
+    expect(JSON.stringify(store.audits)).not.toContain('Ibuprofeno')
+  })
+
+  it('una corrección de un medicamento que la propuesta no tiene: no escribe nada y la propuesta sigue esperando', async () => {
+    const { confirmProfileProposal } = await import('../patient-profile-service')
+    writeDirectly({ ...stored(), pendingEvolutionProposals: [proposal(EVO, 'HbA1c', 8.2)] })
+
+    await expect(confirmProfileProposal({ ...who, evolutionId: EVO }, { medications: [{ from: 'actril', to: 'X' }] })).rejects.toMatchObject({ code: 'invalid_proposal_edit' })
+
+    expect(stored().pendingEvolutionProposals?.map((entry) => entry.evolutionId)).toEqual([EVO])
+    expect((await loadPatientProfile(scope)).medications).toEqual([])
+    expect(store.audits).toEqual([])
+  })
+
   it('descartar deja el perfil como estaba y lo registra', async () => {
     const { rejectProfileProposal } = await import('../patient-profile-service')
     writeDirectly({ ...stored(), labs: [lab('Creatinina', 0.9)], pendingEvolutionProposals: [proposal(EVO, 'HbA1c', 8.2)] })

@@ -1,4 +1,5 @@
 import { splitClauses } from './clauses'
+import { editDistance, plain } from './text'
 
 /**
  * Bloques de la evolución dictada (docs/decisions/consulta-dictada.md, D6).
@@ -124,10 +125,6 @@ export const NOT_MENTIONED = 'No mencionado'
  */
 const HEADINGS_ONLY_ALONE: ReadonlySet<string> = new Set(['evaluacion'])
 
-function plain(text: string): string {
-  return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-}
-
 /** «exámenes» → «examen», «signos» → «signo». Las palabras cortas quedan como están. */
 function singular(word: string): string {
   if (word.length <= 4) return word
@@ -135,20 +132,10 @@ function singular(word: string): string {
   return word.endsWith('s') ? word.slice(0, -1) : word
 }
 
-/** Distancia de edición entre dos textos cortos. */
-function editDistance(a: string, b: string): number {
-  const row = Array.from({ length: b.length + 1 }, (_, index) => index)
-  for (let i = 1; i <= a.length; i++) {
-    let previous = row[0]!
-    row[0] = i
-    for (let j = 1; j <= b.length; j++) {
-      const current = row[j]!
-      row[j] = Math.min(row[j]! + 1, row[j - 1]! + 1, previous + (a[i - 1] === b[j - 1] ? 0 : 1))
-      previous = current
-    }
-  }
-  return row[b.length]!
-}
+/** Primera palabra (en singular) de cada encabezado de la plantilla. */
+const FIRST_WORDS: ReadonlySet<string> = new Set(
+  DICTATION_BLOCKS.flatMap((block) => block.headings.map((heading) => singular(plain(heading).split(' ')[0]!))),
+)
 
 /**
  * ¿La frase empieza con este encabezado? Devuelve cuántas palabras ocupa y a qué distancia quedó.
@@ -166,7 +153,17 @@ function headingWords(words: readonly string[], heading: string): { count: numbe
   // «Sin eventos adversos» no es el encabezado «Eventos adversos» con una palabra de más.
   // El plural no cuenta: el transcriptor escribe «exámenes físicos» o «impresiones clínicas».
   const first = singular(heading.split(' ')[0]!)
-  if (words.length === 0 || editDistance(singular(words[0]!), first) > (first.length <= 4 ? 0 : 1)) {
+  // Una palabra de ocho letras o más (ya en singular) admite dos letras mal oídas («Quiterios» por
+  // «Criterios»); más corta, una; hasta cuatro, ninguna.
+  // Los dos errores de letra solo se perdonan en encabezados de varias palabras: el resto del encabezado
+  // respalda el reconocimiento («Quiterios o desvíos»). Una palabra suelta parecida («Medición», «Solución»)
+  // es texto, no «Medicación» ni «Evolución».
+  let firstTolerance = first.length <= 4 ? 0 : first.length >= 8 && heading.includes(' ') ? 2 : 1
+  // Una palabra bien dicha que es el primer término de OTRO encabezado («evaluación» frente a
+  // «evolución») no se estira: ya es una palabra de la plantilla, no un error de oído.
+  const heard = words.length > 0 ? singular(words[0]!) : ''
+  if (heard !== first && FIRST_WORDS.has(heard)) firstTolerance = Math.min(firstTolerance, 1)
+  if (words.length === 0 || editDistance(heard, first) > firstTolerance) {
     return { count: 0, distance: Number.POSITIVE_INFINITY }
   }
   let best = 0
@@ -180,6 +177,33 @@ function headingWords(words: readonly string[], heading: string): { count: numbe
     }
   }
   return { count: best, distance: bestDistance }
+}
+
+/**
+ * Encabezados de una sola palabra que un tramo suelto puede ser aunque venga mal oído. «Evaluación»
+ * queda afuera: es también el nombre de una visita y, mal oído, se confundiría con «Evolución».
+ */
+const LONE_HEADING_WORDS: readonly string[] = DICTATION_BLOCKS.flatMap((block) =>
+  block.headings.filter((heading) => !heading.includes(' ') && heading !== 'evaluacion' && heading.length >= 4),
+)
+
+/**
+ * Un tramo de voz que es una sola palabra y está a una letra de un encabezado («¡Blan!» por «Plan»):
+ * quien dicta hace una pausa después del nombre del apartado y el transcriptor lo entrega solo.
+ * Devuelve el encabezado bien escrito, o `null` si el tramo ya está bien o no se parece a ninguno.
+ * Solo vale para un tramo aislado: dentro de una frase, «blan» o «pan» son palabras.
+ */
+export function matchLoneHeading(segment: string): string | null {
+  const words = plain(segment).replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean)
+  if (words.length !== 1) return null
+  const word = words[0]!
+  if (LONE_HEADING_WORDS.includes(word)) return null
+  for (const heading of LONE_HEADING_WORDS) {
+    if (Math.abs(word.length - heading.length) <= 1 && editDistance(singular(word), singular(heading)) <= 1) {
+      return heading.charAt(0).toUpperCase() + heading.slice(1)
+    }
+  }
+  return null
 }
 
 /**
