@@ -174,3 +174,29 @@ describe('propuestas para el perfil — el identificador de la evolución, como 
     expect(service).toHaveBeenCalledWith({ orgId: 'org-1', studyId: STUDY, subjectId: SUBJECT, evolutionId: CANONICAL, userId: 'user_md' })
   })
 })
+
+describe('aceptar con nombres de medicamento corregidos', () => {
+  const call = (body: string | undefined) =>
+    confirm(new Request('http://x', { method: 'POST', ...(body === undefined ? {} : { body }) }), { params: Promise.resolve({ id: STUDY, subjectId: SUBJECT, evolutionId: EVO }) })
+
+  it('con cuerpo válido, las correcciones llegan al servicio', async () => {
+    const res = await call(JSON.stringify({ medications: [{ from: 'profeno', to: 'Ibuprofeno' }] }))
+    expect(res.status).toBe(200)
+    expect(mocks.confirmProfileProposal).toHaveBeenCalledWith(expect.objectContaining({ evolutionId: EVO }), { medications: [{ from: 'profeno', to: 'Ibuprofeno' }] })
+  })
+  it('un cuerpo que no es lo esperado se rechaza y no escribe nada', async () => {
+    for (const bad of ['{no es json', JSON.stringify({ medications: [{ from: 'a', to: 'b', dose: 'x' }] }), JSON.stringify({ labs: [] })]) {
+      mocks.confirmProfileProposal.mockClear()
+      const res = await call(bad)
+      expect(res.status).toBe(400)
+      expect(await res.json()).toEqual({ error: 'invalid_body' })
+      expect(mocks.confirmProfileProposal).not.toHaveBeenCalled()
+    }
+  })
+  it('un medicamento que la propuesta no tiene da 400 con su causa', async () => {
+    mocks.confirmProfileProposal.mockRejectedValueOnce(new mocks.ProfileProposalError('invalid_proposal_edit'))
+    const res = await call(JSON.stringify({ medications: [{ from: 'actril', to: 'X' }] }))
+    expect(res.status).toBe(400)
+    expect(await res.json()).toEqual({ error: 'invalid_proposal_edit' })
+  })
+})
