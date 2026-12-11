@@ -1,0 +1,12 @@
+{
+  "source": "dictado-sintetico.wav existente, texto inventado",
+  "approximation": "la interrupción usa segundos 12-14 del fixture, movidos a la primera pausa artificial (8 s) y con tono 20 % más grave; no son dos personas",
+  "sample_rate": 16000,
+  "offset_sec": 8,
+  "levels_db": [
+    -6,
+    -12,
+    -20
+  ],
+  "reference": "RMS de segundos 2-10 de la voz principal"
+}

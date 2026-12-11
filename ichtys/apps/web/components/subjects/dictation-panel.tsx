@@ -191,7 +191,7 @@ export function DictationPanel({ subjectCode, onDraft, onDiscard, resetSignal }:
           setProgress({ done: data.done, total: data.total })
         }
         else if (data.type === 'result') {
-          const built = buildDictationDraft(data.text)
+          const built = buildDictationDraft(data.text, prepared.weakSegments)
           const fits = blob.size <= DICTATION_AUDIO_MAX_BYTES
           setDraft(built)
           setTooLarge(!fits)
@@ -398,6 +398,16 @@ export function DictationPanel({ subjectCode, onDraft, onDiscard, resetSignal }:
               <p className="text-xs text-alphi-muted">
                 {takesNotice({ takes, tooLarge, retentionDays: DICTATION_AUDIO_RETENTION_DAYS })}
               </p>
+              {draft.weakSegments.length > 0 ? (
+                <div role="alert" className="rounded-sm border border-alphi-amber bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                  <p className="font-semibold">Hay {draft.weakSegments.length} tramo(s) de voz mucho más baja. Podría ser otra persona o parte del dictado. Escuchá la grabación y revisá el texto antes de guardar.</p>
+                  <ul className="mt-1 list-disc pl-5">
+                    {draft.weakSegments.map((segment, index) => (
+                      <li key={index}>Entre {segment.startSec.toFixed(1)} y {segment.endSec.toFixed(1)} segundos ({segment.relativeDb} dB respecto del dictado).</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
               {draft.repetitions.length > 0 ? (
                 <div role="alert" className="rounded-sm border border-alphi-rose bg-red-50 px-3 py-2 text-xs text-red-900">
                   <p className="font-semibold">El transcriptor se trabó y repitió una frase. Dejé una sola vez; en ese tramo puede faltar lo que dijiste. Escuchá la grabación y completalo:</p>
