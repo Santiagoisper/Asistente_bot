@@ -47,3 +47,12 @@ export const MAX_ISSUES_IN_RESPONSE = 10
 
 /** Nombre declarado del documento al subirlo (multipart, R4-2 vuelta 4). */
 export const MAX_UPLOAD_NAME_CHARS = 200
+
+/**
+ * Tope de bytes de la constancia del teléfono (POST /api/phone-links/[token]/consent):
+ * el peor trazo válido son 8 trazos de 2000 puntos (~35 bytes por punto) ≈ 576 KB.
+ * El tope por defecto de JSON (256 KB) cortaría trazos válidos; este deja pasar
+ * el peor caso legítimo y corta todo lo demás antes de parsear.
+ */
+export const MAX_PHONE_CONSENT_BODY_BYTES = 640 * 1024
+

@@ -225,6 +225,13 @@
       "when": 1794996300000,
       "tag": "0031_audit_logs_inmutable",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1796947200000,
+      "tag": "0032_phone_links",
+      "breakpoints": true
     }
   ]
 }
