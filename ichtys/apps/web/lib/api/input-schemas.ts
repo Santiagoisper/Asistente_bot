@@ -147,3 +147,47 @@ export const teamModeInput = z
     mode: z.enum(['open', 'enforced']),
   })
   .strict()
+
+// POST /api/studies/[id]/subjects/[subjectId]/phone-links — crear un enlace por QR
+// (docs/decisions/telefono-como-microfono-y-consentimiento.md, D26). Solo decide el
+// propósito: el sujeto y el estudio salen de la ruta y el token lo genera el servidor.
+export const phoneLinkCreateInput = z
+  .object({
+    purpose: z.enum(['mic', 'consent']),
+  })
+  .strict()
+
+/**
+ * POST /api/phone-links/[token]/consent — lo que dibuja el dedo del paciente.
+ * Un trazo es una lista de puntos {x, y, t}; `t` es milisegundos desde que
+ * empezó a dibujar. Los topes: un trazo de 15 segundos a 120 puntos por
+ * segundo da 1800 puntos; 2000 por trazo y 8 trazos cubren cualquier
+ * dibujo humano sin dejar entrar un cuerpo gigante (el tope de bytes del
+ * cuerpo corta antes lo imposible).
+ */
+export const phoneConsentInput = z
+  .object({
+    accepted: z.literal(true),
+    strokes: z
+      .array(
+        z
+          .array(
+            z
+              .object({
+                x: z.number().min(0).max(100_000),
+                y: z.number().min(0).max(100_000),
+                t: z.number().min(0).max(86_400_000),
+              })
+              .strict(),
+          )
+          .max(2_000),
+      )
+      .max(8),
+    canvas: z
+      .object({
+        w: z.number().min(1).max(10_000),
+        h: z.number().min(1).max(10_000),
+      })
+      .strict(),
+  })
+  .strict()

@@ -28,10 +28,19 @@ import * as schema from '@ichtys/db/schema'
  *   muestra, pasaría sin anotarse.
  * - Importa solo el esquema, sin cliente: no necesita una base.
  */
-const EXTRA_TABLES = ['subjects', 'lab_report_images', 'unassigned_dictation_audios', 'conversations', 'messages']
+const EXTRA_TABLES = ['subjects', 'lab_report_images', 'unassigned_dictation_audios', 'conversations', 'messages', 'phone_link_payloads']
 
 /** Columnas en claro, con su motivo. `tabla.columna` → por qué. */
 const PLAIN: Record<string, string> = {
+  'phone_links.purpose': 'propósito del enlace, de una lista cerrada (hablar o constancia; D26)',
+  'phone_links.token_hash': 'hash sha256 del token del QR; no permite abrir el enlace ni reconstruir el token',
+  'phone_links.status': 'estado del enlace, de una lista cerrada',
+  'phone_links.consent_text_sha256': 'huella sha256 del texto de la constancia que se mostró; no permite reconstruirlo',
+  'phone_links.consent_version': 'rótulo de la versión del texto de la constancia mostrado, no dato del sujeto',
+  'phone_links.created_by': 'identificador de quien creó el enlace, no dato del sujeto',
+  'phone_link_payloads.kind': 'qué lleva el sobre, de una lista cerrada',
+  'phone_link_payloads.mime': 'tipo de archivo',
+  'phone_link_payloads.size_bytes': 'tamaño del contenido',
   'subjects.subject_code': 'código del estudio, con formato restringido al alta (lib/subjects/subject-code.ts): ni solo números ni solo letras. No frena iniciales seguidas de un número; los sujetos anteriores a la regla conservan su código',
   'subjects.status': 'estado del sujeto, de una lista cerrada',
   'clinical_evolutions.dictation_takes': 'cantidad de tomas dictadas',
@@ -110,7 +119,7 @@ const plainColumns = watched.flatMap((table) =>
 describe('leakage — datos de salud cifrados campo por campo (R5)', () => {
   it('mira las tablas con contenido de un sujeto', () => {
     expect(watched.map((table) => table.name).sort()).toEqual(
-      ['agenda_items', 'clinical_evolutions', 'consulta_aprobaciones', 'consulta_evoluciones', 'consulta_revisiones', 'consultas', 'conversations', 'dictation_audios', 'evolution_voids', 'lab_report_images', 'lab_reports', 'messages', 'patient_profiles', 'screening_assessments', 'subjects', 'unassigned_dictation_audios'].sort(),
+      ['agenda_items', 'clinical_evolutions', 'consulta_aprobaciones', 'consulta_evoluciones', 'consulta_revisiones', 'consultas', 'conversations', 'dictation_audios', 'evolution_voids', 'lab_report_images', 'lab_reports', 'messages', 'patient_profiles', 'phone_link_payloads', 'phone_links', 'screening_assessments', 'subjects', 'unassigned_dictation_audios'].sort(),
     )
   })
 
@@ -119,7 +128,9 @@ describe('leakage — datos de salud cifrados campo por campo (R5)', () => {
   })
 
   it('cada tabla mirada tiene al menos una columna cifrada', () => {
-    const without = watched.filter((table) => !['screening_assessments', 'subjects', 'consulta_aprobaciones', 'consulta_evoluciones'].includes(table.name) && !table.columns.some((column) => column.name.endsWith('_encrypted'))).map((table) => table.name)
+    // phone_links no lleva contenido (solo el rastro del evento: propósitos, huellas y
+    // estados de listas cerradas); el contenido del enlace vive cifrado en su sobre.
+    const without = watched.filter((table) => !['screening_assessments', 'subjects', 'consulta_aprobaciones', 'consulta_evoluciones', 'phone_links'].includes(table.name) && !table.columns.some((column) => column.name.endsWith('_encrypted'))).map((table) => table.name)
     expect(without).toEqual([])
   })
 

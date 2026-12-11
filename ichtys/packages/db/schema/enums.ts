@@ -51,6 +51,18 @@ export const subjectStatus = [
 ] as const
 export type SubjectStatus = (typeof subjectStatus)[number]
 
+/**
+ * Qué se le pide al teléfono en un enlace por QR: hablar (`mic`) o leer y
+ * marcar conformidad (`consent`). Un enlace tiene un solo propósito desde que
+ * nace y no cambia (docs/decisions/telefono-como-microfono-y-consentimiento.md, D26).
+ */
+export const phoneLinkPurpose = ['mic', 'consent'] as const
+export type PhoneLinkPurpose = (typeof phoneLinkPurpose)[number]
+
+/** Ciclo de un enlace de teléfono; ver el detalle en packages/db/schema/phone-links.ts. */
+export const phoneLinkStatus = ['pending', 'received', 'consumed', 'expired', 'revoked'] as const
+export type PhoneLinkStatus = (typeof phoneLinkStatus)[number]
+
 export const auditAction = [
   'document.upload',
   'document.download',
@@ -121,6 +133,15 @@ export const auditAction = [
   'access.membership.grant',
   'access.membership.update',
   'access.membership.revoke',
+  // El enlace del teléfono (docs/decisions/telefono-como-microfono-y-consentimiento.md, D26):
+  // crear, abrirlo el teléfono, recibir su carga, retirarla la computadora, revocarlo y vencer.
+  // Texto libre en la base: sin migración. Sin contenido clínico en el registro (R3).
+  'phone_link.create',
+  'phone_link.redeem',
+  'phone_link.upload',
+  'phone_link.consume',
+  'phone_link.revoke',
+  'phone_link.expire',
 ] as const
 export type AuditAction = (typeof auditAction)[number]
 

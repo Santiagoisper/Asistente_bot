@@ -19,6 +19,8 @@ import {
   chatInput,
   createStudyInput,
   patchSchema,
+  phoneConsentInput,
+  phoneLinkCreateInput,
   specDiffQueryInput,
   teamFunctionInput,
   teamMembershipInput,
@@ -54,6 +56,8 @@ const EXTERNAL_SCHEMAS = {
   voidEvolutionInput,
   retireVoidedOriginInput,
   studySpecSchema,
+  phoneLinkCreateInput,
+  phoneConsentInput,
 } as const
 
 type JsonNode = Record<string, unknown>
