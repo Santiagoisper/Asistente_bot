@@ -424,11 +424,48 @@ export function DictationPanel({ subjectCode, onDraft, onDiscard, resetSignal }:
                   <ul className="mt-1 list-disc space-y-1 pl-5">
                     {draft.unknownMedications.map((medication) => (
                       <li key={medication.heard}>
-                        «{medication.heard}»{medication.suggestion ? <> — ¿será <strong>{medication.suggestion}</strong>?</> : null}
+                        «{medication.heard}»
+                        {medication.alternatives.length > 0 ? (
+                          <>
+                            {' '}
+                            — ¿será {medication.alternatives.map((name, index) => (
+                              <span key={name}>
+                                {index > 0 ? (index === medication.alternatives.length - 1 ? ' o ' : ', ') : null}
+                                <strong>{name}</strong>
+                              </span>
+                            ))}?
+                          </>
+                        ) : null}
                       </li>
                     ))}
                   </ul>
                   <p className="mt-1">No cambié el texto: lo corregís vos.</p>
+                </div>
+              ) : null}
+              {draft.doseWarnings.length > 0 ? (
+                <div role="alert" className="rounded-sm border border-alphi-amber bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                  <p className="font-semibold">Estas dosis se ven fuera de lo habitual. Revisá que el número esté bien escrito:</p>
+                  <ul className="mt-1 list-disc space-y-1 pl-5">
+                    {draft.doseWarnings.map((warning) => (
+                      <li key={`${warning.drug}-${warning.dose}`}>
+                        {warning.drug} {warning.dose} (lo habitual por toma: {warning.range[0]} a {warning.range[1]} mg)
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-1">Es un margen amplio, no una indicación médica. No cambié el texto.</p>
+                </div>
+              ) : null}
+              {draft.brandMentions.length > 0 ? (
+                <div className="rounded-sm border border-alphi-border bg-alphi-slate px-3 py-2 text-xs text-alphi-navy">
+                  <p className="font-semibold">Nombres comerciales que dictaste:</p>
+                  <ul className="mt-1 list-disc space-y-1 pl-5">
+                    {draft.brandMentions.map((brand) => (
+                      <li key={brand.heard}>
+                        {brand.heard} es una marca de {brand.drug}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-1">Solo te aviso la droga, para que la historia la tenga clara. No cambié el texto.</p>
                 </div>
               ) : null}
               {draft.corrections.length > 0 ? (

@@ -1,4 +1,6 @@
+import { findBrandMentions, type BrandMention } from './brand-names'
 import { applySpokenCorrections, type SpokenCorrection } from './corrections'
+import { findDoseWarnings, type DoseWarning } from './dose-ranges'
 import { findUnknownMedications, type UnknownMedication } from './medications'
 import { collapseRepetitions, type RepetitionNotice } from './repetition'
 import { plain } from './text'
@@ -29,6 +31,13 @@ export interface DictationDraft {
    * Aviso con una pista de cuál podría ser; el texto no se corrige solo.
    */
   unknownMedications: UnknownMedication[]
+  /**
+   * Dosis de un fármaco conocido fuera del margen habitual («Valsartán 3200 mg»). Aviso para mirar de nuevo,
+   * no un juicio clínico; el texto no se corrige solo.
+   */
+  doseWarnings: DoseWarning[]
+  /** Nombres comerciales dichos con una dosis («Diovan 80 mg»): se avisa de qué droga son. El texto no se cambia. */
+  brandMentions: BrandMention[]
   /** Texto listo para el cuadro de la evolución. */
   text: string
 }
@@ -97,6 +106,8 @@ export function buildDictationDraft(transcript: string): DictationDraft {
     missing,
     vitalsElsewhere: findVitalsElsewhere(blocks, layout),
     unknownMedications: findUnknownMedications(blocks),
+    doseWarnings: findDoseWarnings(blocks),
+    brandMentions: findBrandMentions(blocks),
     text: composeEvolutionDraft(blocks, layout),
   }
 }

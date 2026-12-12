@@ -102,8 +102,9 @@ describe('fármacos que el oído deformó', () => {
     expect(text(draft, 'medicacion')).toContain('Mexformina 850mg')
   })
 
-  it('marca «profeno» y sugiere Ibuprofeno', () => {
-    expect(heard('profeno')?.suggestion).toBe('Ibuprofeno')
+  it('marca «profeno» y propone Ibuprofeno y Ketoprofeno, sin elegir uno (calza con los dos)', () => {
+    expect(heard('profeno')?.alternatives).toEqual(['Ibuprofeno', 'Ketoprofeno'])
+    expect(heard('profeno')?.suggestion).toBeNull()
   })
 
   it('marca «Actril» aunque no tenga un parecido claro', () => {

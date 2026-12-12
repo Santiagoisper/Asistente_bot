@@ -1,3 +1,5 @@
+import { BRAND_TO_DRUG } from './brand-names'
+import { INN_MEDICATIONS } from './medications-inn'
 import { editDistance, plain } from './text'
 import type { DictationBlock, DictationBlockId } from './template'
 
@@ -50,9 +52,13 @@ export const KNOWN_MEDICATIONS: readonly string[] = [
   'calcio', 'colecalciferol', 'vitamina', 'hierro', 'acido folico', 'cianocobalamina', 'tamsulosina', 'finasterida',
   'sildenafil', 'tadalafilo', 'estradiol', 'progesterona', 'anastrozol', 'letrozol', 'tamoxifeno',
   'etinilestradiol', 'levonorgestrel', 'denosumab', 'teriparatida', 'placebo',
+  // Del Vademécum Nacional de Medicamentos (ANMAT, actualizaciones 2018). Es una lista parcial: faltan los de uso diario.
+  'metilfenidato', 'benzocaina', 'bicalutamida', 'bosentan', 'brimonidina', 'brinzolamida', 'capecitabina', 'colistimetato',
+  'eltrombopag', 'eritropoyetina', 'gefitinib', 'gentamicina', 'hidroxizina', 'ibrutinib', 'ketoconazol',
+  'lenalidomida', 'mebendazol', 'miglustat', 'misoprostol', 'nitisinona', 'tirotricina', 'tobramicina',
 ]
 
-const KNOWN = new Set(KNOWN_MEDICATIONS)
+const KNOWN = new Set([...KNOWN_MEDICATIONS, ...INN_MEDICATIONS])
 
 /** Palabras que quedan pegadas a una dosis sin ser un fármaco («un comprimido de 500 mg»). */
 const NOT_A_DRUG: ReadonlySet<string> = new Set([
@@ -60,6 +66,8 @@ const NOT_A_DRUG: ReadonlySet<string> = new Set([
   'tabletas', 'pastilla', 'pastillas', 'capsula', 'capsulas', 'ampolla', 'ampollas', 'gotas', 'sobre', 'sobres',
   'aproximadamente', 'diaria', 'diarias', 'diario', 'maxima', 'minima', 'inicial', 'actual', 'mayor', 'menor',
   'hasta', 'desde', 'entre', 'ademas', 'tambien', 'solo', 'unica', 'unico', 'mas', 'menos',
+  // «por la mañana 10 mg», «a la noche 5 mg»: el momento del día no es un fármaco.
+  'manana', 'tarde', 'noche', 'mediodia', 'ayunas', 'dia', 'dias', 'semana', 'semanas', 'hora', 'horas',
 ])
 
 /**
@@ -71,26 +79,43 @@ const DOSE_AFTER_NAME = /(?:([a-z]{3,})\s+)?([a-z]{4,})(?:\s+de)?[\s,;:]*\d+(?:[
 export interface UnknownMedication {
   /** Cómo quedó escrito en el texto. */
   heard: string
-  /** Fármaco conocido parecido, si lo hay. Es una pista, no una corrección. */
+  /** El único fármaco conocido parecido. Es una pista, no una corrección. `null` si no hay ninguno o si hay varios igual de cerca. */
   suggestion: string | null
+  /**
+   * Todos los fármacos conocidos igual de cerca de lo oído (hasta {@link MAX_ALTERNATIVES}). Con más de uno, la UI
+   * los muestra todos: elegir el primero de la lista sugeriría «Losartán» cuando se dijo «valsartán».
+   */
+  alternatives: string[]
   /** Apartado donde apareció. */
   block: DictationBlockId
 }
 
-function suggest(word: string, known: Iterable<string>): string | null {
-  let best: string | null = null
+/** Más candidatos que esto = lo oído no apunta a nada concreto; mejor no sugerir que adivinar. */
+const MAX_ALTERNATIVES = 3
+
+function capitalize(name: string): string {
+  return name.charAt(0).toUpperCase() + name.slice(1)
+}
+
+/** Los conocidos más cercanos a lo oído, todos los que empatan. Vacío si no hay ninguno o si son demasiados. */
+function nearestKnown(word: string, known: Iterable<string>): string[] {
+  let best: string[] = []
   let bestDistance = Number.POSITIVE_INFINITY
   for (const candidate of known) {
     // Un nombre cortado por el oído («profeno» por «ibuprofeno») está contenido en el verdadero.
     const contained = word.length >= 5 && (candidate.endsWith(word) || candidate.startsWith(word))
     const distance = contained ? 0 : editDistance(word, candidate)
     const limit = Math.max(1, Math.min(3, Math.floor(candidate.length * 0.25)))
-    if (distance <= limit && distance < bestDistance) {
-      best = candidate
+    if (distance > limit || distance > bestDistance) continue
+    if (distance < bestDistance) {
+      best = []
       bestDistance = distance
     }
+    best.push(candidate)
   }
-  return best && best.charAt(0).toUpperCase() + best.slice(1)
+  // «diclofenac» y «diclofenaco» son el mismo fármaco escrito de dos formas: se queda la más completa.
+  const distinct = best.filter((name) => !best.some((other) => other !== name && other.startsWith(name)))
+  return distinct.length > MAX_ALTERNATIVES ? [] : distinct
 }
 
 /**
@@ -110,12 +135,14 @@ export function findUnknownMedications(blocks: readonly DictationBlock[], extra:
       const word = match[2]!
       // Nombres de dos palabras («ácido fólico 5 mg»): se reconocen juntos.
       if (previous && known.has(`${previous} ${word}`)) continue
-      if (known.has(word) || NOT_A_DRUG.has(word) || seen.has(word)) continue
+      if (known.has(word) || Object.hasOwn(BRAND_TO_DRUG, word) || NOT_A_DRUG.has(word) || seen.has(word)) continue
       seen.add(word)
       const start = match.index! + match[0].indexOf(word, previous ? previous.length : 0)
+      const alternatives = nearestKnown(word, known).map(capitalize)
       found.push({
         heard: block.text.slice(start, start + word.length),
-        suggestion: suggest(word, known),
+        suggestion: alternatives.length === 1 ? alternatives[0]! : null,
+        alternatives,
         block: block.id,
       })
     }
