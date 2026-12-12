@@ -28,6 +28,10 @@ export const eq = (column: unknown, value: unknown): Cond => ({ kind: 'eq', colu
 export const and = (...conds: Cond[]): Cond => ({ kind: 'and', conds })
 export const or = (...conds: Cond[]): Cond => ({ kind: 'or', conds })
 
+/** Orden descendente por una columna, evaluable igual que las condiciones. */
+export type Order = { kind: 'desc'; column: unknown }
+export const desc = (column: unknown): Order => ({ kind: 'desc', column })
+
 /** Un registro de auditoría que llegó por la transacción. */
 export interface AuditCall {
   action: string
@@ -38,6 +42,8 @@ export interface AuditCall {
 export const fx = {
   phoneLinkRows: [] as Row[],
   payloadRows: [] as Row[],
+  /** Copias durables de las constancias (subject_consents). */
+  consentRows: [] as Row[],
   /** Registros de auditoría escritos por la transacción del fixture. */
   audits: [] as AuditCall[],
   transactions: 0,
@@ -48,6 +54,7 @@ export const fx = {
 export function resetPhoneLinksFixture(): void {
   fx.phoneLinkRows = []
   fx.payloadRows = []
+  fx.consentRows = []
   fx.audits = []
   fx.transactions = 0
   fx.failAudit = false
@@ -60,8 +67,9 @@ export function resetPhoneLinksFixture(): void {
 export function makePhoneLinksDbMock(actual: Record<string, unknown>): Record<string, unknown> {
   const phoneLinks = actual['phoneLinks']
   const phoneLinkPayloads = actual['phoneLinkPayloads']
+  const subjectConsents = actual['subjectConsents']
   const auditLogs = actual['auditLogs']
-  if (!phoneLinks || !phoneLinkPayloads || !auditLogs) throw new Error('fixture: faltan las tablas del schema')
+  if (!phoneLinks || !phoneLinkPayloads || !subjectConsents || !auditLogs) throw new Error('fixture: faltan las tablas del schema')
 
   /** Columna real → nombre de propiedad TS en la fila de prueba, por tabla. */
   const columnsOf = (table: unknown): Map<unknown, string> => {
@@ -74,6 +82,7 @@ export function makePhoneLinksDbMock(actual: Record<string, unknown>): Record<st
   const tableColumns = new Map<unknown, Map<unknown, string>>([
     [phoneLinks, columnsOf(phoneLinks)],
     [phoneLinkPayloads, columnsOf(phoneLinkPayloads)],
+    [subjectConsents, columnsOf(subjectConsents)],
     [auditLogs, columnsOf(auditLogs)],
   ])
 
@@ -90,6 +99,7 @@ export function makePhoneLinksDbMock(actual: Record<string, unknown>): Record<st
   const storeOf = (table: unknown): Row[] => {
     if (table === phoneLinks) return fx.phoneLinkRows
     if (table === phoneLinkPayloads) return fx.payloadRows
+    if (table === subjectConsents) return fx.consentRows
     if (table === auditLogs) return []
     throw new Error('fixture: consulta sobre una tabla no preparada')
   }
@@ -106,14 +116,16 @@ export function makePhoneLinksDbMock(actual: Record<string, unknown>): Record<st
     }
   }
 
-  const snapshot = (): { l: Row[]; p: Row[]; a: AuditCall[] } => ({
+  const snapshot = (): { l: Row[]; p: Row[]; c: Row[]; a: AuditCall[] } => ({
     l: structuredClone(fx.phoneLinkRows),
     p: structuredClone(fx.payloadRows),
+    c: structuredClone(fx.consentRows),
     a: structuredClone(fx.audits),
   })
-  const restore = (snap: { l: Row[]; p: Row[]; a: AuditCall[] }): void => {
+  const restore = (snap: { l: Row[]; p: Row[]; c: Row[]; a: AuditCall[] }): void => {
     fx.phoneLinkRows = snap.l
     fx.payloadRows = snap.p
+    fx.consentRows = snap.c
     fx.audits = snap.a
   }
 
@@ -124,8 +136,21 @@ export function makePhoneLinksDbMock(actual: Record<string, unknown>): Record<st
       const then = (resolve: (rows: Row[]) => unknown, reject: (err: unknown) => unknown) => promise.then(resolve, reject)
       return { then, for: () => ({ then }) }
     }
+    /** Ordena descendente por la columna del `desc()` (fechas ISO o Date comparan igual de bien). */
+    const sortByDesc = (rows: Row[], order: Order): Row[] => {
+      const { key } = keyOf(order.column)
+      const prim = (v: unknown): string | number => (v instanceof Date ? v.getTime() : typeof v === 'number' || typeof v === 'string' ? v : String(v))
+      return [...rows].sort((a, b) => {
+        const av = prim(a[key])
+        const bv = prim(b[key])
+        return av === bv ? 0 : av > bv ? -1 : 1
+      })
+    }
     return {
-      where: (cond: Cond) => awaitable(run(cond)),
+      where: (cond: Cond) => ({
+        ...awaitable(run(cond)),
+        orderBy: (order: Order) => awaitable(run(cond).then((rows) => sortByDesc(rows, order))),
+      }),
     }
   }
 
@@ -182,5 +207,6 @@ export function makePhoneLinksDbMock(actual: Record<string, unknown>): Record<st
     eq,
     and,
     or,
+    desc,
   }
 }

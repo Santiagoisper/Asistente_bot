@@ -1,4 +1,5 @@
 import { db } from '@ichtys/db'
+import { createHash } from 'node:crypto'
 import { insertAuditLog } from '../../../../../lib/audit/audited-write'
 import { MAX_PHONE_CONSENT_BODY_BYTES } from '../../../../../lib/api/limits'
 import { phoneConsentInput } from '../../../../../lib/api/input-schemas'
@@ -12,8 +13,9 @@ import {
   phonePayloadExpiry,
 } from '../../../../../lib/phone-links/service'
 import { phoneLinkRateLimit } from '../../../../../lib/phone-links/rate-limit'
-import { insertPhoneLinkPayload } from '../../../../../lib/phone-links/store'
+import { insertPhoneLinkPayload, insertSubjectConsent } from '../../../../../lib/phone-links/store'
 import { hashPhoneLinkToken, parsePhoneLinkToken } from '../../../../../lib/phone-links/tokens'
+import { encryptClinicalContent } from '../../../../../lib/subjects/phi-fields'
 
 export const runtime = 'nodejs'
 
@@ -73,6 +75,44 @@ export async function POST(req: Request, { params }: Params): Promise<Response> 
           contentEncrypted: record.contentEncrypted,
           expiresAt: phonePayloadExpiry(now, link.expiresAt),
           now,
+        })
+        // La copia durable (diseño v2, punto 3): el servidor la guarda AL RECIBIR la
+        // constancia, cifrada con la clave global — no espera el retiro de la computadora.
+        // El sobre de transporte (arriba) sigue siendo de retiro único (D26); esta copia
+        // ya no depende de ese retiro.
+        const payloadSha256 = createHash('sha256').update(record.contentEncrypted, 'utf8').digest('hex')
+        const durable = await insertSubjectConsent(
+          tx,
+          { orgId: link.organizationId, studyId: link.studyId, subjectId: link.subjectId },
+          {
+            phoneLinkId: link.id,
+            // purpose === 'consent' garantiza que el enlace trae versión y huella ancladas.
+            consentTextVersion: link.consentVersion!,
+            consentTextSha256: link.consentTextSha256!,
+            consentTextSnapshotEncrypted: encryptClinicalContent(record.text),
+            strokesEncrypted: encryptClinicalContent(JSON.stringify({ strokes: parsed.data.strokes, canvas: parsed.data.canvas })),
+            payloadSha256,
+            recordedAt: now,
+            receivedAt: now,
+          },
+        )
+        await insertAuditLog(tx, {
+          action: 'consent.recorded',
+          orgId: link.organizationId,
+          studyId: link.studyId,
+          userId: PHONE_ACTOR,
+          resourceType: 'subject_consent',
+          resourceId: durable.id,
+          // Sin contenido clínico ni trazos: ids, versión, las dos huellas, tamaño y hora (diseño v2).
+          metadata: {
+            subjectId: link.subjectId,
+            linkId: link.id,
+            version: link.consentVersion,
+            textSha256: link.consentTextSha256,
+            payloadSha256,
+            sizeBytes: record.sizeBytes,
+            recordedAt: now.toISOString(),
+          },
         })
         await insertAuditLog(tx, {
           action: 'phone_link.upload',
