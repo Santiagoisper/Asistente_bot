@@ -42,6 +42,16 @@ describe('nombre dudoso: todos los candidatos igual de cerca', () => {
   })
 })
 
+describe('lista ampliada con el vademécum nacional', () => {
+  it('«Gefitinib 250 mg» y «Misoprostol 200 mcg» son conocidos y no avisan', () => {
+    expect(medicacion('Gefitinib 250 miligramos. Misoprostol 200 mcg.').unknownMedications).toEqual([])
+  })
+
+  it('«gefitinb» deformado sugiere Gefitinib', () => {
+    expect(medicacion('Gefitinb 250 miligramos.').unknownMedications[0]?.suggestion).toBe('Gefitinib')
+  })
+})
+
 describe('dosis fuera del margen habitual', () => {
   it('«Valsartán 3200 mg» y «Amlodipina 400 miligramos» avisan, con el margen y sin tocar el texto', () => {
     const draft = medicacion('Valsartán 3200 mg por día. Amlodipina 400 miligramos por la mañana.')

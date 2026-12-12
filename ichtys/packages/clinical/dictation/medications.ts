@@ -50,6 +50,10 @@ export const KNOWN_MEDICATIONS: readonly string[] = [
   'calcio', 'colecalciferol', 'vitamina', 'hierro', 'acido folico', 'cianocobalamina', 'tamsulosina', 'finasterida',
   'sildenafil', 'tadalafilo', 'estradiol', 'progesterona', 'anastrozol', 'letrozol', 'tamoxifeno',
   'etinilestradiol', 'levonorgestrel', 'denosumab', 'teriparatida', 'placebo',
+  // Del Vademécum Nacional de Medicamentos (ANMAT, actualizaciones 2018). Es una lista parcial: faltan los de uso diario.
+  'benzocaina', 'bicalutamida', 'bosentan', 'brimonidina', 'brinzolamida', 'capecitabina', 'colistimetato',
+  'eltrombopag', 'eritropoyetina', 'gefitinib', 'gentamicina', 'hidroxizina', 'ibrutinib', 'ketoconazol',
+  'lenalidomida', 'mebendazol', 'miglustat', 'misoprostol', 'nitisinona', 'tirotricina', 'tobramicina',
 ]
 
 const KNOWN = new Set(KNOWN_MEDICATIONS)
