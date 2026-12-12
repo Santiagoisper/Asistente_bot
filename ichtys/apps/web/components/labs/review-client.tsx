@@ -300,7 +300,7 @@ export function LabReviewClient({ studyId, subjectId, reportId, subjectCode, stu
       ) : null}
 
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <section className="rounded-2xl border border-alphi-border bg-white p-4 shadow-alphi-card" aria-labelledby="informe-original">
+        <section className="alphi-card p-4 shadow-alphi-card" aria-labelledby="informe-original">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 id="informe-original" className="text-base font-semibold text-os-ink">{fromImage ? 'Imagen y transcripción' : 'Texto del informe'}</h2>
             <span className="text-xs text-os-subtle">
@@ -347,7 +347,7 @@ export function LabReviewClient({ studyId, subjectId, reportId, subjectCode, stu
           ) : null}
         </section>
 
-        <section className="min-w-0 rounded-2xl border border-alphi-border bg-white p-4 shadow-alphi-card" aria-labelledby="campos-leidos">
+        <section className="alphi-card min-w-0 p-4 shadow-alphi-card" aria-labelledby="campos-leidos">
           <h2 id="campos-leidos" className="mb-3 text-base font-semibold text-os-ink">Campos</h2>
           <ul className="flex flex-col gap-3">
             {rows.map((row) => {

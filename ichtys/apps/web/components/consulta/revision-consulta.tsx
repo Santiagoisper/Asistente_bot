@@ -193,7 +193,7 @@ export function RevisionConsulta({ vista, onGuardar, onAprobar, aviso = 'Prototi
       </div>
 
       {motivos.length > 0 && !aprobada && (
-        <section aria-label="Qué impide aprobar" className="rounded-lg border border-alphi-border bg-white px-3 py-2 text-sm">
+        <section aria-label="Qué impide aprobar" className="alphi-card px-3 py-2 text-sm">
           <p className="font-semibold text-alphi-navy">Todavía no se puede aprobar:</p>
           <ul className="list-disc pl-5 text-alphi-muted">
             {[...new Set(motivos)].map((m) => (

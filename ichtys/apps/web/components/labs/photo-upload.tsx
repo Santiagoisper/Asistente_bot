@@ -175,7 +175,7 @@ export function PhotoUpload({ target, missingTarget, evidenceKept }: Props) {
       {sheets.length > 0 ? (
         <ol className="flex flex-col gap-5">
           {sheets.map((sheet, index) => (
-            <li key={sheet.page.id} className="flex flex-col gap-3 rounded-2xl border border-alphi-border bg-white p-3">
+            <li key={sheet.page.id} className="alphi-card flex flex-col gap-3 p-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-sm font-semibold text-os-ink">
                   Hoja {index + 1} de {sheets.length}

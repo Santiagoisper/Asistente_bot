@@ -231,7 +231,7 @@ export function DocumentsStatusList({ items: initialItems, studyId }: DocumentsS
   }
 
   return (
-    <div className="space-y-3 rounded-md border border-alphi-border bg-white p-4">
+    <div className="alphi-card space-y-3 p-4">
       <div>
         <h2 className="text-sm font-semibold text-alphi-navy">Estado de documentos del estudio</h2>
         <p className="text-xs text-alphi-muted">Mostramos la última versión de cada documento cargado.</p>

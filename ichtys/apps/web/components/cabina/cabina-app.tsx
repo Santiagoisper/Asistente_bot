@@ -13,7 +13,7 @@ import type { PatientConditions, PatientDef, SheetSection, VisitDef } from '../.
 
 const focusRing = 'focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F5E73]'
 const fieldClass = `min-h-11 w-full rounded-lg border border-alphi-border bg-white px-3 text-base text-alphi-navy ${focusRing}`
-const cardClass = 'rounded-2xl border border-alphi-border bg-white p-5 shadow-alphi-card'
+const cardClass = 'alphi-card p-5 shadow-alphi-card'
 const dateFormat = new Intl.DateTimeFormat('es-AR', { weekday: 'short', day: 'numeric', month: 'short' })
 
 const STATUS_CLASS = {
@@ -254,7 +254,7 @@ export function CabinaApp() {
         </div>
       </section>
 
-      <section className="flex flex-wrap items-center gap-2 rounded-2xl border border-alphi-border bg-white px-4 py-3 shadow-alphi-card" aria-label="Condiciones del paciente">
+      <section className="alphi-card flex flex-wrap items-center gap-2 px-4 py-3 shadow-alphi-card" aria-label="Condiciones del paciente">
         <span className="mr-1 text-sm font-semibold">Hoja armada para este paciente:</span>
         <button type="button" className={chipButton(arm === 'A')} aria-pressed={arm === 'A'} onClick={() => setArm('A')}>
           Rama A

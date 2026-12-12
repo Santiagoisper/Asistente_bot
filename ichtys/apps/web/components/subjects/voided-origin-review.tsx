@@ -71,7 +71,7 @@ export function VoidedOriginReviewForm(props: Props) {
   }
 
   return (
-    <form onSubmit={submit} className="mt-3 space-y-3 rounded-lg border border-alphi-border bg-white p-3">
+    <form onSubmit={submit} className="alphi-card mt-3 space-y-3 p-3">
       <p className="text-sm text-alphi-navy">
         Vas a revisar el perfil de <strong>{props.subjectCode}</strong> por {props.evolutionLabel}, que se registró por error en este sujeto. Marcá lo que
         vino de esa evolución. Alphi no marca nada por vos.

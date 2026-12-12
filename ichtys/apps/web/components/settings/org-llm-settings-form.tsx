@@ -183,7 +183,7 @@ export function OrgLlmSettingsForm({ canEdit = true }: { canEdit?: boolean }) {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-lg border border-alphi-border bg-white p-4">
+      <div className="alphi-card p-4">
         <h2 className="text-sm font-semibold text-alphi-navy">Proveedor de IA (LLM)</h2>
         <p className="mt-1 text-xs text-alphi-muted">
           Elegí qué motor usar para chat y specs. Las keys las cargás abajo — no hace falta programar.
@@ -232,7 +232,7 @@ export function OrgLlmSettingsForm({ canEdit = true }: { canEdit?: boolean }) {
         )}
       </div>
 
-      <div className="rounded-lg border border-alphi-border bg-white p-4">
+      <div className="alphi-card p-4">
         <h2 className="text-sm font-semibold text-alphi-navy">Retrieval RAG</h2>
         <p className="mt-1 text-xs text-alphi-muted">
           Ajustá cuántos fragmentos del protocolo se buscan y qué tan estricta es la similitud.
@@ -288,7 +288,7 @@ export function OrgLlmSettingsForm({ canEdit = true }: { canEdit?: boolean }) {
         </div>
       </div>
 
-      <div className="rounded-lg border border-alphi-border bg-white p-4">
+      <div className="alphi-card p-4">
         <h2 className="text-sm font-semibold text-alphi-navy">API keys de tu organización</h2>
         <p className="mt-1 text-xs text-alphi-muted">
           Las keys que guardés acá aplican solo a tu org y tienen prioridad sobre las del servidor.
@@ -345,7 +345,7 @@ export function OrgLlmSettingsForm({ canEdit = true }: { canEdit?: boolean }) {
         </div>
       </div>
 
-      <div className="rounded-lg border border-alphi-border bg-white p-4">
+      <div className="alphi-card p-4">
         <h2 className="text-sm font-semibold text-alphi-navy">Estado y uso</h2>
         <p className="mt-1 text-xs text-alphi-muted">
           Ningún proveedor expone el saldo restante de forma confiable vía API. Mostramos gasto

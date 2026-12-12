@@ -52,7 +52,7 @@ export default async function StudyHistoryPage({ params }: HistoryPageProps) {
           No hay conversaciones previas para este estudio.
         </div>
       ) : (
-        <ul className="divide-y divide-alphi-border rounded-md border border-alphi-border bg-white">
+        <ul className="alphi-card divide-y divide-alphi-border">
           {items.map((conversation) => (
             <li key={conversation.id}>
               <Link

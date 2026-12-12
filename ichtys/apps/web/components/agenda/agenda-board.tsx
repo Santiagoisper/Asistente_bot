@@ -165,7 +165,7 @@ export function AgendaBoard({ day, today, week, counts, cards, studies, canEdit 
         ) : null}
       </nav>
 
-      <section aria-labelledby={`${formId}-dia`} className="rounded-2xl border border-alphi-border bg-white p-4 shadow-alphi-card">
+      <section aria-labelledby={`${formId}-dia`} className="alphi-card p-4 shadow-alphi-card">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 id={`${formId}-dia`} className="text-lg font-semibold text-os-ink">

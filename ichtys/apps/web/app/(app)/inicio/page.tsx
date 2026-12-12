@@ -32,7 +32,7 @@ const PRIORITY_VISIBLE = 8
 const number = new Intl.NumberFormat('es-AR')
 
 function Skeleton({ className }: { className?: string }) {
-  return <div aria-hidden="true" className={`animate-pulse rounded-2xl border border-alphi-border bg-white ${className ?? 'h-28'}`} />
+  return <div aria-hidden="true" className={`alphi-card animate-pulse ${className ?? 'h-28'}`} />
 }
 
 /** Cada widget carga por separado: si uno falla, muestra su error y el resto sigue. */

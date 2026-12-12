@@ -385,7 +385,7 @@ export function DictationPanel({ subjectCode, onDraft, onDiscard, resetSignal }:
           {message ? <p className="text-sm font-medium text-alphi-rose" role="alert">{message}</p> : null}
 
           {phase === 'ready' && draft ? (
-            <div className="space-y-3 rounded-lg border border-alphi-border bg-white p-3">
+            <div className="alphi-card space-y-3 p-3">
               <p className="text-sm font-semibold text-alphi-navy">
                 El dictado está abajo, en «Evolución clínica». Revisalo, corregí lo que haga falta y tocá «Guardar evolución».
               </p>

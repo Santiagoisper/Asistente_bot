@@ -115,7 +115,7 @@ export function DictationGuide({ studyPrompts = [], unapprovedProtocol = false, 
   const { correction, alwaysCheck, nothingToReport } = DICTATION_GUIDE_RULES
   return (
     <aside
-      className="rounded-lg border border-alphi-border bg-white text-[13px] leading-snug lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto"
+      className="alphi-card text-[13px] leading-snug lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto"
       aria-label="Guía para dictar"
     >
       <details open className="group">

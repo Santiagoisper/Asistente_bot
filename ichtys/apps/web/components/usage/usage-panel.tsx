@@ -91,7 +91,7 @@ export function UsagePanel() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-lg border border-alphi-border bg-white p-4">
+      <div className="alphi-card p-4">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-sm font-semibold text-alphi-navy">
             Cupo del mes · {formatMonth(period.start)}
@@ -155,7 +155,7 @@ export function UsagePanel() {
         )}
       </div>
 
-      <div className="rounded-lg border border-alphi-border bg-white p-4">
+      <div className="alphi-card p-4">
         <h2 className="text-sm font-semibold text-alphi-navy">Desglose por tipo</h2>
         <p className="mt-1 text-xs text-alphi-muted">
           Solo conteos y costo estimado — nunca se guardan preguntas, respuestas ni texto de documentos.

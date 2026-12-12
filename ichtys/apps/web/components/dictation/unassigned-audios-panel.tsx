@@ -161,7 +161,7 @@ export function UnassignedAudiosPanel({ variant }: { variant: 'inicio' | 'page' 
   // Quien coordina puede estar viendo también las de otras personas: el texto no dice «que hiciste».
   const whose = audios.some((audio) => audio.own === false) ? 'que' : 'que hiciste y que'
   return (
-    <section id="grabaciones-sin-sujeto" className="space-y-3 rounded-2xl border border-alphi-border bg-white p-5">
+    <section id="grabaciones-sin-sujeto" className="alphi-card space-y-3 p-5">
       <div>
         {/* En su página el título ya está arriba. */}
         {variant === 'inicio' ? <h2 className="text-sm font-bold uppercase tracking-wide text-alphi-muted">Grabaciones sin sujeto</h2> : null}

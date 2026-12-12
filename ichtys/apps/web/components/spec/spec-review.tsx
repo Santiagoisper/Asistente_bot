@@ -1491,7 +1491,7 @@ export default function SpecReview({
       )}
 
       {/* ── Protocol header ── */}
-      <div className="flex items-start justify-between gap-4 rounded-xl border border-alphi-border bg-white px-5 py-4 shadow-alphi-card">
+      <div className="alphi-card flex items-start justify-between gap-4 px-5 py-4 shadow-alphi-card">
         <div className="space-y-1.5">
           {spec.identification.protocolCode && (
             <p className="font-mono text-xs font-semibold tracking-widest text-alphi-teal uppercase">

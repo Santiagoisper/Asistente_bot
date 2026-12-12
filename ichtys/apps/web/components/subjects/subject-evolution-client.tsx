@@ -713,7 +713,7 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
 
       <form
         onSubmit={handleLabExtract}
-        className="space-y-3 rounded-lg border border-alphi-border bg-white p-4"
+        className="alphi-card space-y-3 p-4"
       >
         <h3 className="text-sm font-bold uppercase tracking-wide text-alphi-muted">
           Labs OCR (requiere confirmación)
@@ -853,7 +853,7 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
       )}
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="rounded-lg border border-alphi-border bg-white p-4">
+        <section className="alphi-card p-4">
           <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-alphi-muted">
             Perfil extraído
           </h3>
@@ -915,7 +915,7 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
           </p>
         </section>
 
-        <section className="rounded-lg border border-alphi-border bg-white p-4">
+        <section className="alphi-card p-4">
           <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-alphi-muted">
             Screening (orientativo)
           </h3>
@@ -989,7 +989,7 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
         ) : (
           <ul className="space-y-4">
             {evolutions.map((evo) => (
-              <li key={evo.id} className="rounded-lg border border-alphi-border bg-white p-4">
+              <li key={evo.id} className="alphi-card p-4">
                 <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-alphi-muted">
                   <time dateTime={evo.createdAt}>
                     {formatDateTime(evo.createdAt, timeZone)}

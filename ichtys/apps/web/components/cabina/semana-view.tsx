@@ -43,7 +43,7 @@ export function SemanaView({ today }: { today: Date | null }) {
 
       <div className="grid gap-3 sm:grid-cols-5">
         {days.map((day) => (
-          <section key={day.label} className="rounded-2xl border border-alphi-border bg-white p-3 shadow-alphi-card" aria-label={day.label}>
+          <section key={day.label} className="alphi-card p-3 shadow-alphi-card" aria-label={day.label}>
             <h3 className="text-sm font-semibold">{day.label}</h3>
             <ul className="mt-2 flex flex-col gap-2">
               {day.items.length === 0 ? <li className="text-xs text-alphi-muted">Sin visitas</li> : null}
@@ -63,7 +63,7 @@ export function SemanaView({ today }: { today: Date | null }) {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="rounded-2xl border border-alphi-border bg-white p-5 shadow-alphi-card" aria-labelledby="semana-prep">
+        <section className="alphi-card p-5 shadow-alphi-card" aria-labelledby="semana-prep">
           <h2 id="semana-prep" className="text-base font-semibold">
             Qué preparar esta tarde
           </h2>
@@ -74,7 +74,7 @@ export function SemanaView({ today }: { today: Date | null }) {
             ))}
           </ul>
         </section>
-        <section className="rounded-2xl border border-alphi-border bg-white p-5 shadow-alphi-card" aria-labelledby="semana-cierres">
+        <section className="alphi-card p-5 shadow-alphi-card" aria-labelledby="semana-cierres">
           <h2 id="semana-cierres" className="text-base font-semibold">
             Ventanas que se cierran
           </h2>
