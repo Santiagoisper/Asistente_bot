@@ -39,6 +39,27 @@
     0 20px 25px -5px rgba(13, 31, 60, 0.15),
     0 8px 10px -6px rgba(13, 31, 60, 0.1);
 
+  /* ── Tipografía Fase 2 (Inter): escala de títulos en tokens ──
+     Tamaño + interlineado + peso viven juntos: la clase text-display trae
+     los tres. Sin prefijo alphi- a propósito: design-tokens-guard captura
+     `text-(alphi|os)-*` como COLOR y exigiría un --color- que no existe. */
+  --text-display: 1.875rem; /* 30px — h1 de página */
+  --text-display--line-height: 2.25rem;
+  --text-display--font-weight: 700;
+  --text-display--letter-spacing: -0.01em;
+
+  --text-title: 1.125rem; /* 18px — título de cuadro (h2/h3) */
+  --text-title--line-height: 1.75rem;
+  --text-title--font-weight: 700;
+
+  --text-section: 0.875rem; /* 14px — encabezado de sección */
+  --text-section--line-height: 1.25rem;
+  --text-section--font-weight: 600;
+
+  --text-label: 0.75rem; /* 12px — microcopy / eyebrow / etiquetas */
+  --text-label--line-height: 1rem;
+  --text-label--font-weight: 600;
+
   --animate-pulse-dot: pulseDot 1.4s ease-in-out infinite;
   --animate-fade-in: fadeIn 0.2s ease-out;
   --animate-slide-up: slideUp 0.25s ease-out;

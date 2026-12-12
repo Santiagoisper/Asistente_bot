@@ -63,7 +63,7 @@ export default function PricingPage() {
       title="Precios"
       description="Modelo B2B para trial-ops regulado. Precios indicativos sujetos a contrato — no checkout self-serve en esta fase del producto."
     >
-      <div className="mb-8 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-alphi-navy/90">
+      <div className="mb-8 rounded-lg border border-alphi-amber bg-alphi-ambersoft p-4 text-sm text-alphi-navy/90">
         <strong>Estado honesto:</strong> MVP pre-validación, pre-revenue. Billing automatizado (Stripe)
         planificado post go-live con PHI. Hoy el acceso es por acuerdo comercial.
       </div>
@@ -72,11 +72,9 @@ export default function PricingPage() {
         {TIERS.map((tier) => (
           <section
             key={tier.name}
-            className={`rounded-lg border bg-white p-6 ${
-              tier.highlighted ? 'border-alphi-teal shadow-alphi-panel' : 'border-alphi-border'
-            }`}
+            className={`alphi-card p-6${tier.highlighted ? ' ring-2 ring-alphi-teal shadow-alphi-panel' : ''}`}
           >
-            <h2 className="text-lg font-bold text-alphi-navy">{tier.name}</h2>
+            <h2 className="text-title text-alphi-navy">{tier.name}</h2>
             <p className="mt-1 text-xs text-alphi-muted">{tier.audience}</p>
             <p className="mt-4 text-2xl font-bold text-alphi-teal">{tier.price}</p>
             <ul className="mt-4 space-y-2 text-sm text-alphi-navy/90">
@@ -92,8 +90,8 @@ export default function PricingPage() {
         ))}
       </div>
 
-      <section className="mt-10 rounded-lg border border-alphi-border bg-white p-6">
-        <h2 className="text-lg font-bold text-alphi-navy">Unidad de valor</h2>
+      <section className="alphi-card mt-10 p-6">
+        <h2 className="text-title text-alphi-navy">Unidad de valor</h2>
         <p className="mt-3 text-sm leading-relaxed text-alphi-navy/90">
           Cobramos por <strong>estudio activo</strong> o <strong>sitio en red</strong>, no por usuario
           individual. El coordinador accede con credenciales provistas por el sponsor — el buyer es

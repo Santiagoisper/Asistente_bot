@@ -91,8 +91,8 @@ export default function TrustPage() {
       title="Trust Center"
       description="Transparencia para equipos de calidad, monitores y compradores enterprise. Ichtys es el asistente del site durante el ensayo — no epicrisis de consultorio ni matching externo."
     >
-      <section className="mb-8 rounded-lg border border-amber-200 bg-amber-50 p-5">
-        <h2 className="text-sm font-bold text-alphi-navy">Estado de validación (honesto)</h2>
+      <section className="mb-8 rounded-lg border border-alphi-amber bg-alphi-ambersoft p-5">
+        <h2 className="text-section text-alphi-navy">Estado de validación (honesto)</h2>
         <ul className="mt-3 space-y-2 text-sm text-alphi-navy/90">
           <li>
             <strong>Fase 0 (actual):</strong> MVP pre-validación · 13 políticas documentadas ·
@@ -110,8 +110,8 @@ export default function TrustPage() {
         </ul>
       </section>
 
-      <section className="mb-8 rounded-lg border border-alphi-border bg-white p-6">
-        <h2 className="text-lg font-bold text-alphi-navy">Cifrado y manejo de PHI</h2>
+      <section className="alphi-card mb-8 p-6">
+        <h2 className="text-title text-alphi-navy">Cifrado y manejo de PHI</h2>
         <ul className="mt-4 space-y-3 text-sm leading-relaxed text-alphi-navy/90">
           <li>
             <strong>Evoluciones y perfiles:</strong> cifrado field-level <strong>AES-256-GCM</strong>{' '}
@@ -136,16 +136,16 @@ export default function TrustPage() {
         </ul>
       </section>
 
-      <section className="mb-8 rounded-lg border border-alphi-border bg-white p-6">
-        <h2 className="text-lg font-bold text-alphi-navy">Marcos alineados (no certificados)</h2>
+      <section className="alphi-card mb-8 p-6">
+        <h2 className="text-title text-alphi-navy">Marcos alineados (no certificados)</h2>
         <p className="mt-2 text-sm text-alphi-muted">
           Framework documental alineado a: FDA 21 CFR Part 11, EMA Annex 11, ICH E6 GCP, GDPR, HIPAA,
           ISO 27001/27701 lite. <strong>Alineación ≠ certificación formal.</strong>
         </p>
       </section>
 
-      <section className="mb-8 rounded-lg border border-alphi-border bg-white p-6">
-        <h2 className="text-lg font-bold text-alphi-navy">Índice de políticas</h2>
+      <section className="alphi-card mb-8 p-6">
+        <h2 className="text-title text-alphi-navy">Índice de políticas</h2>
         <p className="mt-2 text-xs text-alphi-muted">
           Extractos públicos. Documentos completos disponibles bajo NDA para due diligence.
         </p>
@@ -163,8 +163,8 @@ export default function TrustPage() {
         </ul>
       </section>
 
-      <section className="mb-8 rounded-lg border border-alphi-border bg-white p-6">
-        <h2 className="text-lg font-bold text-alphi-navy">Subprocesadores</h2>
+      <section className="alphi-card mb-8 p-6">
+        <h2 className="text-title text-alphi-navy">Subprocesadores</h2>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
@@ -193,8 +193,8 @@ export default function TrustPage() {
         </div>
       </section>
 
-      <section className="mb-8 rounded-lg border border-alphi-border bg-white p-6" data-testid="flujos-de-ia">
-        <h2 className="text-lg font-bold text-alphi-navy">Qué proveedor de IA recibe qué dato</h2>
+      <section className="alphi-card mb-8 p-6" data-testid="flujos-de-ia">
+        <h2 className="text-title text-alphi-navy">Qué proveedor de IA recibe qué dato</h2>
         <p className="mt-2 text-xs text-alphi-muted">
           Esta tabla sale de la misma configuración que decide el destino en el sistema. Si un
           proveedor no responde, la función falla: el dato no se envía a otro.
@@ -230,8 +230,8 @@ export default function TrustPage() {
         </p>
       </section>
 
-      <section className="mb-8 rounded-lg border border-alphi-border bg-white p-6">
-        <h2 className="text-lg font-bold text-alphi-navy">Gobernanza de IA</h2>
+      <section className="alphi-card mb-8 p-6">
+        <h2 className="text-title text-alphi-navy">Gobernanza de IA</h2>
         <p className="mt-3 text-sm leading-relaxed text-alphi-navy/90">
           La IA <strong>extrae</strong> datos estructurados del texto libre; las{' '}
           <strong>reglas deterministas</strong> evalúan elegibilidad contra el study spec aprobado. El
@@ -239,8 +239,8 @@ export default function TrustPage() {
         </p>
       </section>
 
-      <section className="rounded-lg border border-alphi-border bg-white p-6 text-sm">
-        <h2 className="text-lg font-bold text-alphi-navy">Contacto compliance</h2>
+      <section className="alphi-card p-6 text-sm">
+        <h2 className="text-title text-alphi-navy">Contacto compliance</h2>
         <p className="mt-3 text-alphi-navy/90">
           Due diligence y pack completo de políticas:{' '}
           <a href="mailto:sisbert@cinme.com.ar" className="text-alphi-teal hover:underline">

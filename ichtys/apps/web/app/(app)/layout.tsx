@@ -73,13 +73,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               hidePersonal
               appearance={{
                 variables: {
-                  colorBackground:      '#FFFFFF',
-                  colorForeground:      '#0D1F3C',
-                  colorMutedForeground: '#64748B',
-                  colorPrimary:         '#0891B2',
-                  colorNeutral:         '#0D1F3C',
-                  colorInput:           '#F8FAFC',
-                  colorInputForeground: '#0D1F3C',
+                  // Tokens del sistema (globals.css @theme): sin hex a mano.
+                  colorBackground:      'var(--color-white)',
+                  colorForeground:      'var(--color-alphi-navy)',
+                  colorMutedForeground: 'var(--color-alphi-muted)',
+                  colorPrimary:         'var(--color-alphi-teal)',
+                  colorNeutral:         'var(--color-alphi-navy)',
+                  colorInput:           'var(--color-alphi-teallit)',
+                  colorInputForeground: 'var(--color-alphi-navy)',
                   borderRadius:         '0.75rem',
                   fontFamily:           'inherit',
                 },
@@ -98,7 +99,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
                   // ── Popup card ───────────────────────────────────────────
                   organizationSwitcherPopoverCard:
-                    'bg-white border border-alphi-border shadow-xl rounded-xl overflow-hidden',
+                    'alphi-card overflow-hidden',
                   organizationSwitcherPopoverMain:
                     'bg-white',
 
@@ -106,15 +107,15 @@ export default async function AppLayout({ children }: { children: React.ReactNod
                   organizationSwitcherPreviewButton:
                     'hover:bg-alphi-slate rounded-lg',
                   organizationPreview__organizationSwitcherTrigger:
-                    'text-[#0D1F3C]',
+                    'text-alphi-navy',
 
                   // ── Action buttons (Create org / Manage) ─────────────────
                   organizationSwitcherPopoverActions:
                     'border-t border-alphi-border bg-alphi-slate',
                   organizationSwitcherPopoverActionButton:
-                    'text-[#0D1F3C] hover:bg-alphi-border rounded-lg font-medium text-sm',
+                    'text-alphi-navy hover:bg-alphi-border rounded-lg font-medium text-sm',
                   organizationSwitcherPopoverActionButtonText:
-                    'text-[#0D1F3C]',
+                    'text-alphi-navy',
                   organizationSwitcherPopoverActionButtonIcon:
                     'text-alphi-muted',
 

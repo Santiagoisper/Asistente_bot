@@ -30,13 +30,13 @@ export default function RoiPage() {
       title="Calculadora de ROI"
       description="Estimación operacional para sitios de ensayo. Basada en supuestos internos — no resultados clínicos ni de ensayos reales."
     >
-      <div className="mb-8 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-alphi-navy/90">
+      <div className="mb-8 rounded-lg border border-alphi-amber bg-alphi-ambersoft p-4 text-sm text-alphi-navy/90">
         <strong>Disclaimer:</strong> números ilustrativos para conversación comercial. Ajustá los
         sliders a tu operación. Pass rate y latencia reales del RAG se documentan en eval interna
         mock (ver Trust Center / due diligence).
       </div>
 
-      <div className="space-y-8 rounded-lg border border-alphi-border bg-white p-6">
+      <div className="alphi-card space-y-8 p-6">
         <SliderField
           label="Estudios activos"
           value={studies}
@@ -153,7 +153,7 @@ function MetricCard({
   return (
     <div
       className={`rounded-lg border p-5 ${
-        highlight ? 'border-alphi-teal bg-alphi-teal/5' : 'border-alphi-border bg-white'
+        highlight ? 'border-alphi-teal bg-alphi-teallit' : 'border-alphi-border bg-white'
       }`}
     >
       <p className="text-xs text-alphi-muted">{label}</p>
