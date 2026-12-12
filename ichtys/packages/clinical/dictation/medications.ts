@@ -1,3 +1,4 @@
+import { INN_MEDICATIONS } from './medications-inn'
 import { editDistance, plain } from './text'
 import type { DictationBlock, DictationBlockId } from './template'
 
@@ -56,7 +57,7 @@ export const KNOWN_MEDICATIONS: readonly string[] = [
   'lenalidomida', 'mebendazol', 'miglustat', 'misoprostol', 'nitisinona', 'tirotricina', 'tobramicina',
 ]
 
-const KNOWN = new Set(KNOWN_MEDICATIONS)
+const KNOWN = new Set([...KNOWN_MEDICATIONS, ...INN_MEDICATIONS])
 
 /** Palabras que quedan pegadas a una dosis sin ser un fármaco («un comprimido de 500 mg»). */
 const NOT_A_DRUG: ReadonlySet<string> = new Set([

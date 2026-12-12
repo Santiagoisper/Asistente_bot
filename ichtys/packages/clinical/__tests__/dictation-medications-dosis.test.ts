@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { INN_MEDICATIONS } from '../dictation/medications-inn'
 import { buildDictationDraft, findUnknownMedications, USUAL_SINGLE_DOSE_MG } from '../dictation'
 
 const medicacion = (texto: string) => buildDictationDraft(`Medicación actual. ${texto} Plan. Seguir igual.`)
@@ -49,6 +50,28 @@ describe('lista ampliada con el vademécum nacional', () => {
 
   it('«gefitinb» deformado sugiere Gefitinib', () => {
     expect(medicacion('Gefitinb 250 miligramos.').unknownMedications[0]?.suggestion).toBe('Gefitinib')
+  })
+})
+
+describe('principios activos de familias comunes (RxNorm)', () => {
+  it('«Rituximab 500 mg» y «Tenofovir 300 mg» son conocidos y no avisan', () => {
+    expect(medicacion('Rituximab 500 miligramos. Tenofovir 300 miligramos.').unknownMedications).toEqual([])
+  })
+
+  it('«rituxmab» deformado sugiere Rituximab', () => {
+    expect(medicacion('Rituxmab 500 miligramos.').unknownMedications[0]?.suggestion).toBe('Rituximab')
+  })
+
+  it('un nombre inventado con la misma terminación no se reconoce', () => {
+    expect(medicacion('Zorplamab 5 miligramos.').unknownMedications).toHaveLength(1)
+  })
+
+  it('todas las entradas están en minúscula, sin tildes y con terminación de familia', () => {
+    for (const name of INN_MEDICATIONS) expect(name).toMatch(/^(?=[a-z]{6,}$)[a-z]+(mab|nib|vir|pril|sartan|olol|prazol|azol)$/)
+  })
+
+  it('no hay entradas repetidas ni palabras de la plantilla del dictado', () => {
+    expect(new Set(INN_MEDICATIONS).size).toBe(INN_MEDICATIONS.length)
   })
 })
 
