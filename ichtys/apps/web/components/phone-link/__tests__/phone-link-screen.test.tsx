@@ -215,4 +215,20 @@ describe('PhoneLinkScreen — contrato público', () => {
     await flushMicrotasks()
     expect(container.textContent).toContain('ya se usó')
   })
+
+  it('429 con retryAfterSeconds en el GET → «Demasiados intentos» con los segundos, no el genérico', async () => {
+    const limitedFetch = vi.fn(async () =>
+      new Response(JSON.stringify({ error: 'rate_limited', retryAfterSeconds: 37 }), {
+        status: 429,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    ) as unknown as typeof fetch
+    act(() => {
+      root.render(<PhoneLinkScreen token="tok-rate" fetchImpl={limitedFetch} />)
+    })
+    await flushMicrotasks()
+    expect(container.textContent).toContain('Demasiados intentos seguidos')
+    expect(container.textContent).toContain('37 segundos')
+    expect(container.textContent).not.toContain('No se pudo completar')
+  })
 })

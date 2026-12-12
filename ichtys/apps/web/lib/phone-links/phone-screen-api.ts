@@ -23,19 +23,24 @@ export class PhoneScreenFetchError extends Error {
     readonly code: string | null,
     readonly status: number,
     message?: string,
+    /** Si el servidor dijo cuánto esperar (429), en segundos; si no, no viene. */
+    readonly retryAfterSeconds?: number,
   ) {
     super(message ?? code ?? `HTTP ${status}`)
     this.name = 'PhoneScreenFetchError'
   }
 }
 
-async function readErrorCode(res: Response): Promise<string | null> {
+async function readErrorBody(res: Response): Promise<{ code: string | null; retryAfterSeconds?: number }> {
   const text = await res.text()
   try {
-    const json = JSON.parse(text) as { error?: string }
-    return typeof json.error === 'string' ? json.error : null
+    const json = JSON.parse(text) as { error?: string; retryAfterSeconds?: unknown }
+    const code = typeof json.error === 'string' ? json.error : null
+    const raw = Number(json.retryAfterSeconds)
+    const retryAfterSeconds = Number.isFinite(raw) && raw >= 1 ? Math.ceil(raw) : undefined
+    return retryAfterSeconds === undefined ? { code } : { code, retryAfterSeconds }
   } catch {
-    return null
+    return { code: null }
   }
 }
 
@@ -48,8 +53,8 @@ export async function fetchPhoneLinkRedeem(token: string, fetchImpl: typeof fetc
     throw new PhoneScreenFetchError('network', 0)
   }
   if (!res.ok) {
-    const code = await readErrorCode(res)
-    throw new PhoneScreenFetchError(code, res.status)
+    const { code, retryAfterSeconds } = await readErrorBody(res)
+    throw new PhoneScreenFetchError(code, res.status, undefined, retryAfterSeconds)
   }
   return (await res.json()) as PhoneLinkRedeemResponse
 }
@@ -71,8 +76,8 @@ export async function uploadPhoneMicAudio(
     throw new PhoneScreenFetchError('network', 0)
   }
   if (res.status !== 202) {
-    const code = await readErrorCode(res)
-    throw new PhoneScreenFetchError(code, res.status)
+    const { code, retryAfterSeconds } = await readErrorBody(res)
+    throw new PhoneScreenFetchError(code, res.status, undefined, retryAfterSeconds)
   }
 }
 
@@ -93,7 +98,7 @@ export async function uploadPhoneConsent(
     throw new PhoneScreenFetchError('network', 0)
   }
   if (res.status !== 202) {
-    const code = await readErrorCode(res)
-    throw new PhoneScreenFetchError(code, res.status)
+    const { code, retryAfterSeconds } = await readErrorBody(res)
+    throw new PhoneScreenFetchError(code, res.status, undefined, retryAfterSeconds)
   }
 }

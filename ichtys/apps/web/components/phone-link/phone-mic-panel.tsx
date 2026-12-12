@@ -74,7 +74,7 @@ export function PhoneMicPanel({ token, fetchImpl = fetch }: PhoneMicPanelProps) 
     } catch (err) {
       if (err instanceof PhoneScreenFetchError) {
         if (err.code === 'network') setError(PHONE_SCREEN_MESSAGES.offline)
-        else setError(phoneLinkScreenError(err.code))
+        else setError(phoneLinkScreenError(err.code, err.retryAfterSeconds))
       } else {
         setError(PHONE_SCREEN_MESSAGES.offline)
       }

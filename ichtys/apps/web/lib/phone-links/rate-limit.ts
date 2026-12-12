@@ -10,6 +10,16 @@ import { clientIpRateLimitKey, enforceSlidingWindowRateLimit } from '../security
  *   token (el eje cuenta el hash, así el contador no deja el token en claro
  *   en ningún registro).
  *
+ * Cada pedido pasa por DOS llamadas, y cada llamada cuenta UN solo eje: si
+ * una misma llamada contara ambos, el pedido quedaría contado dos veces y el
+ * tope rendiría la mitad (brief TELEFONO-QR-CONSENTIMIENTO-20261212, E.1):
+ *
+ * - Antes de validar el token: `tokenHash: null` → solo el eje por IP. Ese
+ *   chequeo sigue primero: frena el bombardeo de enlaces falsos antes de
+ *   tocar la base.
+ * - Después de validar el token: `tokenHash` con su hash → solo el eje por
+ *   token, que frena los reintentos sobre un enlace puntual.
+ *
  * Si el servicio de conteo no está, se cuenta en este proceso y el pedido
  * sigue (igual que las rutas clínicas): un límite no puede dejar a un
  * paciente sin poder terminar su lectura. Contado por proceso, el tope es
@@ -38,21 +48,20 @@ function positiveInt(value: string | undefined, fallback: number): number {
 
 export async function phoneLinkRateLimit(
   kind: PhoneLinkLimitKind,
-  context: { req: Request; tokenHash: string; endpoint: string },
+  context: { req: Request; tokenHash: string | null; endpoint: string },
 ): Promise<Response | null> {
   const spec = KINDS[kind]
-  const ipKey = `phone-${kind}:ip:${clientIpRateLimitKey(context.req)}`
-  const tokenKey = `phone-${kind}:tok:${context.tokenHash}`
   const windowSeconds = 60
   const ejeIp = positiveInt(process.env[`RATE_LIMIT_PHONE_${kind.toUpperCase()}_IP_PER_MINUTE`], spec.ip)
   const ejeToken = positiveInt(process.env[`RATE_LIMIT_PHONE_${kind.toUpperCase()}_TOKEN_PER_MINUTE`], spec.token)
 
-  const results = [
-    await enforceSlidingWindowRateLimit({ key: ipKey, limit: ejeIp, windowSeconds, onRedisUnavailable: 'memory' }),
-    await enforceSlidingWindowRateLimit({ key: tokenKey, limit: ejeToken, windowSeconds, onRedisUnavailable: 'memory' }),
-  ]
-  const limited = results.find((result) => result.limited)
-  if (!limited) return null
+  // Un eje por llamada (ver el encabezado): `null` = todavía no se sabe si el token vale.
+  const axis =
+    context.tokenHash === null
+      ? { key: `phone-${kind}:ip:${clientIpRateLimitKey(context.req)}`, limit: ejeIp }
+      : { key: `phone-${kind}:tok:${context.tokenHash}`, limit: ejeToken }
+  const limited = await enforceSlidingWindowRateLimit({ ...axis, windowSeconds, onRedisUnavailable: 'memory' })
+  if (!limited.limited) return null
 
   const retryAfterSeconds = Math.max(1, limited.retryAfterSeconds)
   log(

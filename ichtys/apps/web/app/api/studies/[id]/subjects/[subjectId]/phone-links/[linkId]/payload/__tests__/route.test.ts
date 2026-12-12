@@ -7,7 +7,7 @@ import { consentTextSha256, resolveConsentText } from '../../../../../../../../.
  * GET de la retirada (D26): lo que envió el teléfono se entrega UNA vez y se
  * destruye en el mismo momento (R3: si el registro no se puede escribir, no se
  * entrega). El audio sale como bytes por el mismo camino del dictado; la
- * constancia sale como {text, version, textSha256, strokes, signedAt}. Y el
+ * constancia sale como {text, version, textSha256, strokes, recordedAt}. Y el
  * alcance es el del acceso validado: un enlace ajeno no entrega nada.
  */
 const mocks = vi.hoisted(() => {
@@ -240,12 +240,12 @@ describe('la entrega', () => {
     const res = await retirar()
     expect(res.status).toBe(200)
     const answer = (await res.json()) as Record<string, unknown>
-    expect(Object.keys(answer).sort()).toEqual(['signedAt', 'strokes', 'text', 'textSha256', 'version'])
+    expect(Object.keys(answer).sort()).toEqual(['recordedAt', 'strokes', 'text', 'textSha256', 'version'])
     expect(answer['text']).toBe(shown.text)
     expect(answer['version']).toBe('v1')
     expect(answer['textSha256']).toBe(consentTextSha256(shown.text))
     expect(answer['strokes']).toEqual(STROKES)
-    expect(answer['signedAt']).toBe('2026-12-11T14:58:30.000Z')
+    expect(answer['recordedAt']).toBe('2026-12-11T14:58:30.000Z')
     expect(fx.payloadRows[0]!['contentEncrypted']).toBeNull()
     expect(fx.audits).toHaveLength(1)
     expect(fx.audits[0]!.values['metadata']).toEqual({ subjectId: SUBJECT, purpose: 'consent', kind: 'consent', sizeBytes: record.sizeBytes })

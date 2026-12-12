@@ -34,12 +34,14 @@ const notFound = () => Response.json({ error: 'link_not_found' }, { status: 404 
 export async function POST(req: Request, { params }: Params): Promise<Response> {
   const { token: rawToken } = await params
   try {
-    const ipLimited = await phoneLinkRateLimit('upload', { req, tokenHash: hashPhoneLinkToken(rawToken), endpoint: ENDPOINT })
+    // Solo el eje por IP: frena el bombardeo de enlaces falsos antes de tocar la base.
+    const ipLimited = await phoneLinkRateLimit('upload', { req, tokenHash: null, endpoint: ENDPOINT })
     if (ipLimited) return ipLimited
 
     const token = parsePhoneLinkToken(rawToken)
     if (!token) return notFound()
 
+    // Solo el eje por token: la IP ya contó arriba; cada pedido cuenta UNA vez por eje.
     const tokenHash = hashPhoneLinkToken(token)
     const limited = await phoneLinkRateLimit('upload', { req, tokenHash, endpoint: ENDPOINT })
     if (limited) return limited

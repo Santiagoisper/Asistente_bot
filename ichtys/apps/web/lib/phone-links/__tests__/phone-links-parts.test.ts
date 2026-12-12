@@ -117,15 +117,15 @@ describe('el sobre cifrado (R5)', () => {
   const trazo = [[{ x: 1, y: 2, t: 0 }, { x: 3, y: 4, t: 120 }]]
 
   it('la constancia guarda el texto mostrado, su huella, el trazo y cuándo', () => {
-    const signedAt = new Date('2026-12-11T15:02:00.000Z')
-    const record = buildConsentRecord(linkV1 as never, true, trazo, { w: 320, h: 240 }, signedAt)
+    const recordedAt = new Date('2026-12-11T15:02:00.000Z')
+    const record = buildConsentRecord(linkV1 as never, true, trazo, { w: 320, h: 240 }, recordedAt)
     const plain = JSON.parse(decryptPhiField(record.contentEncrypted)) as Record<string, unknown>
     expect(plain['text']).toBe(resolveConsentText('v1')!.text)
     expect(plain['version']).toBe('v1')
     expect(plain['textSha256']).toBe(linkV1.consentTextSha256)
     expect(plain['accepted']).toBe(true)
     expect(plain['strokes']).toEqual(trazo)
-    expect(plain['signedAt']).toBe(signedAt.toISOString())
+    expect(plain['recordedAt']).toBe(recordedAt.toISOString())
   })
 
   it('se rechaza con su causa si el texto ya no coincide con la huella anclada', () => {

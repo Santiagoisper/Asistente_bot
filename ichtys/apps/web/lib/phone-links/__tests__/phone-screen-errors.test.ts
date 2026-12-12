@@ -13,9 +13,33 @@ describe('phoneLinkScreenError', () => {
   it('código desconocido → genérico', () => {
     expect(phoneLinkScreenError('unexpected_code')).toMatch(/intentá de nuevo/i)
   })
+
+  describe('rate_limited (429): texto claro, nunca el genérico', () => {
+    it('sin segundos → espera un minuto', () => {
+      const texto = phoneLinkScreenError('rate_limited')
+      expect(texto).toContain('Demasiados intentos seguidos')
+      expect(texto).toContain('un minuto')
+      expect(texto).not.toContain('No se pudo completar')
+    })
+
+    it('con 37 → espera 37 segundos', () => {
+      expect(phoneLinkScreenError('rate_limited', 37)).toContain('Esperá 37 segundos')
+    })
+
+    it('con 1 → singular', () => {
+      expect(phoneLinkScreenError('rate_limited', 1)).toContain('1 segundo')
+      expect(phoneLinkScreenError('rate_limited', 1)).not.toContain('1 segundos')
+    })
+
+    it('con basura (0, negativo, NaN) → un minuto, sin quebrar', () => {
+      expect(phoneLinkScreenError('rate_limited', 0)).toContain('un minuto')
+      expect(phoneLinkScreenError('rate_limited', Number.NaN)).toContain('un minuto')
+    })
+  })
 })
 
 /**
  * Mutación L-003: en phone-screen-errors.ts cambiá link_expired a otro texto
- * sin «venció». Este archivo debe fallar en el primer test.
+ * sin «venció» (falla el primer test), o quitá la rama de rate_limited para
+ * que caiga al genérico (fallan los cuatro de arriba).
  */
