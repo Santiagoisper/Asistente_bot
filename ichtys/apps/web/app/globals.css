@@ -5,23 +5,31 @@
     var(--font-sans), ui-sans-serif, system-ui, -apple-system,
     BlinkMacSystemFont, Segoe UI, Roboto, sans-serif;
 
+  /* ── Paleta Fase 1 «Señalética clara» (propuesta B + filete de C) ── */
   --color-alphi-navy: #0d1f3c;
-  --color-alphi-navydim: #162847;
-  --color-alphi-teal: #0891b2;
-  --color-alphi-teallit: #e0f2fe;
-  --color-alphi-sage: #059669;
-  --color-alphi-amber: #d97706;
-  --color-alphi-rose: #dc2626;
-  --color-alphi-slate: #f8fafc;
-  --color-alphi-border: #e2e8f0;
-  --color-alphi-muted: #64748b;
+  --color-alphi-navydim: #16305a;
+  --color-alphi-teal: #075985;
+  --color-alphi-teallit: #f2f7ff;
+  --color-alphi-sage: #14532d;
+  --color-alphi-amber: #5c4300;
+  --color-alphi-rose: #7f1d1d;
+  --color-alphi-slate: #d9e7f7;
+  --color-alphi-border: #b9c9de;
+  --color-alphi-muted: #3f5473;
+  --color-alphi-skytop: #c8dbf1;
+  --color-alphi-focus: #1d4ed8;
+  --color-alphi-rim: #0f6f8e;
+  --color-alphi-ambersoft: #fff3cd;
+  --color-alphi-amberline: #caa50e;
+  --color-alphi-rosesoft: #fde2e2;
+  --color-alphi-roseline: #c98a8a;
 
-  --color-os-accent: #0b7a6e;
-  --color-os-accentdim: #084f48;
-  --color-os-tint: #ddf3ee;
-  --color-os-ground: #f5f8f8;
+  --color-os-accent: #075985;
+  --color-os-accentdim: #16305a;
+  --color-os-tint: #f2f7ff;
+  --color-os-ground: #d9e7f7;
   --color-os-ink: #0d1f3c;
-  --color-os-subtle: #475569;
+  --color-os-subtle: #3f5473;
 
   --shadow-alphi-card:
     0 1px 3px 0 rgba(13, 31, 60, 0.08), 0 1px 2px -1px rgba(13, 31, 60, 0.06);
@@ -88,8 +96,10 @@
 /* ─── ALPHI Component Utilities ─────────────────────────────────────────── */
 
 @utility alphi-card {
-  /* Card base */
-  @apply bg-white rounded-xl border border-alphi-border shadow-alphi-card;
+  /* Tarjeta base — señalética clara (B) con filete superior teal (C):
+     la separación la da el borde navy marcado, no la sombra. */
+  @apply bg-white rounded-xl border-2 border-alphi-navy;
+  border-top: 3px solid var(--color-alphi-rim);
 }
 
 @utility alphi-btn-primary {
@@ -138,13 +148,13 @@
 @layer base {
   :root {
     --alphi-navy:    #0D1F3C;
-    --alphi-teal:    #0891B2;
-    --alphi-sage:    #059669;
-    --alphi-amber:   #D97706;
-    --alphi-rose:    #DC2626;
-    --alphi-slate:   #F8FAFC;
-    --alphi-border:  #E2E8F0;
-    --alphi-muted:   #64748B;
+    --alphi-teal:    #075985;
+    --alphi-sage:    #14532D;
+    --alphi-amber:   #5C4300;
+    --alphi-rose:    #7F1D1D;
+    --alphi-slate:   #D9E7F7;
+    --alphi-border:  #B9C9DE;
+    --alphi-muted:   #3F5473;
   }
 
   html {
@@ -163,11 +173,11 @@
   /* Smooth scrollbar */
   * {
     scrollbar-width: thin;
-    scrollbar-color: #CBD5E1 transparent;
+    scrollbar-color: #B9C9DE transparent;
   }
   *::-webkit-scrollbar { width: 5px; height: 5px; }
   *::-webkit-scrollbar-track { background: transparent; }
-  *::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 99px; }
+  *::-webkit-scrollbar-thumb { background: #B9C9DE; border-radius: 99px; }
 }
 
 /* ─── Typing dots ────────────────────────────────────────────────────────── */
@@ -212,7 +222,7 @@
 .cl-popoverBox,
 .cl-card {
   background-color: #FFFFFF !important;
-  border: 1px solid #E2E8F0 !important;
+  border: 1px solid #B9C9DE !important;
   box-shadow: 0 10px 30px -10px rgba(13, 31, 60, 0.25) !important;
   border-radius: 0.75rem !important;
 }
@@ -229,14 +239,14 @@
 .cl-userPreviewSecondaryIdentifier,
 .cl-organizationSwitcherPopoverActionButton__icon,
 .cl-userButtonPopoverActionButton__icon {
-  color: #64748B !important;
+  color: #3F5473 !important;
 }
 
 /* Hover de filas y botones de acción */
 .cl-organizationSwitcherPreviewButton:hover,
 .cl-organizationSwitcherPopoverActionButton:hover,
 .cl-userButtonPopoverActionButton:hover {
-  background-color: #F8FAFC !important;
+  background-color: #F2F7FF !important;
 }
 
 /* Áreas de acciones y footer */
@@ -244,12 +254,12 @@
 .cl-organizationSwitcherPopoverFooter,
 .cl-userButtonPopoverActions,
 .cl-userButtonPopoverFooter {
-  background-color: #F8FAFC !important;
-  border-top: 1px solid #E2E8F0 !important;
+  background-color: #F2F7FF !important;
+  border-top: 1px solid #B9C9DE !important;
 }
 
 /* Acento primario (íconos/links de acción) */
 .cl-organizationSwitcherPopoverActionButton__primary,
 .cl-internal-icon[data-color="primary"] {
-  color: #0891B2 !important;
+  color: #075985 !important;
 }
