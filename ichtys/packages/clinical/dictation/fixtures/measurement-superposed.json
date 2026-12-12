@@ -1,0 +1,60 @@
+{
+  "model": "onnx-community/whisper-small",
+  "revision": "36050c46d777d46dc4b5f43f6d90574fc38f8732",
+  "device": "cpu",
+  "comparison": "Word-level Levenshtein distance of built clinical drafts to invented reference and clean output",
+  "results": [
+    {
+      "level": "limpio",
+      "segments": 1,
+      "overlapSegments": 1,
+      "weak": [],
+      "errors": 21,
+      "referenceWords": 79,
+      "wer": 0.266,
+      "transcript": "Visita de selección del sufeto demo. Motivos control químico inicial. Medicación actual. Metformina 850 miliramos cada 12 horas. Signos vitales. Precio material 140 sobre 90. Corijo 132 sobre 84. Fecuencia caríaca 72. Entos a besos. Nín 1. Plan. Solicitar laboratorio y citar en dos semanas.",
+      "draft": "Apertura: Visita de selección del sufeto demo.\nMotivo de la visita: Control químico inicial.\nEvolución desde la última visita: No mencionado\nMedicación actual y adherencia: Metformina 850 miliramos cada 12 horas.\nEventos adversos: No mencionado\nSignos vitales: Precio material 132 sobre 84. Fecuencia caríaca 72. Entos a besos. Nín 1.\nExamen físico: No mencionado\nLaboratorio y estudios: No mencionado\nEvaluación: No mencionado\nCriterios o desvíos: No mencionado\nPlan: Solicitar laboratorio y citar en dos semanas.\nPróxima visita: No mencionado",
+      "errorsAgainstCleanDraft": 0,
+      "deltaErrors": 0
+    },
+    {
+      "level": "-6",
+      "segments": 1,
+      "overlapSegments": 1,
+      "weak": [],
+      "errors": 20,
+      "referenceWords": 79,
+      "wer": 0.253,
+      "transcript": "Visita de selección del sufeto demo. Motivos control químico inicial. Medicación actual. Metformina 850 milígramos cada 12 horas. Signos y tales. Precio material 140 sobre 90. Corijo 132 sobre 84. Frecuencia carría K72. Entos a besos. NIN-1. Plan solicitar laboratorio y citar en dos semanas.",
+      "draft": "Apertura: Visita de selección del sufeto demo.\nMotivo de la visita: Control químico inicial.\nEvolución desde la última visita: No mencionado\nMedicación actual y adherencia: Metformina 850 milígramos cada 12 horas.\nEventos adversos: No mencionado\nSignos vitales: Precio material 132 sobre 84. Frecuencia carría K72. Entos a besos. NIN-1.\nExamen físico: No mencionado\nLaboratorio y estudios: No mencionado\nEvaluación: No mencionado\nCriterios o desvíos: No mencionado\nPlan: Solicitar laboratorio y citar en dos semanas.\nPróxima visita: No mencionado",
+      "errorsAgainstCleanDraft": 4,
+      "deltaErrors": -1
+    },
+    {
+      "level": "-12",
+      "segments": 1,
+      "overlapSegments": 1,
+      "weak": [],
+      "errors": 21,
+      "referenceWords": 79,
+      "wer": 0.266,
+      "transcript": "Visita de selección del sufeto demo. Motivos control químico inicial. Medicación actual. Metformina 850 miliramos cada 12 horas. Signos y tales. Precio material 140 sobre 90. Corijo 132 sobre 84. Fecuencia caríaca 72. Entos a besos. Nín 1. Plan. Solicitar laboratorio y citar en dos semanas.",
+      "draft": "Apertura: Visita de selección del sufeto demo.\nMotivo de la visita: Control químico inicial.\nEvolución desde la última visita: No mencionado\nMedicación actual y adherencia: Metformina 850 miliramos cada 12 horas.\nEventos adversos: No mencionado\nSignos vitales: Precio material 132 sobre 84. Fecuencia caríaca 72. Entos a besos. Nín 1.\nExamen físico: No mencionado\nLaboratorio y estudios: No mencionado\nEvaluación: No mencionado\nCriterios o desvíos: No mencionado\nPlan: Solicitar laboratorio y citar en dos semanas.\nPróxima visita: No mencionado",
+      "errorsAgainstCleanDraft": 0,
+      "deltaErrors": 0
+    },
+    {
+      "level": "-20",
+      "segments": 1,
+      "overlapSegments": 1,
+      "weak": [],
+      "errors": 20,
+      "referenceWords": 79,
+      "wer": 0.253,
+      "transcript": "Visita de selección del sufeto demo. Motivos control químico inicial. Medicación actual. Metformina 850 miliramos cada 12 horas. Signos y tales. Precio material 140 sobre 90. Corijo 132 sobre 84. Fecuencia carría K72. Entos a besos. NIN1. Plan solicitar laboratorio y citar en dos semanas.",
+      "draft": "Apertura: Visita de selección del sufeto demo.\nMotivo de la visita: Control químico inicial.\nEvolución desde la última visita: No mencionado\nMedicación actual y adherencia: Metformina 850 miliramos cada 12 horas.\nEventos adversos: No mencionado\nSignos vitales: Precio material 132 sobre 84. Fecuencia carría K72. Entos a besos. NIN1.\nExamen físico: No mencionado\nLaboratorio y estudios: No mencionado\nEvaluación: No mencionado\nCriterios o desvíos: No mencionado\nPlan: Solicitar laboratorio y citar en dos semanas.\nPróxima visita: No mencionado",
+      "errorsAgainstCleanDraft": 4,
+      "deltaErrors": -1
+    }
+  ]
+}
