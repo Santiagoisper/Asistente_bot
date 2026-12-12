@@ -22,8 +22,21 @@ const BY_CODE: Record<string, string> = {
   consent_text_changed: 'El texto cambió. Pedile al equipo que genere un enlace nuevo.',
 }
 
-/** Traduce un código `error` del JSON del servidor a texto para la persona. */
-export function phoneLinkScreenError(code: string | undefined | null): string {
+/**
+ * Traduce un código `error` del JSON del servidor a texto para la persona.
+ * `retryAfterSeconds` viene en el 429: si está, se muestra en lugar del «un minuto».
+ */
+export function phoneLinkScreenError(code: string | undefined | null, retryAfterSeconds?: number | null): string {
+  if (code === 'rate_limited') {
+    const seconds =
+      typeof retryAfterSeconds === 'number' && Number.isFinite(retryAfterSeconds) && retryAfterSeconds >= 1
+        ? Math.ceil(retryAfterSeconds)
+        : null
+    if (seconds !== null) {
+      return `Demasiados intentos seguidos. Esperá ${seconds} segundo${seconds === 1 ? '' : 's'} y probá de nuevo.`
+    }
+    return 'Demasiados intentos seguidos. Esperá un minuto y probá de nuevo.'
+  }
   if (!code) return 'No se pudo completar. Intentá de nuevo.'
   return BY_CODE[code] ?? 'No se pudo completar. Intentá de nuevo.'
 }

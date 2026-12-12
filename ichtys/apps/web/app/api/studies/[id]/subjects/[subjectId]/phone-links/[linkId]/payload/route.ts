@@ -24,7 +24,7 @@ const notFound = () => new Response('Not Found', { status: 404 })
  * GET — retira lo que envió el teléfono, UNA vez (D26). El audio sale como
  * bytes (para el mismo camino del dictado de la computadora: decodificar,
  * transcribir en el navegador, sin cambiar el modelo); la constancia sale
- * como {text, version, textSha256, strokes, signedAt}. En el mismo momento en
+ * como {text, version, textSha256, strokes, recordedAt}. En el mismo momento en
  * que se entrega, el contenido se destruye en la base: 15 minutos o al ser
  * recibido, lo que ocurra primero.
  *
@@ -103,10 +103,10 @@ export async function GET(_req: Request, { params }: Params): Promise<Response> 
       version: string
       textSha256: string
       strokes: unknown
-      signedAt: string
+      recordedAt: string
     }
     return Response.json(
-      { text: record.text, version: record.version, textSha256: record.textSha256, strokes: record.strokes, signedAt: record.signedAt },
+      { text: record.text, version: record.version, textSha256: record.textSha256, strokes: record.strokes, recordedAt: record.recordedAt },
       { headers: { 'Cache-Control': 'no-store' } },
     )
   } catch (err) {

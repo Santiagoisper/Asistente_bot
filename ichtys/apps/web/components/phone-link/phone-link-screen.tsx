@@ -29,7 +29,7 @@ export function PhoneLinkScreen({ token, fetchImpl = fetch }: PhoneLinkScreenPro
         if (cancelled) return
         if (err instanceof PhoneScreenFetchError) {
           const message =
-            err.code === 'network' ? PHONE_SCREEN_MESSAGES.offline : phoneLinkScreenError(err.code)
+            err.code === 'network' ? PHONE_SCREEN_MESSAGES.offline : phoneLinkScreenError(err.code, err.retryAfterSeconds)
           setState({ kind: 'error', message })
         } else {
           setState({ kind: 'error', message: PHONE_SCREEN_MESSAGES.offline })

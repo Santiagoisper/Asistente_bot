@@ -32,7 +32,7 @@ export function PhoneConsentPanel({ token, text, version: _version, fetchImpl = 
     } catch (err) {
       if (err instanceof PhoneScreenFetchError) {
         if (err.code === 'network') setError(PHONE_SCREEN_MESSAGES.offline)
-        else setError(phoneLinkScreenError(err.code))
+        else setError(phoneLinkScreenError(err.code, err.retryAfterSeconds))
       } else {
         setError(PHONE_SCREEN_MESSAGES.offline)
       }

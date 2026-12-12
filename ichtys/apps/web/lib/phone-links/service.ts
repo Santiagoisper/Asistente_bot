@@ -170,7 +170,7 @@ export function buildConsentRecord(
   accepted: true,
   strokes: ReadonlyArray<ReadonlyArray<{ x: number; y: number; t: number }>>,
   canvas: { w: number; h: number },
-  signedAt: Date,
+  recordedAt: Date,
 ): { contentEncrypted: string; sizeBytes: number } {
   const shown = resolveConsentText(link.consentVersion)
   if (!shown || consentTextSha256(shown.text) !== link.consentTextSha256) {
@@ -183,7 +183,7 @@ export function buildConsentRecord(
     accepted,
     strokes,
     canvas,
-    signedAt: signedAt.toISOString(),
+    recordedAt: recordedAt.toISOString(),
   })
   return { contentEncrypted: encryptClinicalContent(record), sizeBytes: record.length }
 }

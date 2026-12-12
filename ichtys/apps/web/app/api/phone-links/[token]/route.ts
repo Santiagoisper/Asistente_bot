@@ -29,12 +29,13 @@ export async function GET(req: Request, { params }: Params): Promise<Response> {
   const { token: rawToken } = await params
   try {
     // El eje por IP viene primero: también frena el bombardeo de tokens inventados.
-    const ipLimited = await phoneLinkRateLimit('redeem', { req, tokenHash: hashPhoneLinkToken(rawToken), endpoint: ENDPOINT })
+    const ipLimited = await phoneLinkRateLimit('redeem', { req, tokenHash: null, endpoint: ENDPOINT })
     if (ipLimited) return ipLimited
 
     const token = parsePhoneLinkToken(rawToken)
     if (!token) return notFound()
 
+    // El eje por token, ya con el hash del token que vale: cada pedido cuenta UNA vez por eje.
     const tokenHash = hashPhoneLinkToken(token)
     const limited = await phoneLinkRateLimit('redeem', { req, tokenHash, endpoint: ENDPOINT })
     if (limited) return limited

@@ -193,7 +193,7 @@ describe('un envío válido', () => {
     expect(record['accepted']).toBe(true)
     expect(record['strokes']).toEqual(CONSENT_BODY.strokes)
     expect(record['canvas']).toEqual(CONSENT_BODY.canvas)
-    expect(record['signedAt']).toBe('2026-12-11T15:00:00.000Z')
+    expect(record['recordedAt']).toBe('2026-12-11T15:00:00.000Z')
 
     expect(fx.audits).toHaveLength(1)
     expect(fx.audits[0]!.action).toBe('phone_link.upload')
