@@ -456,7 +456,7 @@ export function DictationPanel({ subjectCode, onDraft, onDiscard, resetSignal }:
                 </div>
               ) : null}
               {draft.brandMentions.length > 0 ? (
-                <div className="rounded-sm border border-alphi-border bg-alphi-surface px-3 py-2 text-xs text-alphi-ink">
+                <div className="rounded-sm border border-alphi-border bg-alphi-slate px-3 py-2 text-xs text-alphi-navy">
                   <p className="font-semibold">Nombres comerciales que dictaste:</p>
                   <ul className="mt-1 list-disc space-y-1 pl-5">
                     {draft.brandMentions.map((brand) => (
