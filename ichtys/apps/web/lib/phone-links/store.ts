@@ -1,4 +1,4 @@
-import { and, db, eq, phoneLinkPayloads, phoneLinks, type PhoneLink, type PhoneLinkPayload } from '@ichtys/db'
+import { and, db, desc, eq, phoneLinkPayloads, phoneLinks, subjectConsents, type PhoneLink, type PhoneLinkPayload, type SubjectConsent } from '@ichtys/db'
 import type { DbTransaction } from '../audit/audited-write'
 
 /**
@@ -164,4 +164,63 @@ export async function revokePhoneLink(tx: DbTransaction, link: PhoneLink): Promi
 /** Destruye el sobre sin abrirlo: venció antes de que la computadora lo retirara. */
 export async function deletePhoneLinkPayloadByLink(tx: DbTransaction, linkId: string): Promise<void> {
   await tx.delete(phoneLinkPayloads).where(eq(phoneLinkPayloads.linkId, linkId))
+}
+
+/** La copia durable de una constancia (migración 0033): se inserta al recibirla; no se toca más. */
+export interface NewSubjectConsentInput {
+  phoneLinkId: string
+  consentTextVersion: string
+  consentTextSha256: string
+  /** Copia del texto que vio el paciente, ya cifrada con la clave global. */
+  consentTextSnapshotEncrypted: string
+  /** El trazo con su lienzo (JSON { strokes, canvas }), ya cifrado con la clave global. */
+  strokesEncrypted: string
+  /** Huella SHA-256 del paquete cifrado tal como se guardó en el sobre de transporte. */
+  payloadSha256: string
+  recordedAt: Date
+  receivedAt: Date
+}
+
+/**
+ * Guarda la copia durable de la constancia. Solo INSERT: la fila es inmutable
+ * (el disparador de la migración 0033 rechaza UPDATE, DELETE y TRUNCATE).
+ */
+export async function insertSubjectConsent(
+  tx: DbTransaction,
+  scope: PhoneLinkScope,
+  input: NewSubjectConsentInput,
+): Promise<SubjectConsent> {
+  const [created] = await tx
+    .insert(subjectConsents)
+    .values({
+      organizationId: scope.orgId,
+      studyId: scope.studyId,
+      subjectId: scope.subjectId,
+      phoneLinkId: input.phoneLinkId,
+      consentTextVersion: input.consentTextVersion,
+      consentTextSha256: input.consentTextSha256,
+      consentTextSnapshotEncrypted: input.consentTextSnapshotEncrypted,
+      strokesEncrypted: input.strokesEncrypted,
+      payloadSha256: input.payloadSha256,
+      recordedAt: input.recordedAt,
+      receivedAt: input.receivedAt,
+    })
+    .returning()
+  if (!created) throw new Error('subject_consent_insert_failed')
+  return created
+}
+
+/** Las constancias de un sujeto, de la más nueva a la más vieja (diseño v2, punto 2). */
+export async function listSubjectConsents(scope: PhoneLinkScope): Promise<SubjectConsent[]> {
+  return db
+    .select()
+    .from(subjectConsents)
+    .where(
+      and(
+        eq(subjectConsents.organizationId, scope.orgId),
+        eq(subjectConsents.studyId, scope.studyId),
+        eq(subjectConsents.subjectId, scope.subjectId),
+      ),
+    )
+    .orderBy(desc(subjectConsents.receivedAt))
 }

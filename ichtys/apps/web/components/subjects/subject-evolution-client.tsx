@@ -9,6 +9,7 @@ import { newerDraftNotice, specPendingApprovalNotice, unapprovedSpecNotice } fro
 import { visitForLabel, visitOptions } from '../../lib/subjects/visit-labels'
 import { DictationPanel, type DictationRecording, type DictationSource } from './dictation-panel'
 import { DictationGuide } from './dictation-guide'
+import { SubjectConsentsCard } from './subject-consents-card'
 import { ProfileUnreadableNotice } from './profile-unreadable-notice'
 import { profileWriteErrorMessage, PROPOSAL_OF_VOIDED_EVOLUTION_CODE, PROPOSAL_OF_VOIDED_EVOLUTION_MESSAGE } from '../../lib/subjects/profile-write-messages'
 import { rateLimitedSaveMessage } from '../../lib/security/rate-limit-message'
@@ -620,6 +621,9 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
 
       {/* Arriba de todo: lo que se ve vacío más abajo está vacío porque no se pudo leer. */}
       {profileUnreadable ? <ProfileUnreadableNotice /> : null}
+
+      {/* La constancia de lectura y conformidad del sujeto: el médico la ve cuando quiera (diseño v2). */}
+      <SubjectConsentsCard studyId={studyId} subjectId={subjectId} timeZone={timeZone} />
 
       <form onSubmit={handleSave} className="space-y-4 rounded-lg border border-alphi-border bg-alphi-slate/20 p-4">
         <h3 className="text-sm font-bold uppercase tracking-wide text-alphi-muted">Nueva evolución</h3>

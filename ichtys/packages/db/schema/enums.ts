@@ -142,6 +142,14 @@ export const auditAction = [
   'phone_link.consume',
   'phone_link.revoke',
   'phone_link.expire',
+  // La constancia de lectura y conformidad (diseño v2 aprobado:
+  // briefs/TELEFONO-QR-CONSTANCIA-DISENO-v2-20261212.md): emitir su QR, recibirla
+  // del teléfono (queda guardada, migración 0033) y verla en la cabina.
+  // Igual que arriba: texto en la base con este listado TS, sin migración; sin
+  // contenido clínico en el registro (R3) y con el término que manda R7.
+  'consent.qr_issued',
+  'consent.recorded',
+  'consent.viewed',
 ] as const
 export type AuditAction = (typeof auditAction)[number]
 

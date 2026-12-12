@@ -95,6 +95,9 @@ const PLAIN: Record<string, string> = {
   'agenda_items.status': 'estado del turno, de una lista cerrada',
   'agenda_items.created_by': 'identificador de quien lo agendó',
   'agenda_items.updated_by': 'identificador de quien lo cambió',
+  'subject_consents.consent_text_version': 'rótulo de la versión del texto leído, no dato del sujeto (diseño v2)',
+  'subject_consents.consent_text_sha256': 'huella sha256 del texto guardado; no permite reconstruirlo (0033)',
+  'subject_consents.payload_sha256': 'huella sha256 del paquete cifrado del sobre de transporte; no permite reconstruirlo (0033)',
 }
 
 /** Lo único que no hace falta anotar: identificadores, fechas con hora y sí/no. */
@@ -119,7 +122,7 @@ const plainColumns = watched.flatMap((table) =>
 describe('leakage — datos de salud cifrados campo por campo (R5)', () => {
   it('mira las tablas con contenido de un sujeto', () => {
     expect(watched.map((table) => table.name).sort()).toEqual(
-      ['agenda_items', 'clinical_evolutions', 'consulta_aprobaciones', 'consulta_evoluciones', 'consulta_revisiones', 'consultas', 'conversations', 'dictation_audios', 'evolution_voids', 'lab_report_images', 'lab_reports', 'messages', 'patient_profiles', 'phone_link_payloads', 'phone_links', 'screening_assessments', 'subjects', 'unassigned_dictation_audios'].sort(),
+      ['agenda_items', 'clinical_evolutions', 'consulta_aprobaciones', 'consulta_evoluciones', 'consulta_revisiones', 'consultas', 'conversations', 'dictation_audios', 'evolution_voids', 'lab_report_images', 'lab_reports', 'messages', 'patient_profiles', 'phone_link_payloads', 'phone_links', 'screening_assessments', 'subject_consents', 'subjects', 'unassigned_dictation_audios'].sort(),
     )
   })
 

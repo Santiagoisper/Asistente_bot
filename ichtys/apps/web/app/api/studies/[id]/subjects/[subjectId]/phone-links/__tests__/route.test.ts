@@ -151,4 +151,25 @@ describe('crear un enlace de constancia', () => {
     expect(consentTextSha256(current.text)).toBe(row['consentTextSha256'])
     expect(JSON.stringify(row)).not.toContain(current.text.slice(0, 20))
   })
+
+  it('emitir el QR queda auditado (consent.qr_issued) sin contenido clínico', async () => {
+    const res = await POST(pedido(JSON.stringify({ purpose: 'consent' })), params)
+    expect(res.status).toBe(201)
+    const answer = (await res.json()) as { expiresAt: string }
+    const qr = fx.audits.find((a) => a.action === 'consent.qr_issued')
+    expect(qr).toBeTruthy()
+    expect(qr!.values['userId']).toBe('user_medica')
+    expect(qr!.values['resourceType']).toBe('phone_link')
+    const meta = qr!.values['metadata'] as Record<string, unknown>
+    expect(meta['subjectId']).toBe(SUBJECT)
+    expect(meta['version']).toBe(currentConsentText().version)
+    expect(meta['expiresAt']).toBe(answer.expiresAt)
+    expect(JSON.stringify(qr!.values)).not.toContain(currentConsentText().text.slice(0, 20))
+  })
+
+  it('el enlace de micrófono NO emite la auditoría del QR de la constancia', async () => {
+    await POST(pedido(JSON.stringify({ purpose: 'mic' })), params)
+    expect(fx.audits).toHaveLength(1)
+    expect(fx.audits[0]!.action).toBe('phone_link.create')
+  })
 })

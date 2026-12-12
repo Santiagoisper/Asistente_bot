@@ -195,9 +195,45 @@ describe('un envío válido', () => {
     expect(record['canvas']).toEqual(CONSENT_BODY.canvas)
     expect(record['recordedAt']).toBe('2026-12-11T15:00:00.000Z')
 
-    expect(fx.audits).toHaveLength(1)
-    expect(fx.audits[0]!.action).toBe('phone_link.upload')
-    expect(fx.audits[0]!.values['userId']).toBe('phone:no-account')
-    expect(fx.audits[0]!.values['metadata']).toEqual({ subjectId: SUBJECT, purpose: 'consent', version: 'v1', sizeBytes: row['sizeBytes'] })
+    // La copia durable (diseño v2): queda guardada AL RECIBIR, en la misma transacción.
+    expect(fx.consentRows).toHaveLength(1)
+    const durable = fx.consentRows[0]!
+    expect(durable['organizationId']).toBe(ORG)
+    expect(durable['studyId']).toBe(STUDY)
+    expect(durable['subjectId']).toBe(SUBJECT)
+    expect(durable['phoneLinkId']).toBe('link-1')
+    expect(durable['consentTextVersion']).toBe('v1')
+    expect(durable['consentTextSha256']).toBe(consentTextSha256(shown.text))
+    // El texto guardado se descifra y coincide con el texto anclado (huella igual).
+    expect(decryptClinicalContent(String(durable['consentTextSnapshotEncrypted']))).toBe(shown.text)
+    // Los trazos van aparte, cifrados, con su lienzo.
+    const trazo = JSON.parse(decryptClinicalContent(String(durable['strokesEncrypted']))) as Record<string, unknown>
+    expect(trazo['strokes']).toEqual(CONSENT_BODY.strokes)
+    expect(trazo['canvas']).toEqual(CONSENT_BODY.canvas)
+    // La huella del paquete cifrado del sobre de transporte.
+    const { createHash } = await import('node:crypto')
+    expect(durable['payloadSha256']).toBe(createHash('sha256').update(String(row['contentEncrypted']), 'utf8').digest('hex'))
+    expect(durable['recordedAt']).toEqual(new Date('2026-12-11T15:00:00.000Z'))
+    expect(durable['receivedAt']).toEqual(new Date('2026-12-11T15:00:00.000Z'))
+
+    expect(fx.audits).toHaveLength(2)
+    const upload = fx.audits.find((a) => a.action === 'phone_link.upload')
+    expect(upload).toBeTruthy()
+    expect(upload!.values['userId']).toBe('phone:no-account')
+    expect(upload!.values['metadata']).toEqual({ subjectId: SUBJECT, purpose: 'consent', version: 'v1', sizeBytes: row['sizeBytes'] })
+    // La auditoría de la constancia guardada no lleva texto ni trazos (diseño v2).
+    const recorded = fx.audits.find((a) => a.action === 'consent.recorded')
+    expect(recorded).toBeTruthy()
+    expect(recorded!.values['resourceType']).toBe('subject_consent')
+    expect(recorded!.values['resourceId']).toBe(durable['id'])
+    const recordedMeta = recorded!.values['metadata'] as Record<string, unknown>
+    expect(recordedMeta['subjectId']).toBe(SUBJECT)
+    expect(recordedMeta['linkId']).toBe('link-1')
+    expect(recordedMeta['version']).toBe('v1')
+    expect(recordedMeta['textSha256']).toBe(consentTextSha256(shown.text))
+    expect(recordedMeta['payloadSha256']).toBe(durable['payloadSha256'])
+    expect(recordedMeta['sizeBytes']).toBe(row['sizeBytes'])
+    expect(JSON.stringify(recordedMeta)).not.toContain(shown.text)
+    expect(JSON.stringify(recordedMeta)).not.toContain('strokes')
   })
 })

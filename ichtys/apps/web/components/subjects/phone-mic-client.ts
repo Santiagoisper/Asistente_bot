@@ -100,6 +100,8 @@ export async function createPhoneMicLink(params: {
   studyId: string
   subjectId: string
   origin: string
+  /** Qué se le pide al teléfono: hablar (`mic`, default) o leer y marcar conformidad (`consent`). */
+  purpose?: 'mic' | 'consent'
   fetchImpl?: typeof fetch
   signal?: AbortSignal
 }): Promise<PhoneMicLink> {
@@ -109,7 +111,7 @@ export async function createPhoneMicLink(params: {
     res = await send(phoneLinksBasePath(params.studyId, params.subjectId), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ purpose: 'mic' }),
+      body: JSON.stringify({ purpose: params.purpose ?? 'mic' }),
       signal: params.signal,
     })
   } catch (error) {

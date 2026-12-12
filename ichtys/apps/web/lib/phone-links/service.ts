@@ -171,7 +171,7 @@ export function buildConsentRecord(
   strokes: ReadonlyArray<ReadonlyArray<{ x: number; y: number; t: number }>>,
   canvas: { w: number; h: number },
   recordedAt: Date,
-): { contentEncrypted: string; sizeBytes: number } {
+): { contentEncrypted: string; sizeBytes: number; text: string } {
   const shown = resolveConsentText(link.consentVersion)
   if (!shown || consentTextSha256(shown.text) !== link.consentTextSha256) {
     throw new PhoneLinkError('consent_text_changed', 409)
@@ -185,7 +185,8 @@ export function buildConsentRecord(
     canvas,
     recordedAt: recordedAt.toISOString(),
   })
-  return { contentEncrypted: encryptClinicalContent(record), sizeBytes: record.length }
+  // `text` en claro para la copia durable (subject_consents): la ruta la cifra aparte.
+  return { contentEncrypted: encryptClinicalContent(record), sizeBytes: record.length, text: shown.text }
 }
 
 /** El audio del teléfono: en base64 dentro del sobre cifrado (los bytes crudos no son texto UTF-8). */

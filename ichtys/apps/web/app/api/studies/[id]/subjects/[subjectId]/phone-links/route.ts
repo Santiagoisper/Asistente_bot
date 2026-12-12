@@ -1,5 +1,5 @@
 import { handleApiError, validateSubjectAccess } from '@ichtys/auth'
-import { auditedWrite } from '../../../../../../../lib/audit/audited-write'
+import { auditedWrite, insertAuditLog } from '../../../../../../../lib/audit/audited-write'
 import { readJsonBody } from '../../../../../../../lib/api/body-limit'
 import { phoneLinkCreateInput } from '../../../../../../../lib/api/input-schemas'
 import { zodIssuesForResponse } from '../../../../../../../lib/api/zod-issues'
@@ -46,8 +46,8 @@ export async function POST(req: Request, { params }: Params): Promise<Response> 
     const tokenHash = hashPhoneLinkToken(token)
 
     const link = await auditedWrite(
-      (tx) =>
-        insertPhoneLink(
+      async (tx) => {
+        const created = await insertPhoneLink(
           tx,
           { orgId: access.orgId, studyId: access.study.id, subjectId: access.subject.id },
           {
@@ -58,7 +58,22 @@ export async function POST(req: Request, { params }: Params): Promise<Response> 
             consentVersion: consent?.version ?? null,
             createdBy: access.userId,
           },
-        ),
+        )
+        if (purpose === 'consent') {
+          // El QR de una constancia se emite a propósito (diseño v2): quién lo generó y cuándo.
+          await insertAuditLog(tx, {
+            action: 'consent.qr_issued',
+            orgId: access.orgId,
+            studyId: access.study.id,
+            userId: access.userId,
+            resourceType: 'phone_link',
+            resourceId: created.id,
+            // Sin contenido clínico: versión del texto anclado y vencimiento del código.
+            metadata: { subjectId: access.subject.id, version: consent?.version ?? null, expiresAt: expiresAt.toISOString() },
+          })
+        }
+        return created
+      },
       (created) => ({
         action: 'phone_link.create',
         orgId: access.orgId,
