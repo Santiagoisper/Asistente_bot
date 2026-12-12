@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { BRAND_TO_DRUG } from '../dictation/brand-names'
+import { KNOWN_MEDICATIONS } from '../dictation/medications'
 import { INN_MEDICATIONS } from '../dictation/medications-inn'
 import { buildDictationDraft, findUnknownMedications, USUAL_SINGLE_DOSE_MG } from '../dictation'
 
@@ -72,6 +74,50 @@ describe('principios activos de familias comunes (RxNorm)', () => {
 
   it('no hay entradas repetidas ni palabras de la plantilla del dictado', () => {
     expect(new Set(INN_MEDICATIONS).size).toBe(INN_MEDICATIONS.length)
+  })
+})
+
+describe('nombres comerciales', () => {
+  it('«Diovan 80 mg» no es un medicamento desconocido y avisa que es valsartán', () => {
+    const draft = medicacion('Diovan 80 miligramos cada 12 horas.')
+    expect(draft.unknownMedications).toEqual([])
+    expect(draft.brandMentions).toMatchObject([{ heard: 'Diovan', drug: 'Valsartan' }])
+  })
+
+  it('el texto dictado no se cambia', () => {
+    expect(medicacion('Diovan 80 miligramos.').text).toContain('Diovan 80')
+  })
+
+  it('una marca repetida se avisa una sola vez', () => {
+    expect(medicacion('Tafirol 500 miligramos. Tafirol 1 gramo 500 mg.').brandMentions).toHaveLength(1)
+  })
+
+  it('una marca sin dosis al lado no se avisa (igual que un fármaco desconocido)', () => {
+    expect(medicacion('Toma Diovan por la mañana.').brandMentions).toEqual([])
+  })
+
+  it('un nombre que no es marca ni droga sigue como desconocido y no como marca', () => {
+    const draft = medicacion('Zorplax 80 miligramos.')
+    expect(draft.brandMentions).toEqual([])
+    expect(draft.unknownMedications).toHaveLength(1)
+  })
+
+  it('una palabra del prototipo («constructor») no se toma por marca', () => {
+    expect(medicacion('Constructor 80 miligramos.').brandMentions).toEqual([])
+  })
+
+  it('cada marca apunta a una droga que la lista de conocidos ya reconoce', () => {
+    const known = new Set([...KNOWN_MEDICATIONS, ...INN_MEDICATIONS])
+    const missing = Object.entries(BRAND_TO_DRUG).filter(([, drug]) => !known.has(drug))
+    expect(missing).toEqual([])
+  })
+
+  it('ninguna marca es a la vez un fármaco conocido, y están en minúscula sin tildes', () => {
+    const known = new Set([...KNOWN_MEDICATIONS, ...INN_MEDICATIONS])
+    for (const brand of Object.keys(BRAND_TO_DRUG)) {
+      expect(brand).toMatch(/^[a-z]{4,}$/)
+      expect(known.has(brand)).toBe(false)
+    }
   })
 })
 

@@ -1,3 +1,4 @@
+import { findBrandMentions, type BrandMention } from './brand-names'
 import { applySpokenCorrections, type SpokenCorrection } from './corrections'
 import { findDoseWarnings, type DoseWarning } from './dose-ranges'
 import { findUnknownMedications, type UnknownMedication } from './medications'
@@ -35,6 +36,8 @@ export interface DictationDraft {
    * no un juicio clínico; el texto no se corrige solo.
    */
   doseWarnings: DoseWarning[]
+  /** Nombres comerciales dichos con una dosis («Diovan 80 mg»): se avisa de qué droga son. El texto no se cambia. */
+  brandMentions: BrandMention[]
   /** Texto listo para el cuadro de la evolución. */
   text: string
 }
@@ -104,6 +107,7 @@ export function buildDictationDraft(transcript: string): DictationDraft {
     vitalsElsewhere: findVitalsElsewhere(blocks, layout),
     unknownMedications: findUnknownMedications(blocks),
     doseWarnings: findDoseWarnings(blocks),
+    brandMentions: findBrandMentions(blocks),
     text: composeEvolutionDraft(blocks, layout),
   }
 }

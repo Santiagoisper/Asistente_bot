@@ -455,6 +455,19 @@ export function DictationPanel({ subjectCode, onDraft, onDiscard, resetSignal }:
                   <p className="mt-1">Es un margen amplio, no una indicación médica. No cambié el texto.</p>
                 </div>
               ) : null}
+              {draft.brandMentions.length > 0 ? (
+                <div className="rounded-sm border border-alphi-border bg-alphi-surface px-3 py-2 text-xs text-alphi-ink">
+                  <p className="font-semibold">Nombres comerciales que dictaste:</p>
+                  <ul className="mt-1 list-disc space-y-1 pl-5">
+                    {draft.brandMentions.map((brand) => (
+                      <li key={brand.heard}>
+                        {brand.heard} es una marca de {brand.drug}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-1">Solo te aviso la droga, para que la historia la tenga clara. No cambié el texto.</p>
+                </div>
+              ) : null}
               {draft.corrections.length > 0 ? (
                 <div className="text-xs">
                   <p className="font-semibold">Correcciones que dictaste ({draft.corrections.length}). Quedó el segundo valor:</p>
