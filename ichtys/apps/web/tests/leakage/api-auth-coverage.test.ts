@@ -34,6 +34,10 @@ const AUTH_TOKENS = [
   'resolveOrProvisionOrganization(',
   'await auth()',
   'CRON_SECRET',
+  // Enlace del teléfono por QR (D26): el paciente no tiene cuenta; el token del QR es
+  // su única llave y este guard lo autentica (busca el hash con bloqueo de fila y
+  // aplica vencimiento, reuso y revocación con causa exacta; lib/phone-links/service.ts).
+  'loadPhoneLinkByToken(',
 ] as const
 
 /**
@@ -58,6 +62,10 @@ const EXPECTED_PUBLIC_ROUTES = [
   '/privacy',
   '/roi',
   '/api/cron(.*)',
+  // El teléfono del paciente entra con su token, no con cuenta (D26).
+  '/api/phone-links(.*)',
+  // La pantalla del teléfono que abre el QR (D26).
+  '/m(.*)',
 ] as const
 
 function findRouteFiles(dir: string): string[] {
@@ -131,10 +139,12 @@ describe('leakage — middleware public-route allowlist', () => {
       ).toBe(true)
     }
 
-    // …y ninguna ruta pública puede ser un catch-all de API.
+    // …y ninguna ruta pública puede ser un catch-all de API salvo las revisadas:
+    // cron autentica con CRON_SECRET y phone-links con el token del QR (D26),
+    // ambos en el handler, con su propio límite de tasa.
     for (const route of declaredRoutes) {
       if (route.startsWith('/api')) {
-        expect(route).toBe('/api/cron(.*)')
+        expect(['/api/cron(.*)', '/api/phone-links(.*)']).toContain(route)
       }
     }
   })

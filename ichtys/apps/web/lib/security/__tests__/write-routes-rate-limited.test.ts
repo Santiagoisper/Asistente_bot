@@ -38,7 +38,7 @@ describe('rutas que escriben', () => {
   it.each(writers.map((file) => [relative(ROOT, file).replaceAll('\\', '/')]))('%s tiene límite de pedidos', (rel) => {
     if (EXEMPT[rel]) return
     const source = stripComments(readFileSync(join(ROOT, rel), 'utf8'))
-    expect(/clinicalRateLimit\(|enforceSlidingWindowRateLimit\(/.test(source)).toBe(true)
+    expect(/clinicalRateLimit\(|enforceSlidingWindowRateLimit\(|phoneLinkRateLimit\(/.test(source)).toBe(true)
   })
 
   // Un GET también escribe cuando deja registro en la auditoría o actualiza algo (Codex en
@@ -56,7 +56,7 @@ describe('rutas que escriben', () => {
   it.each(readersThatWrite.map((file) => [relative(ROOT, file).replaceAll('\\', '/')]))('%s (GET que escribe) tiene límite de pedidos', (rel) => {
     if (EXEMPT[rel]) return
     const source = stripComments(readFileSync(join(ROOT, rel), 'utf8'))
-    expect(/clinicalRateLimit\(|enforceSlidingWindowRateLimit\(/.test(source)).toBe(true)
+    expect(/clinicalRateLimit\(|enforceSlidingWindowRateLimit\(|phoneLinkRateLimit\(/.test(source)).toBe(true)
   })
 
   it('las excepciones existen y escriben (no quedan nombres viejos)', () => {

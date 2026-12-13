@@ -1,0 +1,32 @@
+{
+  "source": "dictado-sintetico.wav, texto clínico inventado",
+  "approximation": "La interrupción es otra frase del mismo archivo con tono 20 % más grave; no son dos personas.",
+  "sampleRate": 16000,
+  "overlapStartSec": 5.0,
+  "overlapEndSec": 7.5,
+  "primaryWindowRms": 0.149967,
+  "commonGain": 0.800935,
+  "primaryMinimum100msRms": 0.04454,
+  "otherRawRms": 0.143392,
+  "levelReference": "RMS de la interrupción contra RMS de la voz principal en exactamente el mismo intervalo",
+  "results": [
+    {
+      "levelDb": -6,
+      "measuredDb": -6.0,
+      "wav": "dictado-superpuesto--6.wav",
+      "clippedSamples": 0
+    },
+    {
+      "levelDb": -12,
+      "measuredDb": -12.0,
+      "wav": "dictado-superpuesto--12.wav",
+      "clippedSamples": 0
+    },
+    {
+      "levelDb": -20,
+      "measuredDb": -20.0,
+      "wav": "dictado-superpuesto--20.wav",
+      "clippedSamples": 0
+    }
+  ]
+}
