@@ -8,12 +8,12 @@ import { VOIDED_ORIGIN_UNKNOWN, voidedOriginLines, voidedOriginTitle, type Voide
  */
 export function VoidedOriginNoticeCard({ notice, checkFailed, actions }: { notice: VoidedOriginNotice | null; checkFailed: boolean; actions?: ReactNode }) {
   if (!notice) {
-    return checkFailed ? <p className="mb-3 text-xs text-alphi-muted">{VOIDED_ORIGIN_UNKNOWN}</p> : null
+    return checkFailed ? <p className="mb-3 text-xs text-alphi-inkmuted">{VOIDED_ORIGIN_UNKNOWN}</p> : null
   }
   return (
-    <div role="status" className="mb-3 rounded-lg border border-alphi-amber/30 bg-alphi-amber/10 px-4 py-3">
-      <p className="text-sm font-semibold text-alphi-navy">{voidedOriginTitle(notice)}</p>
-      <ul className="mt-2 space-y-1 text-xs text-alphi-navy/80">
+    <div role="status" className="mb-3 rounded-lg border border-alphi-warning/40 bg-alphi-warningsoft px-4 py-3">
+      <p className="text-sm font-semibold text-alphi-ink">{voidedOriginTitle(notice)}</p>
+      <ul className="mt-2 space-y-1 text-xs text-alphi-ink">
         {voidedOriginLines(notice).map((line) => (
           <li key={line}>{line}</li>
         ))}

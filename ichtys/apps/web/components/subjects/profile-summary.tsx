@@ -23,8 +23,8 @@ export interface ProfileSummaryData {
   }
 }
 
-const BLOCK = 'border-t border-alphi-border pt-3 first:border-t-0 first:pt-0'
-const LABEL = 'text-xs font-bold uppercase tracking-wide text-alphi-navy'
+const BLOCK = 'border-t border-alphi-line pt-3 first:border-t-0 first:pt-0'
+const LABEL = 'text-b-section uppercase tracking-wide text-alphi-ink'
 
 function Block({ id, title, badge, children }: { id: string; title: string; badge?: ReactNode; children: ReactNode }) {
   return (
@@ -63,14 +63,14 @@ export function ProfileSummary({ profile, badge = () => null }: { profile: Profi
       {lab.unit ? ` ${lab.unit}` : ''}
       {badge(fc?.labs?.[lab.name.toLowerCase()])}
       {withProvenance ? (
-        <span data-provenance className="block text-xs text-alphi-muted">
+        <span data-provenance className="block text-xs text-alphi-inkmuted">
           {labProvenanceText(lab)}
         </span>
       ) : null}
     </p>
   )
   return (
-    <dl className="space-y-3 text-sm text-alphi-navy">
+    <dl className="space-y-3 text-sm text-alphi-ink">
       {profile.demographics?.ageYears ? (
         <Block id="edad" title="Edad" badge={badge(fc?.ageYears)}>
           <p>{profile.demographics.ageYears} años</p>

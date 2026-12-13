@@ -67,7 +67,7 @@ export function SpecReextractButton({ studyId }: { studyId: string }) {
         {loading ? 'Reintentando (2–5 min)…' : 'Reintentar extracción'}
       </button>
       {message && (
-        <p className={['mt-2 text-xs', isError ? 'text-alphi-rose' : 'text-alphi-muted'].join(' ')}>
+        <p className={['mt-2 text-xs', isError ? 'text-alphi-danger' : 'text-alphi-inkmuted'].join(' ')}>
           {message}
         </p>
       )}

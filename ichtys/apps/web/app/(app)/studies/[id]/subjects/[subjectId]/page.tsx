@@ -14,7 +14,7 @@ export default async function SubjectDetailPage({ params }: SubjectDetailPagePro
     orgId = (await validateSubjectAccess(subjectId, studyId)).orgId
   } catch (err) {
     if (err instanceof AccessError && err.status === 404) {
-      return <p className="text-sm text-alphi-rose">Sujeto no pertenece a este estudio.</p>
+      return <p className="text-sm text-alphi-danger">Sujeto no pertenece a este estudio.</p>
     }
     throw err
   }

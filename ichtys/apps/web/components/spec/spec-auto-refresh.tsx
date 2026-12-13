@@ -85,9 +85,9 @@ export function SpecAutoRefresh({
   if (!enabled) return null
 
   return (
-    <div className="rounded-xl border border-alphi-teal/30 bg-alphi-teal/5 px-4 py-3 text-sm text-alphi-navy">
+    <div className="rounded-xl border border-alphi-accent/40 bg-alphi-accenttint px-4 py-3 text-sm text-alphi-ink">
       <p className="font-semibold">Extrayendo spec del protocolo…</p>
-      <p className="mt-1 text-alphi-muted">
+      <p className="mt-1 text-alphi-inkmuted">
         ALPHI indexa el PDF y extrae criterios, endpoints y visitas. Esta página se actualizará
         sola cuando termine — no hace falta refrescar manualmente.
       </p>

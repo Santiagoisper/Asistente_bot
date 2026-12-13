@@ -48,7 +48,8 @@ describe('ProfileSummary', () => {
   it('el rótulo va en negrita y cada bloque se separa del anterior', () => {
     show(full)
     for (const block of blocks()) {
-      expect(block.querySelector('dt')!.className).toContain('font-bold')
+      // Rediseño B: la negrita del rótulo la aporta la escala (text-b-section = 0.8125/700).
+      expect(block.querySelector('dt')!.className).toContain('text-b-section')
       expect(block.className).toContain('border-t')
     }
   })

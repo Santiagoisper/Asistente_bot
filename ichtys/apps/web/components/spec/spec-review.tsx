@@ -59,21 +59,21 @@ const SNOMED_URL = 'https://browser.ihtsdotools.org/?perspective=full&conceptId1
 const LOINC_URL  = 'https://loinc.org/'
 
 const CONFIDENCE_CONFIG = {
-  high:   { dot: 'bg-alphi-sage',  label: 'Alta',  ring: 'ring-alphi-sage/30'  },
-  medium: { dot: 'bg-alphi-amber', label: 'Media', ring: 'ring-alphi-amber/30' },
-  low:    { dot: 'bg-alphi-rose',  label: 'Baja',  ring: 'ring-alphi-rose/30'  },
+  high:   { dot: 'bg-alphi-success',  label: 'Alta',  ring: 'ring-alphi-success/40'  },
+  medium: { dot: 'bg-alphi-warning', label: 'Media', ring: 'ring-alphi-warning/40' },
+  low:    { dot: 'bg-alphi-danger',  label: 'Baja',  ring: 'ring-alphi-danger/40'  },
 }
 
 const ENDPOINT_CONFIG = {
-  primary:     { bg: 'bg-alphi-navy',  text: 'text-white',       label: 'Primario'     },
-  secondary:   { bg: 'bg-alphi-teallit', text: 'text-alphi-teal', label: 'Secundario'   },
-  exploratory: { bg: 'bg-amber-50',    text: 'text-alphi-amber', label: 'Exploratorio' },
+  primary:     { bg: 'bg-alphi-accent',  text: 'text-alphi-onaccent',       label: 'Primario'     },
+  secondary:   { bg: 'bg-alphi-accenttint', text: 'text-alphi-accent', label: 'Secundario'   },
+  exploratory: { bg: 'bg-alphi-warningsoft',    text: 'text-alphi-warning', label: 'Exploratorio' },
 }
 
 const STATUS_CONFIG = {
-  draft:      { bg: 'bg-amber-50 border-amber-200',  text: 'text-amber-700',  icon: '⚠', label: 'Borrador — Requiere revisión humana' },
-  approved:   { bg: 'bg-emerald-50 border-emerald-200', text: 'text-alphi-sage', icon: '✓', label: 'Aprobado' },
-  superseded: { bg: 'bg-alphi-slate border-alphi-border', text: 'text-alphi-muted', icon: '↩', label: 'Reemplazado por versión más reciente' },
+  draft:      { bg: 'bg-alphi-warningsoft border-alphi-warning/40',  text: 'text-alphi-warning',  icon: '⚠', label: 'Borrador — Requiere revisión humana' },
+  approved:   { bg: 'bg-alphi-successsoft border-alphi-success/40', text: 'text-alphi-success', icon: '✓', label: 'Aprobado' },
+  superseded: { bg: 'bg-alphi-band border-alphi-line', text: 'text-alphi-inkmuted', icon: '↩', label: 'Reemplazado por versión más reciente' },
 }
 
 /** Deduplicate annotations by code, keeping first occurrence. */
@@ -101,7 +101,7 @@ function ConfidenceDot({ confidence }: { confidence: 'high' | 'medium' | 'low' }
   return (
     <span
       title={`Confianza de extracción: ${label}`}
-      className="flex items-center gap-1 text-xs text-alphi-muted"
+      className="flex items-center gap-1 text-xs text-alphi-inkmuted"
     >
       <span className={`inline-block h-1.5 w-1.5 rounded-full ${dot}`} />
       {label}
@@ -111,10 +111,10 @@ function ConfidenceDot({ confidence }: { confidence: 'high' | 'medium' | 'low' }
 
 function SourcePagesBadge({ pages }: { pages: number[] }) {
   if (pages.length === 0) {
-    return <span className="font-mono text-[10px] text-alphi-border tracking-tight">sin fuente</span>
+    return <span className="font-mono text-[10px] text-alphi-inkmuted tracking-tight">sin fuente</span>
   }
   return (
-    <span className="font-mono text-[10px] text-alphi-muted tracking-tight">
+    <span className="font-mono text-[10px] text-alphi-inkmuted tracking-tight">
       p.{pages.join(',')}
     </span>
   )
@@ -126,8 +126,8 @@ function CodingChip({ annotation }: { annotation: MedicalAnnotation }) {
     ? `${SNOMED_URL}${annotation.code}`
     : `${LOINC_URL}${annotation.code}`
   const colorClass = isSnomed
-    ? 'bg-alphi-teallit text-alphi-teal border-alphi-teal/20 hover:bg-alphi-teal/20'
-    : 'bg-emerald-50 text-alphi-sage border-alphi-sage/20 hover:bg-alphi-sage/10'
+    ? 'bg-alphi-accenttint text-alphi-accent border-alphi-accent/40 hover:bg-alphi-accenttint'
+    : 'bg-alphi-successsoft text-alphi-success border-alphi-success/40 hover:bg-alphi-successsoft'
 
   return (
     <a
@@ -212,10 +212,10 @@ function CriteriaCard({
       className={[
         'group relative rounded-lg border transition-all duration-150',
         editing
-          ? 'border-alphi-teal/60 bg-alphi-teallit/20 shadow-alphi-card'
+          ? 'border-alphi-accent/50 bg-alphi-accenttint shadow-b-card'
           : hovered
-            ? 'border-alphi-teal/40 bg-alphi-teallit/30 shadow-alphi-card'
-            : 'border-alphi-border bg-white',
+            ? 'border-alphi-accent/40 bg-alphi-accenttint shadow-b-card'
+            : 'border-alphi-line bg-white',
       ].join(' ')}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
@@ -225,7 +225,7 @@ function CriteriaCard({
         {/* Numeraciones compuestas ("3 [Participantes con T2D - bullet 1]") deben envolver dentro del badge, no desbordarlo. */}
         <span
           title={criterion.number}
-          className="shrink-0 mt-0.5 inline-flex min-h-6 min-w-7 max-w-26 items-center justify-center whitespace-normal wrap-break-word rounded-sm bg-alphi-slate px-1.5 py-0.5 text-center font-mono text-[11px] font-semibold leading-tight text-alphi-muted"
+          className="shrink-0 mt-0.5 inline-flex min-h-6 min-w-7 max-w-26 items-center justify-center whitespace-normal wrap-break-word rounded-sm bg-alphi-band px-1.5 py-0.5 text-center font-mono text-[11px] font-semibold leading-tight text-alphi-inkmuted"
         >
           {criterion.number}
         </span>
@@ -238,9 +238,9 @@ function CriteriaCard({
               onChange={(e) => setDraftText(e.target.value)}
               rows={Math.max(3, Math.ceil(draftText.length / 80))}
               className={[
-                'w-full rounded-md border px-3 py-2 text-sm leading-relaxed text-alphi-navy',
-                'border-alphi-teal/40 bg-white focus:border-alphi-teal focus:outline-hidden',
-                'resize-y placeholder:text-alphi-muted',
+                'w-full rounded-md border px-3 py-2 text-sm leading-relaxed text-alphi-ink',
+                'border-alphi-accent/40 bg-white focus:border-alphi-accent focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus',
+                'resize-y placeholder:text-alphi-inkmuted',
               ].join(' ')}
               autoFocus
               disabled={saving}
@@ -250,12 +250,12 @@ function CriteriaCard({
               }}
             />
           ) : (
-            <p className="text-sm leading-relaxed text-alphi-navy wrap-break-word">{displayText}</p>
+            <p className="text-sm leading-relaxed text-alphi-ink wrap-break-word">{displayText}</p>
           )}
 
           {/* Error message */}
           {saveError && (
-            <p className="text-xs text-alphi-rose">{saveError}</p>
+            <p className="text-xs text-alphi-danger">{saveError}</p>
           )}
 
           {/* SNOMED / LOINC chips — keep visible even in edit mode */}
@@ -281,8 +281,8 @@ function CriteriaCard({
                 disabled={saving || !draftText.trim()}
                 className={[
                   'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5',
-                  'text-xs font-semibold text-white bg-alphi-navy',
-                  'hover:bg-alphi-navydim transition-colors',
+                  'text-xs font-semibold text-alphi-onaccent bg-alphi-accent',
+                  'hover:bg-alphi-accenthover transition-colors',
                   'disabled:opacity-50 disabled:cursor-not-allowed',
                 ].join(' ')}
               >
@@ -293,14 +293,14 @@ function CriteriaCard({
                 disabled={saving}
                 className={[
                   'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5',
-                  'text-xs font-semibold text-alphi-muted border border-alphi-border',
-                  'bg-white hover:bg-alphi-slate transition-colors',
+                  'text-xs font-semibold text-alphi-inkmuted border border-alphi-line',
+                  'bg-white hover:bg-alphi-band transition-colors',
                   'disabled:opacity-50 disabled:cursor-not-allowed',
                 ].join(' ')}
               >
                 Cancelar
               </button>
-              <span className="text-[10px] text-alphi-muted">⌘↵ para guardar · Esc para cancelar</span>
+              <span className="text-[10px] text-alphi-inkmuted">⌘↵ para guardar · Esc para cancelar</span>
             </div>
           )}
         </div>
@@ -320,8 +320,8 @@ function CriteriaCard({
                 title="Editar criterio"
                 className={[
                   'inline-flex items-center gap-1 rounded-md px-2.5 py-1.5',
-                  'text-xs font-semibold text-alphi-navy border border-alphi-border',
-                  'bg-white hover:bg-alphi-slate transition-colors whitespace-nowrap',
+                  'text-xs font-semibold text-alphi-ink border border-alphi-line',
+                  'bg-white hover:bg-alphi-band transition-colors whitespace-nowrap',
                 ].join(' ')}
               >
                 ✎ Editar
@@ -333,8 +333,8 @@ function CriteriaCard({
               href={askAlphiUrl(studyId, criterion.text)}
               className={[
                 'inline-flex items-center gap-1 rounded-md px-2.5 py-1.5',
-                'text-xs font-semibold text-alphi-teal border border-alphi-teal/30',
-                'bg-white hover:bg-alphi-teallit transition-colors whitespace-nowrap',
+                'text-xs font-semibold text-alphi-accent border border-alphi-accent/40',
+                'bg-white hover:bg-alphi-accenttint transition-colors whitespace-nowrap',
               ].join(' ')}
             >
               Preguntar a ALPHI
@@ -366,7 +366,7 @@ function CriteriaSection({
 }) {
   if (items.length === 0) {
     return (
-      <div className="rounded-lg border border-alphi-border bg-alphi-slate px-4 py-6 text-center text-sm text-alphi-muted">
+      <div className="rounded-lg border border-alphi-line bg-alphi-band px-4 py-6 text-center text-sm text-alphi-inkmuted">
         Sin criterios extraídos para esta sección.
       </div>
     )
@@ -376,12 +376,12 @@ function CriteriaSection({
     <div className="space-y-2">
       <div className={`flex items-center gap-2 border-l-2 pl-3 ${borderColor}`}>
         <span className="text-base leading-none">{icon}</span>
-        <h3 className="text-sm font-bold text-alphi-navy">
+        <h3 className="text-sm font-bold text-alphi-ink">
           {label}
-          <span className="ml-2 font-normal text-alphi-muted">({items.length})</span>
+          <span className="ml-2 font-normal text-alphi-inkmuted">({items.length})</span>
         </h3>
         {isDraft && (
-          <span className="ml-1 text-[10px] text-alphi-muted">
+          <span className="ml-1 text-[10px] text-alphi-inkmuted">
             — pasá el cursor sobre un criterio para editarlo
           </span>
         )}
@@ -463,7 +463,7 @@ function EndpointRow({
     <tr
       className={[
         'align-top transition-colors',
-        editing ? 'bg-alphi-teallit/20' : hovered ? 'bg-alphi-slate/50' : '',
+        editing ? 'bg-alphi-accenttint' : hovered ? 'bg-alphi-band' : '',
       ].join(' ')}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
@@ -479,53 +479,53 @@ function EndpointRow({
           <td className="px-4 py-3" colSpan={2}>
             <div className="space-y-2">
               <div>
-                <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-alphi-muted">Objetivo</p>
+                <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-alphi-inkmuted">Objetivo</p>
                 <textarea
                   value={draftObjective}
                   onChange={(e) => setDraftObjective(e.target.value)}
                   rows={Math.max(2, Math.ceil(draftObjective.length / 80))}
                   disabled={saving}
                   autoFocus
-                  className="w-full rounded-md border border-alphi-teal/40 bg-white px-3 py-2 text-sm leading-relaxed text-alphi-navy focus:border-alphi-teal focus:outline-hidden resize-y"
+                  className="w-full rounded-md border border-alphi-accent/40 bg-white px-3 py-2 text-sm leading-relaxed text-alphi-ink focus:border-alphi-accent focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus resize-y"
                   onKeyDown={(e) => { if (e.key === 'Escape') handleCancel() }}
                 />
               </div>
               <div>
-                <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-alphi-muted">Criterio de valoración</p>
+                <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-alphi-inkmuted">Criterio de valoración</p>
                 <textarea
                   value={draftEndpoint}
                   onChange={(e) => setDraftEndpoint(e.target.value)}
                   rows={Math.max(2, Math.ceil(draftEndpoint.length / 80))}
                   disabled={saving}
-                  className="w-full rounded-md border border-alphi-teal/40 bg-white px-3 py-2 text-sm leading-relaxed text-alphi-navy focus:border-alphi-teal focus:outline-hidden resize-y"
+                  className="w-full rounded-md border border-alphi-accent/40 bg-white px-3 py-2 text-sm leading-relaxed text-alphi-ink focus:border-alphi-accent focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus resize-y"
                   onKeyDown={(e) => { if (e.key === 'Escape') handleCancel() }}
                 />
               </div>
-              {saveError && <p className="text-xs text-alphi-rose">{saveError}</p>}
+              {saveError && <p className="text-xs text-alphi-danger">{saveError}</p>}
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => void handleSave()}
                   disabled={saving || !draftObjective.trim() || !draftEndpoint.trim()}
-                  className="inline-flex items-center gap-1.5 rounded-md bg-alphi-navy px-3 py-1.5 text-xs font-semibold text-white hover:bg-alphi-navydim disabled:cursor-not-allowed disabled:opacity-50 transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-alphi-accent px-3 py-1.5 text-xs font-semibold text-alphi-onaccent hover:bg-alphi-accenthover disabled:cursor-not-allowed disabled:opacity-50 transition-colors"
                 >
                   {saving ? 'Guardando…' : '✓ Guardar'}
                 </button>
                 <button
                   onClick={handleCancel}
                   disabled={saving}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-alphi-border bg-white px-3 py-1.5 text-xs font-semibold text-alphi-muted hover:bg-alphi-slate disabled:opacity-50 transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-alphi-line bg-white px-3 py-1.5 text-xs font-semibold text-alphi-inkmuted hover:bg-alphi-band disabled:opacity-50 transition-colors"
                 >
                   Cancelar
                 </button>
-                <span className="text-[10px] text-alphi-muted">Esc para cancelar</span>
+                <span className="text-[10px] text-alphi-inkmuted">Esc para cancelar</span>
               </div>
             </div>
           </td>
         </>
       ) : (
         <>
-          <td className="px-4 py-3 align-top text-alphi-navy leading-relaxed wrap-break-word">{endpoint.objective}</td>
-          <td className="px-4 py-3 align-top text-alphi-muted leading-relaxed wrap-break-word">{endpoint.endpoint}</td>
+          <td className="px-4 py-3 align-top text-alphi-ink leading-relaxed wrap-break-word">{endpoint.objective}</td>
+          <td className="px-4 py-3 align-top text-alphi-inkmuted leading-relaxed wrap-break-word">{endpoint.endpoint}</td>
         </>
       )}
 
@@ -538,7 +538,7 @@ function EndpointRow({
               onClick={handleEditStart}
               className={[
                 'mt-1 inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold',
-                'border border-alphi-border bg-white text-alphi-navy hover:bg-alphi-slate transition-colors',
+                'border border-alphi-line bg-white text-alphi-ink hover:bg-alphi-band transition-colors',
                 'whitespace-nowrap',
                 hovered ? 'opacity-100' : 'opacity-0',
               ].join(' ')}
@@ -563,14 +563,14 @@ function EndpointsTable({
 }) {
   if (endpoints.length === 0) {
     return (
-      <div className="rounded-lg border border-alphi-border bg-alphi-slate px-4 py-6 text-center text-sm text-alphi-muted">
+      <div className="rounded-lg border border-alphi-line bg-alphi-band px-4 py-6 text-center text-sm text-alphi-inkmuted">
         Sin endpoints extraídos.
       </div>
     )
   }
 
   return (
-    <div className="max-h-[70vh] overflow-x-auto overflow-y-auto rounded-lg border border-alphi-border">
+    <div className="max-h-[70vh] overflow-x-auto overflow-y-auto rounded-lg border border-alphi-line">
       <table className="w-full min-w-[720px] table-fixed text-sm">
         <colgroup>
           <col className="w-[12%]" />
@@ -579,14 +579,14 @@ function EndpointsTable({
           <col className="w-[18%]" />
         </colgroup>
         <thead className="sticky top-0 z-10">
-          <tr className="border-b border-alphi-border bg-alphi-slate text-left">
-            <th className="px-4 py-2.5 text-xs font-semibold text-alphi-muted uppercase tracking-wide">Tipo</th>
-            <th className="px-4 py-2.5 text-xs font-semibold text-alphi-muted uppercase tracking-wide">Objetivo</th>
-            <th className="px-4 py-2.5 text-xs font-semibold text-alphi-muted uppercase tracking-wide">Criterio de valoración</th>
-            <th className="px-4 py-2.5 text-xs font-semibold text-alphi-muted uppercase tracking-wide">Fuente</th>
+          <tr className="border-b border-alphi-line bg-alphi-band text-left">
+            <th className="px-4 py-2.5 text-xs font-semibold text-alphi-inkmuted uppercase tracking-wide">Tipo</th>
+            <th className="px-4 py-2.5 text-xs font-semibold text-alphi-inkmuted uppercase tracking-wide">Objetivo</th>
+            <th className="px-4 py-2.5 text-xs font-semibold text-alphi-inkmuted uppercase tracking-wide">Criterio de valoración</th>
+            <th className="px-4 py-2.5 text-xs font-semibold text-alphi-inkmuted uppercase tracking-wide">Fuente</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-alphi-border bg-white">
+        <tbody className="divide-y divide-alphi-linesoft bg-white">
           {endpoints.map((e, i) => (
             <EndpointRow
               key={i}
@@ -692,41 +692,41 @@ function VisitRow({
 
   if (editing) {
     return (
-      <tr className="align-top bg-alphi-teallit/20">
+      <tr className="align-top bg-alphi-accenttint">
         <td className="px-4 py-3" colSpan={5}>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-alphi-muted">Nombre de visita</p>
+              <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-alphi-inkmuted">Nombre de visita</p>
               <input
                 type="text"
                 value={draft.name}
                 onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))}
                 disabled={saving}
                 autoFocus
-                className="w-full rounded-md border border-alphi-teal/40 bg-white px-3 py-1.5 text-sm text-alphi-navy focus:border-alphi-teal focus:outline-hidden"
+                className="w-full rounded-md border border-alphi-accent/40 bg-white px-3 py-1.5 text-sm text-alphi-ink focus:border-alphi-accent focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus"
                 onKeyDown={(e) => { if (e.key === 'Escape') handleCancel() }}
               />
             </div>
             <div>
-              <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-alphi-muted">Etiqueta temporal</p>
+              <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-alphi-inkmuted">Etiqueta temporal</p>
               <input
                 type="text"
                 value={draft.label}
                 onChange={(e) => setDraft((d) => ({ ...d, label: e.target.value }))}
                 disabled={saving}
                 placeholder="Ej: Semana 12"
-                className="w-full rounded-md border border-alphi-border bg-white px-3 py-1.5 text-sm text-alphi-navy focus:border-alphi-teal focus:outline-hidden"
+                className="w-full rounded-md border border-alphi-line bg-white px-3 py-1.5 text-sm text-alphi-ink focus:border-alphi-accent focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus"
               />
             </div>
             <div>
-              <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-alphi-muted">Día nominal</p>
+              <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-alphi-inkmuted">Día nominal</p>
               <input
                 type="number"
                 value={draft.day}
                 onChange={(e) => setDraft((d) => ({ ...d, day: e.target.value }))}
                 disabled={saving}
                 placeholder="Ej: 1, -28"
-                className="w-full rounded-md border border-alphi-border bg-white px-3 py-1.5 font-mono text-sm text-alphi-navy focus:border-alphi-teal focus:outline-hidden"
+                className="w-full rounded-md border border-alphi-line bg-white px-3 py-1.5 font-mono text-sm text-alphi-ink focus:border-alphi-accent focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus"
               />
             </div>
             <VisitWindowFields
@@ -736,7 +736,7 @@ function VisitRow({
               onChange={(next) => setDraft((d) => ({ ...d, windowBefore: next.before, windowAfter: next.after }))}
             />
             <div className="col-span-2">
-              <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-alphi-muted">
+              <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-alphi-inkmuted">
                 Procedimientos <span className="font-normal normal-case">(separados por coma)</span>
               </p>
               <textarea
@@ -745,27 +745,27 @@ function VisitRow({
                 rows={3}
                 disabled={saving}
                 placeholder="Signos vitales, Analítica de laboratorio, ECG"
-                className="w-full rounded-md border border-alphi-border bg-white px-3 py-2 text-sm leading-relaxed text-alphi-navy focus:border-alphi-teal focus:outline-hidden resize-y"
+                className="w-full rounded-md border border-alphi-line bg-white px-3 py-2 text-sm leading-relaxed text-alphi-ink focus:border-alphi-accent focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus resize-y"
               />
             </div>
           </div>
-          {saveError && <p className="mt-2 text-xs text-alphi-rose">{saveError}</p>}
+          {saveError && <p className="mt-2 text-xs text-alphi-danger">{saveError}</p>}
           <div className="mt-3 flex items-center gap-2">
             <button
               onClick={() => void handleSave()}
               disabled={saving || !draft.name.trim()}
-              className="inline-flex items-center gap-1.5 rounded-md bg-alphi-navy px-3 py-1.5 text-xs font-semibold text-white hover:bg-alphi-navydim disabled:cursor-not-allowed disabled:opacity-50 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-md bg-alphi-accent px-3 py-1.5 text-xs font-semibold text-alphi-onaccent hover:bg-alphi-accenthover disabled:cursor-not-allowed disabled:opacity-50 transition-colors"
             >
               {saving ? 'Guardando…' : '✓ Guardar'}
             </button>
             <button
               onClick={handleCancel}
               disabled={saving}
-              className="inline-flex items-center gap-1.5 rounded-md border border-alphi-border bg-white px-3 py-1.5 text-xs font-semibold text-alphi-muted hover:bg-alphi-slate disabled:opacity-50 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-md border border-alphi-line bg-white px-3 py-1.5 text-xs font-semibold text-alphi-inkmuted hover:bg-alphi-band disabled:opacity-50 transition-colors"
             >
               Cancelar
             </button>
-            <span className="text-[10px] text-alphi-muted">Esc para cancelar</span>
+            <span className="text-[10px] text-alphi-inkmuted">Esc para cancelar</span>
           </div>
         </td>
       </tr>
@@ -774,19 +774,19 @@ function VisitRow({
 
   return (
     <tr
-      className={['align-top transition-colors', hovered ? 'bg-alphi-slate/50' : ''].join(' ')}
+      className={['align-top transition-colors', hovered ? 'bg-alphi-band' : ''].join(' ')}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
       <td className="px-4 py-3 align-top">
         <div className="flex items-start gap-2">
-          <span className="font-semibold text-alphi-navy wrap-break-word">{visit.name}</span>
+          <span className="font-semibold text-alphi-ink wrap-break-word">{visit.name}</span>
           {isDraft && (
             <button
               onClick={handleEditStart}
               className={[
                 'shrink-0 inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold',
-                'border border-alphi-border bg-white text-alphi-navy hover:bg-alphi-slate transition-colors',
+                'border border-alphi-line bg-white text-alphi-ink hover:bg-alphi-band transition-colors',
                 'whitespace-nowrap',
                 hovered ? 'opacity-100' : 'opacity-0',
               ].join(' ')}
@@ -796,24 +796,24 @@ function VisitRow({
           )}
         </div>
       </td>
-      <td className="px-4 py-3 align-top text-alphi-muted wrap-break-word">{visit.label ?? <span className="text-alphi-border">—</span>}</td>
-      <td className="px-4 py-3 align-top font-mono text-alphi-muted">
-        {visit.day !== null && visit.day !== undefined ? visit.day : <span className="text-alphi-border">—</span>}
+      <td className="px-4 py-3 align-top text-alphi-inkmuted wrap-break-word">{visit.label ?? <span className="text-alphi-inkmuted">—</span>}</td>
+      <td className="px-4 py-3 align-top font-mono text-alphi-inkmuted">
+        {visit.day !== null && visit.day !== undefined ? visit.day : <span className="text-alphi-inkmuted">—</span>}
       </td>
-      <td className="px-4 py-3 align-top font-mono text-alphi-muted">
+      <td className="px-4 py-3 align-top font-mono text-alphi-inkmuted">
         <VisitWindowText visit={visit} />
       </td>
       <td className="px-4 py-3 align-top">
         {visit.procedures.length > 0 ? (
           <div className="flex flex-wrap gap-1">
             {visit.procedures.map((p, j) => (
-              <span key={j} className="inline-block rounded-sm bg-alphi-slate px-1.5 py-0.5 text-[11px] text-alphi-muted wrap-break-word">
+              <span key={j} className="inline-block rounded-sm bg-alphi-band px-1.5 py-0.5 text-[11px] text-alphi-inkmuted wrap-break-word">
                 {p}
               </span>
             ))}
           </div>
         ) : (
-          <span className="text-alphi-border">—</span>
+          <span className="text-alphi-inkmuted">—</span>
         )}
       </td>
     </tr>
@@ -831,14 +831,14 @@ function VisitsTable({
 }) {
   if (visits.length === 0) {
     return (
-      <div className="rounded-lg border border-alphi-border bg-alphi-slate px-4 py-6 text-center text-sm text-alphi-muted">
+      <div className="rounded-lg border border-alphi-line bg-alphi-band px-4 py-6 text-center text-sm text-alphi-inkmuted">
         Sin visitas extraídas.
       </div>
     )
   }
 
   return (
-    <div className="max-h-[70vh] overflow-x-auto overflow-y-auto rounded-lg border border-alphi-border">
+    <div className="max-h-[70vh] overflow-x-auto overflow-y-auto rounded-lg border border-alphi-line">
       <table className="w-full min-w-[720px] table-fixed text-sm">
         <colgroup>
           <col className="w-[22%]" />
@@ -848,15 +848,15 @@ function VisitsTable({
           <col className="w-[42%]" />
         </colgroup>
         <thead className="sticky top-0 z-10">
-          <tr className="border-b border-alphi-border bg-alphi-slate text-left">
-            <th className="px-4 py-2.5 text-xs font-semibold text-alphi-muted uppercase tracking-wide">Visita</th>
-            <th className="px-4 py-2.5 text-xs font-semibold text-alphi-muted uppercase tracking-wide">Etiqueta</th>
-            <th className="px-4 py-2.5 text-xs font-semibold text-alphi-muted uppercase tracking-wide">Día</th>
-            <th className="px-4 py-2.5 text-xs font-semibold text-alphi-muted uppercase tracking-wide">Ventana (días)</th>
-            <th className="px-4 py-2.5 text-xs font-semibold text-alphi-muted uppercase tracking-wide">Procedimientos</th>
+          <tr className="border-b border-alphi-line bg-alphi-band text-left">
+            <th className="px-4 py-2.5 text-xs font-semibold text-alphi-inkmuted uppercase tracking-wide">Visita</th>
+            <th className="px-4 py-2.5 text-xs font-semibold text-alphi-inkmuted uppercase tracking-wide">Etiqueta</th>
+            <th className="px-4 py-2.5 text-xs font-semibold text-alphi-inkmuted uppercase tracking-wide">Día</th>
+            <th className="px-4 py-2.5 text-xs font-semibold text-alphi-inkmuted uppercase tracking-wide">Ventana (días)</th>
+            <th className="px-4 py-2.5 text-xs font-semibold text-alphi-inkmuted uppercase tracking-wide">Procedimientos</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-alphi-border bg-white">
+        <tbody className="divide-y divide-alphi-linesoft bg-white">
           {visits.map((v, i) => (
             <VisitRow
               key={i}
@@ -877,16 +877,16 @@ function VisitsTable({
 // ---------------------------------------------------------------------------
 
 const DIFF_COLOR: Record<string, string> = {
-  added:     'bg-emerald-50 border-l-4 border-alphi-sage',
-  removed:   'bg-red-50 border-l-4 border-alphi-rose',
-  modified:  'bg-amber-50 border-l-4 border-alphi-amber',
+  added:     'bg-alphi-successsoft border-l-4 border-alphi-success',
+  removed:   'bg-alphi-dangersoft border-l-4 border-alphi-danger',
+  modified:  'bg-alphi-warningsoft border-l-4 border-alphi-warning',
   unchanged: '',
 }
 
 const DIFF_BADGE: Record<string, { label: string; cls: string }> = {
-  added:    { label: '+ Nuevo',    cls: 'bg-emerald-100 text-alphi-sage'  },
-  removed:  { label: '− Eliminado', cls: 'bg-red-100 text-alphi-rose'    },
-  modified: { label: '~ Modificado', cls: 'bg-amber-100 text-alphi-amber' },
+  added:    { label: '+ Nuevo',    cls: 'bg-alphi-successsoft text-alphi-success'  },
+  removed:  { label: '− Eliminado', cls: 'bg-alphi-dangersoft text-alphi-danger'    },
+  modified: { label: '~ Modificado', cls: 'bg-alphi-warningsoft text-alphi-warning' },
   unchanged: { label: '', cls: '' },
 }
 
@@ -911,32 +911,32 @@ function CriteriaDiffSection({
   if (changed.length === 0) {
     return (
       <div className="space-y-2">
-        <h3 className="text-sm font-semibold text-alphi-navy">{label}</h3>
-        <p className="text-xs text-alphi-muted italic">Sin cambios</p>
+        <h3 className="text-sm font-semibold text-alphi-ink">{label}</h3>
+        <p className="text-xs text-alphi-inkmuted italic">Sin cambios</p>
       </div>
     )
   }
   return (
     <div className="space-y-2">
-      <h3 className="text-sm font-semibold text-alphi-navy">{label}</h3>
+      <h3 className="text-sm font-semibold text-alphi-ink">{label}</h3>
       <ol className="space-y-2">
         {diffs.filter((d) => d.diffType !== 'unchanged').map((d) => (
           <li key={d.key} className={`rounded-lg px-4 py-3 ${DIFF_COLOR[d.diffType]}`}>
             <div className="flex items-center gap-2 mb-1">
-              <span className="font-mono text-[11px] font-bold text-alphi-muted">{d.key}</span>
+              <span className="font-mono text-[11px] font-bold text-alphi-inkmuted">{d.key}</span>
               <DiffBadge type={d.diffType} />
             </div>
             {d.diffType === 'modified' && (
               <div className="space-y-1">
-                <p className="text-xs line-through text-alphi-muted">{d.old?.text}</p>
-                <p className="text-sm text-alphi-navy">{d.new?.text}</p>
+                <p className="text-xs line-through text-alphi-inkmuted">{d.old?.text}</p>
+                <p className="text-sm text-alphi-ink">{d.new?.text}</p>
               </div>
             )}
             {d.diffType === 'added' && (
-              <p className="text-sm text-alphi-navy">{d.new?.text}</p>
+              <p className="text-sm text-alphi-ink">{d.new?.text}</p>
             )}
             {d.diffType === 'removed' && (
-              <p className="text-sm text-alphi-muted line-through">{d.old?.text}</p>
+              <p className="text-sm text-alphi-inkmuted line-through">{d.old?.text}</p>
             )}
           </li>
         ))}
@@ -950,52 +950,52 @@ function EndpointsDiffSection({ diffs }: { diffs: EndpointDiff[] }) {
   if (changed.length === 0) {
     return (
       <div className="space-y-2">
-        <h3 className="text-sm font-semibold text-alphi-navy">Endpoints</h3>
-        <p className="text-xs text-alphi-muted italic">Sin cambios</p>
+        <h3 className="text-sm font-semibold text-alphi-ink">Endpoints</h3>
+        <p className="text-xs text-alphi-inkmuted italic">Sin cambios</p>
       </div>
     )
   }
   return (
     <div className="space-y-2">
-      <h3 className="text-sm font-semibold text-alphi-navy">Endpoints</h3>
+      <h3 className="text-sm font-semibold text-alphi-ink">Endpoints</h3>
       <div className="space-y-2">
         {changed.map((d) => (
           <div key={d.index} className={`rounded-lg px-4 py-3 ${DIFF_COLOR[d.diffType]}`}>
             <DiffBadge type={d.diffType} />
             {d.diffType === 'modified' && (
               <div className="mt-1 space-y-1">
-                <p className="text-[10px] font-semibold text-alphi-muted uppercase tracking-wide">Objetivo</p>
+                <p className="text-[10px] font-semibold text-alphi-inkmuted uppercase tracking-wide">Objetivo</p>
                 {d.old?.objective !== d.new?.objective && (
                   <>
-                    <p className="text-xs line-through text-alphi-muted">{d.old?.objective}</p>
-                    <p className="text-sm text-alphi-navy">{d.new?.objective}</p>
+                    <p className="text-xs line-through text-alphi-inkmuted">{d.old?.objective}</p>
+                    <p className="text-sm text-alphi-ink">{d.new?.objective}</p>
                   </>
                 )}
                 {d.old?.objective === d.new?.objective && (
-                  <p className="text-sm text-alphi-navy">{d.new?.objective}</p>
+                  <p className="text-sm text-alphi-ink">{d.new?.objective}</p>
                 )}
-                <p className="mt-2 text-[10px] font-semibold text-alphi-muted uppercase tracking-wide">Endpoint</p>
+                <p className="mt-2 text-[10px] font-semibold text-alphi-inkmuted uppercase tracking-wide">Endpoint</p>
                 {d.old?.endpoint !== d.new?.endpoint && (
                   <>
-                    <p className="text-xs line-through text-alphi-muted">{d.old?.endpoint}</p>
-                    <p className="text-sm text-alphi-navy">{d.new?.endpoint}</p>
+                    <p className="text-xs line-through text-alphi-inkmuted">{d.old?.endpoint}</p>
+                    <p className="text-sm text-alphi-ink">{d.new?.endpoint}</p>
                   </>
                 )}
                 {d.old?.endpoint === d.new?.endpoint && (
-                  <p className="text-sm text-alphi-navy">{d.new?.endpoint}</p>
+                  <p className="text-sm text-alphi-ink">{d.new?.endpoint}</p>
                 )}
               </div>
             )}
             {d.diffType === 'added' && (
               <div className="mt-1 space-y-0.5">
-                <p className="text-sm text-alphi-navy">{d.new?.objective}</p>
-                <p className="text-xs text-alphi-muted">{d.new?.endpoint}</p>
+                <p className="text-sm text-alphi-ink">{d.new?.objective}</p>
+                <p className="text-xs text-alphi-inkmuted">{d.new?.endpoint}</p>
               </div>
             )}
             {d.diffType === 'removed' && (
               <div className="mt-1 space-y-0.5 line-through">
-                <p className="text-sm text-alphi-muted">{d.old?.objective}</p>
-                <p className="text-xs text-alphi-muted">{d.old?.endpoint}</p>
+                <p className="text-sm text-alphi-inkmuted">{d.old?.objective}</p>
+                <p className="text-xs text-alphi-inkmuted">{d.old?.endpoint}</p>
               </div>
             )}
           </div>
@@ -1010,32 +1010,32 @@ function VisitsDiffSection({ diffs }: { diffs: VisitDiff[] }) {
   if (changed.length === 0) {
     return (
       <div className="space-y-2">
-        <h3 className="text-sm font-semibold text-alphi-navy">Visitas / SoA</h3>
-        <p className="text-xs text-alphi-muted italic">Sin cambios</p>
+        <h3 className="text-sm font-semibold text-alphi-ink">Visitas / SoA</h3>
+        <p className="text-xs text-alphi-inkmuted italic">Sin cambios</p>
       </div>
     )
   }
   return (
     <div className="space-y-2">
-      <h3 className="text-sm font-semibold text-alphi-navy">Visitas / SoA</h3>
+      <h3 className="text-sm font-semibold text-alphi-ink">Visitas / SoA</h3>
       <div className="space-y-2">
         {changed.map((d) => (
           <div key={d.key} className={`rounded-lg px-4 py-3 ${DIFF_COLOR[d.diffType]}`}>
             <div className="flex items-center gap-2 mb-1">
-              <span className="font-semibold text-sm text-alphi-navy">{d.key}</span>
+              <span className="font-semibold text-sm text-alphi-ink">{d.key}</span>
               <DiffBadge type={d.diffType} />
             </div>
             {d.diffType === 'modified' && d.procedureDiffs.length > 0 && (
               <div className="mt-2">
-                <p className="text-[10px] font-semibold text-alphi-muted uppercase tracking-wide mb-1">Procedimientos</p>
+                <p className="text-[10px] font-semibold text-alphi-inkmuted uppercase tracking-wide mb-1">Procedimientos</p>
                 <div className="flex flex-wrap gap-1">
                   {d.procedureDiffs.filter((p) => p.diffType !== 'unchanged').map((p, i) => (
                     <span
                       key={i}
                       className={[
                         'inline-block rounded-sm px-1.5 py-0.5 text-[11px]',
-                        p.diffType === 'added'   ? 'bg-emerald-100 text-alphi-sage'  : '',
-                        p.diffType === 'removed' ? 'bg-red-100 text-alphi-rose line-through' : '',
+                        p.diffType === 'added'   ? 'bg-alphi-successsoft text-alphi-success'  : '',
+                        p.diffType === 'removed' ? 'bg-alphi-dangersoft text-alphi-danger line-through' : '',
                       ].join(' ')}
                     >
                       {p.text}
@@ -1113,12 +1113,12 @@ function SpecDiffPanel({
   }
 
   if (loading) {
-    return <p className="text-sm text-alphi-muted">Cargando versiones…</p>
+    return <p className="text-sm text-alphi-inkmuted">Cargando versiones…</p>
   }
 
   if (versions.length === 0) {
     return (
-      <div className="rounded-lg border border-alphi-border bg-alphi-slate px-4 py-6 text-center text-sm text-alphi-muted">
+      <div className="rounded-lg border border-alphi-line bg-alphi-band px-4 py-6 text-center text-sm text-alphi-inkmuted">
         Esta es la única versión del spec — no hay versiones anteriores para comparar.
       </div>
     )
@@ -1128,11 +1128,11 @@ function SpecDiffPanel({
     <div className="space-y-4">
       {/* Selector */}
       <div className="flex flex-wrap items-center gap-3">
-        <span className="text-sm text-alphi-muted">Comparar v{currentVersion} con:</span>
+        <span className="text-sm text-alphi-inkmuted">Comparar v{currentVersion} con:</span>
         <select
           value={compareId}
           onChange={(e) => { setCompareId(e.target.value); setDiff(null) }}
-          className="rounded-md border border-alphi-border bg-white px-3 py-1.5 text-sm text-alphi-navy focus:border-alphi-teal focus:outline-hidden"
+          className="rounded-md border border-alphi-line bg-white px-3 py-1.5 text-sm text-alphi-ink focus:border-alphi-accent focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus"
         >
           {versions.map((v) => (
             <option key={v.id} value={v.id}>
@@ -1146,40 +1146,40 @@ function SpecDiffPanel({
         <button
           onClick={() => void runDiff()}
           disabled={diffLoading || !compareId}
-          className="rounded-md bg-alphi-navy px-4 py-1.5 text-sm font-semibold text-white hover:bg-alphi-navydim disabled:opacity-50 transition-colors"
+          className="rounded-md bg-alphi-accent px-4 py-1.5 text-sm font-semibold text-alphi-onaccent hover:bg-alphi-accenthover disabled:opacity-50 transition-colors"
         >
           {diffLoading ? 'Comparando…' : 'Ver diff'}
         </button>
       </div>
 
       {diffError && (
-        <p className="text-sm text-alphi-rose">{diffError}</p>
+        <p className="text-sm text-alphi-danger">{diffError}</p>
       )}
 
       {diff && (
         <div className="space-y-5">
           {/* Summary badges */}
-          <div className="flex flex-wrap items-center gap-3 rounded-lg border border-alphi-border bg-alphi-slate px-4 py-3">
+          <div className="flex flex-wrap items-center gap-3 rounded-lg border border-alphi-line bg-alphi-band px-4 py-3">
             {diff.hasChanges ? (
               <>
                 {diff.summary.added > 0 && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-alphi-sage">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-alphi-successsoft px-2.5 py-1 text-xs font-semibold text-alphi-success">
                     +{diff.summary.added} nuevo{diff.summary.added !== 1 ? 's' : ''}
                   </span>
                 )}
                 {diff.summary.removed > 0 && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2.5 py-1 text-xs font-semibold text-alphi-rose">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-alphi-dangersoft px-2.5 py-1 text-xs font-semibold text-alphi-danger">
                     −{diff.summary.removed} eliminado{diff.summary.removed !== 1 ? 's' : ''}
                   </span>
                 )}
                 {diff.summary.modified > 0 && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-alphi-amber">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-alphi-warningsoft px-2.5 py-1 text-xs font-semibold text-alphi-warning">
                     ~{diff.summary.modified} modificado{diff.summary.modified !== 1 ? 's' : ''}
                   </span>
                 )}
               </>
             ) : (
-              <span className="text-sm text-alphi-muted">Sin diferencias — ambas versiones son idénticas.</span>
+              <span className="text-sm text-alphi-inkmuted">Sin diferencias — ambas versiones son idénticas.</span>
             )}
           </div>
 
@@ -1245,15 +1245,15 @@ function AmendmentBanner({
   const total = (summary?.added ?? 0) + (summary?.removed ?? 0) + (summary?.modified ?? 0)
 
   return (
-    <div className="flex items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm">
-      <span className="font-mono text-base leading-none text-amber-600">⚠</span>
+    <div className="flex items-center gap-3 rounded-lg border border-alphi-warning/40 bg-alphi-warningsoft px-4 py-2.5 text-sm">
+      <span className="font-mono text-base leading-none text-alphi-warning">⚠</span>
       <div className="flex-1 min-w-0">
-        <span className="font-semibold text-amber-800">Posible enmienda detectada</span>
-        <span className="ml-1 text-amber-700">
+        <span className="font-semibold text-alphi-warning">Posible enmienda detectada</span>
+        <span className="ml-1 text-alphi-warning">
           — {total} diferencia{total !== 1 ? 's' : ''} respecto al protocolo aprobado anterior
         </span>
         {summary && (
-          <span className="ml-1.5 font-mono text-xs text-amber-600">
+          <span className="ml-1.5 font-mono text-xs text-alphi-warning">
             (+{summary.added} −{summary.removed} ~{summary.modified})
           </span>
         )}
@@ -1261,7 +1261,7 @@ function AmendmentBanner({
       <button
         type="button"
         onClick={onViewDiff}
-        className="shrink-0 rounded-md border border-amber-300 bg-white px-3 py-1 text-xs font-semibold text-amber-700 hover:bg-amber-100 transition-colors"
+        className="shrink-0 rounded-md border border-alphi-warning/40 bg-white px-3 py-1 text-xs font-semibold text-alphi-warning hover:bg-alphi-warningsoft transition-colors"
       >
         Ver diff →
       </button>
@@ -1474,7 +1474,7 @@ export default function SpecReview({
         <span className="font-mono text-base leading-none">{statusCfg.icon}</span>
         <span className="font-medium">{statusCfg.label}</span>
         {isDraft && (
-          <span className="ml-1 text-amber-600">
+          <span className="ml-1 text-alphi-warning">
             — Editá y corregí los criterios que necesiten ajuste, luego aprobá.
           </span>
         )}
@@ -1491,23 +1491,23 @@ export default function SpecReview({
       )}
 
       {/* ── Protocol header ── */}
-      <div className="flex items-start justify-between gap-4 rounded-xl border border-alphi-border bg-white px-5 py-4 shadow-alphi-card">
+      <div className="b-card flex items-start justify-between gap-4 px-5 py-4">
         <div className="space-y-1.5">
           {spec.identification.protocolCode && (
-            <p className="font-mono text-xs font-semibold tracking-widest text-alphi-teal uppercase">
+            <p className="font-mono text-xs font-semibold tracking-widest text-alphi-accent uppercase">
               {spec.identification.protocolCode}
             </p>
           )}
           {spec.identification.title ? (
-            <p className="text-base font-semibold text-alphi-navy leading-snug max-w-2xl">
+            <p className="text-base font-semibold text-alphi-ink leading-snug max-w-2xl">
               {spec.identification.title}
             </p>
           ) : (
-            <p className="text-sm text-alphi-muted italic">Título no identificado</p>
+            <p className="text-sm text-alphi-inkmuted italic">Título no identificado</p>
           )}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-alphi-muted">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-alphi-inkmuted">
             {spec.identification.phase && (
-              <span className="rounded-full border border-alphi-border px-2 py-0.5 font-semibold text-alphi-navy">
+              <span className="rounded-full border border-alphi-line px-2 py-0.5 font-semibold text-alphi-ink">
                 Fase {spec.identification.phase}
               </span>
             )}
@@ -1519,7 +1519,7 @@ export default function SpecReview({
             {totalCodes > 0 && (
               <>
                 <span>·</span>
-                <span className="text-alphi-teal font-semibold">
+                <span className="text-alphi-accent font-semibold">
                   {totalCodes} código{totalCodes !== 1 ? 's' : ''} SNOMED/LOINC
                 </span>
               </>
@@ -1534,7 +1534,7 @@ export default function SpecReview({
             <a
               href={`/api/studies/${studyId}/spec/${specId}/export?format=docx`}
               download
-              className="inline-flex items-center gap-1 rounded-md border border-alphi-border bg-white px-2.5 py-1.5 text-xs font-semibold text-alphi-navy hover:bg-alphi-slate transition-colors"
+              className="inline-flex items-center gap-1 rounded-md border border-alphi-line bg-white px-2.5 py-1.5 text-xs font-semibold text-alphi-ink hover:bg-alphi-band transition-colors"
               title="Descargar como Word (.docx)"
             >
               ↓ Word
@@ -1543,7 +1543,7 @@ export default function SpecReview({
               href={`/api/studies/${studyId}/spec/${specId}/export?format=pdf`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 rounded-md border border-alphi-border bg-white px-2.5 py-1.5 text-xs font-semibold text-alphi-navy hover:bg-alphi-slate transition-colors"
+              className="inline-flex items-center gap-1 rounded-md border border-alphi-line bg-white px-2.5 py-1.5 text-xs font-semibold text-alphi-ink hover:bg-alphi-band transition-colors"
               title="Ver versión para imprimir / guardar como PDF"
             >
               🖨 PDF
@@ -1557,7 +1557,7 @@ export default function SpecReview({
               disabled={approving}
               className={[
                 'rounded-lg px-4 py-2 text-sm font-semibold transition-all duration-150',
-                'bg-alphi-navy text-white hover:bg-alphi-navydim shadow-alphi-card',
+                'bg-alphi-accent text-alphi-onaccent hover:bg-alphi-accenthover shadow-b-card',
                 'disabled:opacity-50 disabled:cursor-not-allowed',
               ].join(' ')}
             >
@@ -1565,13 +1565,13 @@ export default function SpecReview({
             </button>
           )}
           {approveError && (
-            <p role="alert" className="text-xs text-alphi-rose">
+            <p role="alert" className="text-xs text-alphi-danger">
               {approveError}
             </p>
           )}
           {currentStatus === 'approved' && (
-            <span className="inline-flex items-center gap-1.5 rounded-lg border border-alphi-sage/30 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-alphi-sage">
-              <span className="h-1.5 w-1.5 rounded-full bg-alphi-sage" />
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-alphi-success/40 bg-alphi-successsoft px-3 py-1.5 text-xs font-semibold text-alphi-success">
+              <span className="h-1.5 w-1.5 rounded-full bg-alphi-success" />
               Aprobado
             </span>
           )}
@@ -1583,7 +1583,7 @@ export default function SpecReview({
           versiones) no entraban en 375px y empujaban la página a 528px
           (mismo patrón que study-nav.tsx) — overflow-x-auto + shrink-0 para
           que scrolleen dentro de su propio contenedor. */}
-      <div className="border-b border-alphi-border">
+      <div className="border-b border-alphi-line">
         <div className="flex gap-0 overflow-x-auto">
           {TABS.map((tab) => (
             <button
@@ -1593,8 +1593,8 @@ export default function SpecReview({
                 'flex shrink-0 items-center gap-2 whitespace-nowrap px-4 py-2.5 text-sm font-semibold',
                 'border-b-2 -mb-px transition-all duration-150',
                 activeTab === tab.key
-                  ? 'border-alphi-teal text-alphi-teal'
-                  : 'border-transparent text-alphi-muted hover:text-alphi-navy hover:border-alphi-border',
+                  ? 'border-alphi-accent text-alphi-accent'
+                  : 'border-transparent text-alphi-inkmuted hover:text-alphi-ink hover:border-alphi-line',
               ].join(' ')}
             >
               {tab.label}
@@ -1602,8 +1602,8 @@ export default function SpecReview({
                 <span className={[
                   'rounded-full px-1.5 py-0.5 text-xs font-bold',
                   activeTab === tab.key
-                    ? 'bg-alphi-teal/10 text-alphi-teal'
-                    : 'bg-alphi-slate text-alphi-muted',
+                    ? 'bg-alphi-accenttint text-alphi-accent'
+                    : 'bg-alphi-band text-alphi-inkmuted',
                 ].join(' ')}>
                   {tab.count}
                 </span>
@@ -1619,9 +1619,9 @@ export default function SpecReview({
           <>
             {/* SNOMED summary bar */}
             {totalCodes > 0 && (
-              <div className="flex items-center gap-2 rounded-lg border border-alphi-teal/20 bg-alphi-teallit/50 px-4 py-2.5">
-                <span className="text-xs text-alphi-teal font-semibold">🔬 ALPHI detectó</span>
-                <span className="text-xs text-alphi-teal">
+              <div className="flex items-center gap-2 rounded-lg border border-alphi-accent/40 bg-alphi-accenttint px-4 py-2.5">
+                <span className="text-xs text-alphi-accent font-semibold">🔬 ALPHI detectó</span>
+                <span className="text-xs text-alphi-accent">
                   {totalCodes} términos clínicos codificados (SNOMED-CT / LOINC) en los criterios.
                   Pasá el cursor sobre cada chip para ver el código y la fuente.
                 </span>
@@ -1633,7 +1633,7 @@ export default function SpecReview({
               label="Criterios de inclusión"
               icon="✅"
               studyId={studyId}
-              borderColor="border-alphi-sage"
+              borderColor="border-alphi-success"
               isDraft={isDraft}
               onSaveCriterion={(index, newText) =>
                 saveCriterion('inclusion', index, newText)
@@ -1644,7 +1644,7 @@ export default function SpecReview({
               label="Criterios de exclusión"
               icon="🚫"
               studyId={studyId}
-              borderColor="border-alphi-rose"
+              borderColor="border-alphi-danger"
               isDraft={isDraft}
               onSaveCriterion={(index, newText) =>
                 saveCriterion('exclusion', index, newText)

@@ -99,15 +99,15 @@ export default function SubjectsClient({ studyId }: SubjectsClientProps) {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-bold text-alphi-navy">Sujetos del estudio</h2>
-        <p className="mt-1 text-sm text-alphi-muted">
+        <h2 className="text-b-h2 text-alphi-ink">Sujetos del estudio</h2>
+        <p className="mt-1 text-sm text-alphi-inkmuted">
           Pseudonimizados (código de sujeto). Evoluciones clínicas cifradas at-rest.
         </p>
       </div>
 
-      <div className="rounded-lg border border-alphi-amber/20 bg-alphi-amber/5 px-4 py-3">
-        <p className="text-xs leading-relaxed text-alphi-navy/80">
-          <strong className="text-alphi-amber">Datos identificables:</strong>{' '}
+      <div className="rounded-lg border border-alphi-warning/40 bg-alphi-warningsoft px-4 py-3">
+        <p className="text-xs leading-relaxed text-alphi-ink">
+          <strong className="text-alphi-warning">Datos identificables:</strong>{' '}
           no incluyas nombre, DNI ni teléfono en las evoluciones. Cada sujeto se identifica solo por su código.
         </p>
       </div>
@@ -123,7 +123,7 @@ export default function SubjectsClient({ studyId }: SubjectsClientProps) {
             value={newCode}
             onChange={(e) => setNewCode(e.target.value.toUpperCase())}
             placeholder="GZBO-001"
-            className="rounded-lg border border-alphi-border px-3 py-2 font-mono text-sm"
+            className="rounded-lg border border-alphi-line px-3 py-2 font-mono text-sm"
             maxLength={32}
           />
         </div>
@@ -133,19 +133,19 @@ export default function SubjectsClient({ studyId }: SubjectsClientProps) {
       </form>
 
       {error && (
-        <p className="rounded-lg border border-alphi-rose/30 bg-alphi-rose/10 px-4 py-2 text-sm text-alphi-rose">
+        <p role="alert" className="b-alert b-alert-danger px-4 py-2 text-sm text-alphi-danger">
           {error}
         </p>
       )}
 
       {loading ? (
-        <p className="text-sm text-alphi-muted">Cargando sujetos…</p>
+        <p className="text-sm text-alphi-inkmuted">Cargando sujetos…</p>
       ) : subjects.length === 0 ? (
-        <p className="text-sm text-alphi-muted">No hay sujetos registrados. Creá el primero arriba.</p>
+        <p className="text-sm text-alphi-inkmuted">No hay sujetos registrados. Creá el primero arriba.</p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-alphi-border">
+        <div className="overflow-x-auto rounded-lg border border-alphi-line">
           <table className="w-full min-w-[480px] text-sm">
-            <thead className="bg-alphi-slate/80 text-left text-xs uppercase tracking-wide text-alphi-muted">
+            <thead className="bg-alphi-disabledbg text-left text-xs uppercase tracking-wide text-alphi-inkmuted">
               <tr>
                 <th className="px-4 py-3">Código</th>
                 <th className="px-4 py-3">Estado</th>
@@ -153,14 +153,14 @@ export default function SubjectsClient({ studyId }: SubjectsClientProps) {
                 <th className="px-4 py-3" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-alphi-border bg-white">
+            <tbody className="divide-y divide-alphi-linesoft bg-white">
               {subjects.map((s) => (
-                <tr key={s.id} className="hover:bg-alphi-slate/30">
-                  <td className="px-4 py-3 font-mono font-semibold text-alphi-navy">{s.subjectCode}</td>
+                <tr key={s.id} className="hover:bg-alphi-band">
+                  <td className="px-4 py-3 font-mono font-semibold text-alphi-ink">{s.subjectCode}</td>
                   <td className="px-4 py-3">
                     <span className="alphi-pill text-xs">{STATUS_LABELS[s.status] ?? s.status}</span>
                   </td>
-                  <td className="px-4 py-3 text-alphi-muted">
+                  <td className="px-4 py-3 text-alphi-inkmuted">
                     {new Date(s.createdAt).toLocaleDateString('es-AR')}
                   </td>
                   <td className="px-4 py-3 text-right">

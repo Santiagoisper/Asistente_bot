@@ -54,9 +54,9 @@ export function VisitWindowFields({
 }) {
   return (
     <div>
-      <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-alphi-muted">Ventana (días)</p>
+      <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-alphi-inkmuted">Ventana (días)</p>
       <div className="flex items-center gap-2">
-        <label className="flex-1 text-[10px] uppercase tracking-wide text-alphi-muted">
+        <label className="flex-1 text-[10px] uppercase tracking-wide text-alphi-inkmuted">
           antes
           <input
             aria-label="Ventana antes"
@@ -66,10 +66,10 @@ export function VisitWindowFields({
             disabled={disabled}
             placeholder="2"
             onChange={(e) => onChange({ before: e.target.value, after })}
-            className="mt-1 w-full rounded-md border border-alphi-border bg-white px-3 py-1.5 font-mono text-sm text-alphi-navy focus:border-alphi-teal focus:outline-hidden"
+            className="mt-1 w-full rounded-md border border-alphi-line bg-white px-3 py-1.5 font-mono text-sm text-alphi-ink focus:border-alphi-accent focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus"
           />
         </label>
-        <label className="flex-1 text-[10px] uppercase tracking-wide text-alphi-muted">
+        <label className="flex-1 text-[10px] uppercase tracking-wide text-alphi-inkmuted">
           después
           <input
             aria-label="Ventana después"
@@ -79,7 +79,7 @@ export function VisitWindowFields({
             disabled={disabled}
             placeholder="3"
             onChange={(e) => onChange({ before, after: e.target.value })}
-            className="mt-1 w-full rounded-md border border-alphi-border bg-white px-3 py-1.5 font-mono text-sm text-alphi-navy focus:border-alphi-teal focus:outline-hidden"
+            className="mt-1 w-full rounded-md border border-alphi-line bg-white px-3 py-1.5 font-mono text-sm text-alphi-ink focus:border-alphi-accent focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus"
           />
         </label>
         <button
@@ -89,7 +89,7 @@ export function VisitWindowFields({
             const value = before.trim() !== '' ? before : after
             onChange({ before: value, after: value })
           }}
-          className="mt-4 shrink-0 rounded-md border border-alphi-border bg-white px-2 py-1.5 text-xs font-semibold text-alphi-navy hover:bg-alphi-slate disabled:opacity-50"
+          className="mt-4 shrink-0 rounded-md border border-alphi-line bg-white px-2 py-1.5 text-xs font-semibold text-alphi-ink hover:bg-alphi-band disabled:opacity-50"
         >
           simétrica
         </button>
@@ -104,6 +104,6 @@ export function VisitWindowText({
   visit: { windowDays?: number | null; windowBefore?: number | null; windowAfter?: number | null }
 }) {
   const label = formatVisitWindow(visit)
-  if (label === '—') return <span className="text-alphi-border">—</span>
+  if (label === '—') return <span className="text-alphi-inkmuted">—</span>
   return <>{label}</>
 }
