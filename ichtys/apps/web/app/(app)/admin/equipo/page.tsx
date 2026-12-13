@@ -9,8 +9,8 @@ export default async function EquipoPage() {
   if (!ctx) {
     return (
       <section className="mx-auto max-w-5xl space-y-4">
-        <h1 className="text-2xl font-semibold text-alphi-navy">Equipo y accesos</h1>
-        <p className="text-sm text-alphi-muted">No hay una organización activa en la sesión.</p>
+        <h1 className="text-b-h1 text-alphi-ink">Equipo y accesos</h1>
+        <p className="text-b-help text-alphi-inkmuted">No hay una organización activa en la sesión.</p>
       </section>
     )
   }
@@ -20,8 +20,8 @@ export default async function EquipoPage() {
   if (!canManageOrgAccess(ctx.access)) {
     return (
       <section className="mx-auto max-w-5xl space-y-4">
-        <h1 className="text-2xl font-semibold text-alphi-navy">Equipo y accesos</h1>
-        <p className="rounded-md border border-alphi-amber/30 bg-alphi-amber/10 px-4 py-3 text-sm text-alphi-amber">
+        <h1 className="text-b-h1 text-alphi-ink">Equipo y accesos</h1>
+        <p className="b-alert b-alert-warning px-4 py-3 text-sm" role="status">
           No tenés permiso para administrar el equipo de la organización.
         </p>
       </section>

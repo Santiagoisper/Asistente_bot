@@ -15,8 +15,8 @@ export default async function AdminPage() {
   if (!ctx) {
     return (
       <section className="mx-auto max-w-3xl space-y-4">
-        <h1 className="text-2xl font-semibold text-alphi-navy">Administración</h1>
-        <p className="text-sm text-alphi-muted">No hay una organización activa en la sesión.</p>
+        <h1 className="text-b-h1 text-alphi-ink">Administración</h1>
+        <p className="text-b-help text-alphi-inkmuted">No hay una organización activa en la sesión.</p>
       </section>
     )
   }
@@ -27,8 +27,8 @@ export default async function AdminPage() {
   if (!allows(ctx.access, 'access.manage_org', couldAdminister)) {
     return (
       <section className="mx-auto max-w-3xl space-y-4">
-        <h1 className="text-2xl font-semibold text-alphi-navy">Administración</h1>
-        <p className="rounded-md border border-alphi-amber/30 bg-alphi-amber/10 px-4 py-3 text-sm text-alphi-amber">
+        <h1 className="text-b-h1 text-alphi-ink">Administración</h1>
+        <p className="b-alert b-alert-warning px-4 py-3 text-sm" role="status">
           No tenés permiso para ver la administración de la organización.
         </p>
       </section>
@@ -76,31 +76,31 @@ export default async function AdminPage() {
 
   return (
     <section className="mx-auto max-w-5xl space-y-6">
-      <h1 className="text-2xl font-semibold text-alphi-navy">Administración</h1>
-      <p className="text-alphi-muted">
+      <h1 className="text-b-h1 text-alphi-ink">Administración</h1>
+      <p className="text-b-help text-alphi-inkmuted">
         Gestión de organización, estudios, documentos y usuarios.
       </p>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="alphi-card p-4">
-          <p className="text-xs uppercase tracking-wide text-alphi-muted">Estudios</p>
-          <p className="mt-1 text-2xl font-semibold text-alphi-navy">{studyList.length}</p>
+        <div className="rounded-[14px] bg-alphi-band px-4 py-3">
+          <p className="text-b-label uppercase tracking-wide text-alphi-inkmuted">Estudios</p>
+          <p className="mt-1 text-b-figure tabular-nums text-alphi-ink">{studyList.length}</p>
         </div>
-        <div className="alphi-card p-4">
-          <p className="text-xs uppercase tracking-wide text-alphi-muted">Documentos</p>
-          <p className="mt-1 text-2xl font-semibold text-alphi-navy">{docs.length}</p>
+        <div className="rounded-[14px] bg-alphi-band px-4 py-3">
+          <p className="text-b-label uppercase tracking-wide text-alphi-inkmuted">Documentos</p>
+          <p className="mt-1 text-b-figure tabular-nums text-alphi-ink">{docs.length}</p>
         </div>
-        <div className="alphi-card p-4">
-          <p className="text-xs uppercase tracking-wide text-alphi-muted">Eventos de auditoría</p>
-          <p className="mt-1 text-2xl font-semibold text-alphi-navy">{recentAudit.length}</p>
+        <div className="rounded-[14px] bg-alphi-band px-4 py-3">
+          <p className="text-b-label uppercase tracking-wide text-alphi-inkmuted">Eventos de auditoría</p>
+          <p className="mt-1 text-b-figure tabular-nums text-alphi-ink">{recentAudit.length}</p>
         </div>
       </div>
 
-      <div className="alphi-card overflow-hidden">
-        <div className="border-b border-alphi-border px-4 py-3">
-          <h2 className="text-sm font-semibold text-alphi-navy">Estado documental por estudio</h2>
+      <div className="b-card overflow-hidden">
+        <div className="border-b border-alphi-line px-4 py-3">
+          <h2 className="text-b-h2 text-alphi-ink">Estado documental por estudio</h2>
         </div>
-        <div className="divide-y divide-alphi-border">
+        <div className="divide-y divide-alphi-linesoft">
           {studyList.map((study) => {
             const studyDocs = docs.filter((d) => d.studyId === study.id)
             const readyCount = studyDocs.filter((d) => latestVersionByDocumentId.get(d.id)?.status === 'ready').length
@@ -108,49 +108,49 @@ export default async function AdminPage() {
             const errorCount = studyDocs.filter((d) => latestVersionByDocumentId.get(d.id)?.status === 'error').length
             return (
               <div key={study.id} className="px-4 py-3 text-sm">
-                <p className="font-medium text-alphi-navy">{study.name}</p>
-                <p className="text-xs text-alphi-muted">
+                <p className="font-medium text-alphi-ink">{study.name}</p>
+                <p className="text-xs text-alphi-inkmuted">
                   total: {studyDocs.length} · listos: {readyCount} · procesando: {processingCount} · con error: {errorCount}
                 </p>
               </div>
             )
           })}
           {studyList.length === 0 ? (
-            <p className="px-4 py-3 text-sm text-alphi-muted">No hay estudios creados en esta organización.</p>
+            <p className="px-4 py-3 text-sm text-alphi-inkmuted">No hay estudios creados en esta organización.</p>
           ) : null}
         </div>
       </div>
 
-      <div className="alphi-card overflow-hidden">
-        <div className="border-b border-alphi-border px-4 py-3">
-          <h2 className="text-sm font-semibold text-alphi-navy">Auditoría reciente (solo lectura)</h2>
+      <div className="b-card overflow-hidden">
+        <div className="border-b border-alphi-line px-4 py-3">
+          <h2 className="text-b-h2 text-alphi-ink">Auditoría reciente (solo lectura)</h2>
         </div>
         <div className="max-h-96 overflow-x-auto overflow-y-auto">
-          <table className="w-full min-w-[480px] table-fixed text-left text-xs">
+          <table className="b-table w-full min-w-[480px] table-fixed text-left text-xs">
             <colgroup>
               <col className="w-[30%]" />
               <col className="w-[30%]" />
               <col className="w-[40%]" />
             </colgroup>
-            <thead className="sticky top-0 bg-alphi-slate text-alphi-muted">
+            <thead className="sticky top-0">
               <tr>
                 <th className="px-3 py-2">Fecha</th>
                 <th className="px-3 py-2">Acción</th>
                 <th className="px-3 py-2">Recurso</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-alphi-border bg-white">
+            <tbody className="divide-y divide-alphi-linesoft bg-alphi-surface">
               {recentAudit.map((entry) => (
                 <tr key={entry.id}>
-                  <td className="px-3 py-2 align-top text-alphi-navy">{formatDateTimeWithZone(entry.createdAt, timeZone)}</td>
-                  <td className="px-3 py-2 align-top text-alphi-navy wrap-break-word">{entry.action}</td>
-                  <td className="px-3 py-2 align-top text-alphi-muted wrap-break-word">{entry.resourceType ?? '—'}:{entry.resourceId ?? '—'}</td>
+                  <td className="px-3 py-2 align-top text-alphi-ink">{formatDateTimeWithZone(entry.createdAt, timeZone)}</td>
+                  <td className="px-3 py-2 align-top text-alphi-ink wrap-break-word">{entry.action}</td>
+                  <td className="px-3 py-2 align-top text-alphi-inkmuted wrap-break-word">{entry.resourceType ?? '—'}:{entry.resourceId ?? '—'}</td>
                 </tr>
               ))}
             </tbody>
           </table>
           {recentAudit.length === 0 ? (
-            <p className="px-4 py-3 text-sm text-alphi-muted">No hay eventos de auditoría para mostrar.</p>
+            <p className="px-4 py-3 text-sm text-alphi-inkmuted">No hay eventos de auditoría para mostrar.</p>
           ) : null}
         </div>
       </div>

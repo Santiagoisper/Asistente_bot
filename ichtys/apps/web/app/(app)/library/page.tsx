@@ -88,9 +88,9 @@ export default async function LibraryPage() {
     <div className="mx-auto max-w-5xl space-y-6">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="alphi-label mb-1">Librería de protocolos</p>
-          <h1 className="text-2xl font-bold text-alphi-navy">Protocolos de la organización</h1>
-          <p className="mt-1 text-sm text-alphi-muted">
+          <p className="text-b-label mb-1 text-alphi-inkmuted">Librería de protocolos</p>
+          <h1 className="text-b-h1 text-alphi-ink">Protocolos de la organización</h1>
+          <p className="mt-1 text-b-help text-alphi-inkmuted">
             {rows.length} protocolo{rows.length !== 1 ? 's' : ''} &middot; todo lo extraído de cada uno en un solo lugar.
           </p>
         </div>

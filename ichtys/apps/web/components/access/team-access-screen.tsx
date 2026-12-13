@@ -149,8 +149,8 @@ export function TeamAccessScreen({ timeZone }: { timeZone: string }) {
   if (loadFailed) {
     return (
       <section className="mx-auto max-w-5xl space-y-4">
-        <h1 className="text-2xl font-semibold text-alphi-navy">Equipo y accesos</h1>
-        <p className="rounded-md border border-alphi-rose/30 bg-alphi-rose/10 px-4 py-3 text-sm text-alphi-rose">
+        <h1 className="text-b-h1 text-alphi-ink">Equipo y accesos</h1>
+        <p className="b-alert b-alert-danger px-4 py-3 text-sm" role="alert">
           No se pudo cargar el equipo. Recargá la página.
         </p>
       </section>
@@ -160,8 +160,8 @@ export function TeamAccessScreen({ timeZone }: { timeZone: string }) {
   if (!data) {
     return (
       <section className="mx-auto max-w-5xl space-y-4">
-        <h1 className="text-2xl font-semibold text-alphi-navy">Equipo y accesos</h1>
-        <p className="text-sm text-alphi-muted">Cargando…</p>
+        <h1 className="text-b-h1 text-alphi-ink">Equipo y accesos</h1>
+        <p className="text-sm text-alphi-inkmuted">Cargando…</p>
       </section>
     )
   }
@@ -171,28 +171,28 @@ export function TeamAccessScreen({ timeZone }: { timeZone: string }) {
   return (
     <section className="mx-auto max-w-5xl space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-alphi-navy">Equipo y accesos</h1>
-        <p className="mt-1 text-sm text-alphi-muted">Quién tiene cada función y a qué estudios entra.</p>
+        <h1 className="text-b-h1 text-alphi-ink">Equipo y accesos</h1>
+        <p className="mt-1 text-b-help text-alphi-inkmuted">Quién tiene cada función y a qué estudios entra.</p>
       </div>
 
-      <div className="alphi-card p-4">
-        <p className="text-sm font-semibold text-alphi-navy">{mode.title}</p>
-        <p className="mt-1 text-sm text-alphi-muted">{mode.detail}</p>
+      <div className="b-card p-4">
+        <p className="text-sm font-semibold text-alphi-ink">{mode.title}</p>
+        <p className="mt-1 text-sm text-alphi-inkmuted">{mode.detail}</p>
       </div>
 
       <ModePanel onChanged={load} />
 
       {data.truncated ? (
-        <p className="rounded-md border border-alphi-amber/30 bg-alphi-amber/10 px-4 py-3 text-sm text-alphi-amber">
+        <p className="b-alert b-alert-warning px-4 py-3 text-sm" role="status">
           La lista viene incompleta porque la organización tiene mucha gente. Para dar funciones o accesos, usá el
           identificador exacto de cada persona.
         </p>
       ) : null}
 
       {data.orphanUserIds.length > 0 ? (
-        <div className="alphi-card p-4">
-          <p className="text-sm font-semibold text-alphi-navy">Accesos de personas que ya no están</p>
-          <p className="mt-1 text-sm text-alphi-muted">
+        <div className="b-card p-4">
+          <p className="text-sm font-semibold text-alphi-ink">Accesos de personas que ya no están</p>
+          <p className="mt-1 text-sm text-alphi-inkmuted">
             Quedan funciones o accesos de {data.orphanUserIds.length}{' '}
             {data.orphanUserIds.length === 1 ? 'persona que dejó' : 'personas que dejaron'} la organización. Figuran
             abajo para poder darlas de baja.
@@ -205,8 +205,8 @@ export function TeamAccessScreen({ timeZone }: { timeZone: string }) {
           role="status"
           className={
             noticeIsError
-              ? 'rounded-md border border-alphi-rose/30 bg-alphi-rose/10 px-4 py-3 text-sm text-alphi-rose'
-              : 'rounded-md border border-alphi-teal/30 bg-alphi-teal/10 px-4 py-3 text-sm text-alphi-teal'
+              ? 'b-alert b-alert-danger px-4 py-3 text-sm'
+              : 'rounded-lg border border-alphi-line bg-alphi-accenttint px-4 py-3 text-sm text-alphi-accent'
           }
         >
           {notice}
@@ -224,7 +224,7 @@ export function TeamAccessScreen({ timeZone }: { timeZone: string }) {
           />
         ))}
         {data.people.length === 0 ? (
-          <p className="text-sm text-alphi-muted">No hay integrantes en la organización.</p>
+          <p className="text-sm text-alphi-inkmuted">No hay integrantes en la organización.</p>
         ) : null}
       </div>
 
@@ -280,19 +280,19 @@ function MemberRow({
   }
 
   return (
-    <article className="alphi-card divide-y divide-alphi-border">
+    <article className="b-card divide-y divide-alphi-linesoft">
       <header className="flex flex-wrap items-baseline justify-between gap-2 px-4 py-3">
         <div>
-          <p className="text-sm font-semibold text-alphi-navy">
+          <p className="text-sm font-semibold text-alphi-ink">
             {person.name}
-            {person.isSelf ? <span className="ml-2 text-xs font-normal text-alphi-muted">(vos)</span> : null}
+            {person.isSelf ? <span className="ml-2 text-xs font-normal text-alphi-inkmuted">(vos)</span> : null}
           </p>
-          <p className="text-xs text-alphi-muted">
+          <p className="text-xs text-alphi-inkmuted">
             {person.identifier} · rol: {ROLE_LABELS[person.role as keyof typeof ROLE_LABELS] ?? person.role}
           </p>
         </div>
         {person.authorsWithoutInvestigator ? (
-          <p className="text-xs text-alphi-amber">Escribió evoluciones y no tiene la función Investigador/a (M15)</p>
+          <p className="text-xs text-alphi-warning">Escribió evoluciones y no tiene la función Investigador/a (M15)</p>
         ) : null}
       </header>
 
@@ -302,7 +302,7 @@ function MemberRow({
             <span
               key={fn}
               title={FUNCTION_HINTS[fn]}
-              className="inline-flex items-center gap-1 rounded-full border border-alphi-teal/40 bg-alphi-teal/10 px-2.5 py-0.5 text-xs text-alphi-teal"
+              className="inline-flex items-center gap-1 rounded-full border border-alphi-accent/40 bg-alphi-accenttint px-2.5 py-0.5 text-xs text-alphi-accent"
             >
               {FUNCTION_LABELS[fn]}
               <button
@@ -310,18 +310,18 @@ function MemberRow({
                 aria-label={`Quitar ${FUNCTION_LABELS[fn]}`}
                 disabled={isBusy}
                 onClick={() => onAction({ kind: 'revoke-function', userId: person.userId, functionKey: fn })}
-                className="rounded-sm px-1 text-alphi-muted hover:bg-alphi-teal/20 hover:text-alphi-teal"
+                className="rounded-sm px-1 text-alphi-inkmuted hover:text-alphi-accent"
               >
                 ×
               </button>
             </span>
           ))}
-          {person.functions.length === 0 ? <span className="text-xs text-alphi-muted">Sin funciones cargadas.</span> : null}
+          {person.functions.length === 0 ? <span className="text-xs text-alphi-inkmuted">Sin funciones cargadas.</span> : null}
         </div>
 
         {person.suggestedFunctions.length > 0 ? (
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs text-alphi-muted">Sugerido por su rol:</span>
+            <span className="text-xs text-alphi-inkmuted">Sugerido por su rol:</span>
             {person.suggestedFunctions.map((fn) => (
               <button
                 key={fn}
@@ -329,7 +329,7 @@ function MemberRow({
                 title={FUNCTION_HINTS[fn]}
                 disabled={isBusy}
                 onClick={() => onAction({ kind: 'grant-function', userId: person.userId, functionKey: fn })}
-                className="alphi-btn-ghost rounded-full border border-dashed border-alphi-border px-2.5 py-0.5 text-xs"
+                className="rounded-full border border-dashed border-alphi-linesoft bg-alphi-surface px-2.5 py-0.5 text-xs text-alphi-inkmuted hover:border-alphi-accent hover:text-alphi-accent"
               >
                 + {FUNCTION_LABELS[fn]}
               </button>
@@ -343,7 +343,7 @@ function MemberRow({
               aria-label={`Función para ${person.name}`}
               value={selectedFunction}
               onChange={(e) => setSelectedFunction(e.target.value as MemberFunction | '')}
-              className="rounded-sm border border-alphi-border bg-white px-2 py-1 text-xs text-alphi-navy"
+              className="rounded-lg border border-alphi-line bg-alphi-surface px-2 py-1 text-xs text-alphi-ink focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus"
             >
               <option value="">Elegir función…</option>
               {assignableFunctions.map((fn) => (
@@ -360,13 +360,13 @@ function MemberRow({
                 onAction({ kind: 'grant-function', userId: person.userId, functionKey: selectedFunction })
                 setSelectedFunction('')
               }}
-              className="alphi-btn-secondary px-3 py-1 text-xs"
+              className="b-btn b-btn-secondary px-3 py-1 text-xs"
             >
               Asignar
             </button>
           </div>
         ) : (
-          <p className="text-xs text-alphi-muted">Tiene todas las funciones.</p>
+          <p className="text-xs text-alphi-inkmuted">Tiene todas las funciones.</p>
         )}
       </div>
 
@@ -376,11 +376,11 @@ function MemberRow({
             const expired = membership.expiresAt !== null && new Date(membership.expiresAt).getTime() <= Date.now()
             return (
               <li key={membership.studyId} className="flex items-center justify-between gap-2 text-xs">
-                <span className="text-alphi-navy">
+                <span className="text-alphi-ink">
                   {studyName(membership.studyId)}
-                  {membership.studyLabel ? <span className="text-alphi-muted"> · {membership.studyLabel}</span> : null}
+                  {membership.studyLabel ? <span className="text-alphi-inkmuted"> · {membership.studyLabel}</span> : null}
                   {membership.expiresAt ? (
-                    <span className={expired ? 'text-alphi-rose' : 'text-alphi-muted'}>
+                    <span className={expired ? 'text-alphi-danger' : 'text-alphi-inkmuted'}>
                       {' '}
                       · vence {new Date(membership.expiresAt).toLocaleDateString('es-AR')}
                       {expired ? ' (vencido)' : ''}
@@ -391,7 +391,7 @@ function MemberRow({
                   type="button"
                   disabled={isBusy}
                   onClick={() => onAction({ kind: 'revoke-membership', userId: person.userId, studyId: membership.studyId })}
-                  className="rounded-sm px-2 py-0.5 text-alphi-muted hover:bg-alphi-rose/10 hover:text-alphi-rose"
+                  className="rounded-sm px-2 py-0.5 text-alphi-inkmuted hover:text-alphi-danger"
                 >
                   Quitar acceso
                 </button>
@@ -399,7 +399,7 @@ function MemberRow({
             )
           })}
           {person.studies.length === 0 ? (
-            <li className="text-xs text-alphi-muted">Sin acceso a estudios.</li>
+            <li className="text-xs text-alphi-inkmuted">Sin acceso a estudios.</li>
           ) : null}
         </ul>
 
@@ -410,7 +410,7 @@ function MemberRow({
                 aria-label={`Estudio para ${person.name}`}
                 value={selectedStudy}
                 onChange={(e) => setSelectedStudy(e.target.value)}
-                className="rounded-sm border border-alphi-border bg-white px-2 py-1 text-xs text-alphi-navy"
+                className="rounded-lg border border-alphi-line bg-alphi-surface px-2 py-1 text-xs text-alphi-ink focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus"
               >
                 <option value="">Elegir estudio…</option>
                 {studies.map((study) => (
@@ -425,7 +425,7 @@ function MemberRow({
                 onChange={(e) => setStudyLabel(e.target.value)}
                 maxLength={60}
                 placeholder="Etiqueta (PI, Sub-PI…)"
-                className="w-40 rounded-sm border border-alphi-border bg-white px-2 py-1 text-xs text-alphi-navy"
+                className="w-40 rounded-lg border border-alphi-line bg-alphi-surface px-2 py-1 text-xs text-alphi-ink focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus"
               />
               <input
                 type="date"
@@ -435,19 +435,19 @@ function MemberRow({
                 min={isoDate(1)}
                 max={isoDate(MONITOR_MEMBERSHIP_MAX_DAYS)}
                 required={monitorNeedsExpiry || undefined}
-                className="rounded-sm border border-alphi-border bg-white px-2 py-1 text-xs text-alphi-navy"
+                className="rounded-lg border border-alphi-line bg-alphi-surface px-2 py-1 text-xs text-alphi-ink focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus"
               />
               <button
                 type="button"
                 disabled={isBusy || selectedStudy === ''}
                 onClick={grantMembership}
-                className="alphi-btn-primary px-3 py-1 text-xs"
+                className="b-btn b-btn-primary px-3 py-1 text-xs"
               >
                 Dar acceso
               </button>
             </div>
-            <p className="text-xs text-alphi-muted">{ACCESS_EXPIRY_GUIDE}</p>
-            {localError ? <p className="text-xs text-alphi-rose">{localError}</p> : null}
+            <p className="text-xs text-alphi-inkmuted">{ACCESS_EXPIRY_GUIDE}</p>
+            {localError ? <p className="text-xs text-alphi-danger" role="alert">{localError}</p> : null}
           </div>
         ) : null}
       </div>

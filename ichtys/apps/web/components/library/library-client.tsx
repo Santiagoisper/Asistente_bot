@@ -47,13 +47,13 @@ function specStatusLabel(status: LibraryRow['specStatus'], partial?: boolean): s
 function specStatusClass(status: LibraryRow['specStatus']): string {
   switch (status) {
     case 'approved':
-      return 'border-alphi-sage/30 bg-alphi-sage/10 text-alphi-sage'
+      return 'border-alphi-accent/40 bg-alphi-accenttint text-alphi-accent'
     case 'draft':
-      return 'border-alphi-amber/30 bg-alphi-amber/10 text-alphi-amber'
+      return 'border-alphi-warning/40 bg-alphi-warningsoft text-alphi-warning'
     case 'superseded':
-      return 'border-alphi-border bg-alphi-slate text-alphi-muted'
+      return 'border-alphi-line bg-alphi-band text-alphi-inkmuted'
     case null:
-      return 'border-alphi-border bg-alphi-slate text-alphi-muted'
+      return 'border-alphi-line bg-alphi-band text-alphi-inkmuted'
   }
 }
 
@@ -79,14 +79,14 @@ export function LibraryClient({ rows }: { rows: LibraryRow[] }) {
 
   if (rows.length === 0) {
     return (
-      <div className="alphi-card flex flex-col items-center justify-center gap-4 py-16 text-center">
+      <div className="b-card flex flex-col items-center justify-center gap-4 py-16 text-center">
         <div>
-          <p className="text-base font-bold text-alphi-navy">La librería está vacía</p>
-          <p className="mt-1 max-w-xs text-sm text-alphi-muted">
+          <p className="text-base font-bold text-alphi-ink">La librería está vacía</p>
+          <p className="mt-1 max-w-xs text-sm text-alphi-inkmuted">
             Importá protocolos para construir la librería con todo extraído automáticamente.
           </p>
         </div>
-        <Link href="/studies/import" className="alphi-btn-primary">
+        <Link href="/studies/import" className="b-btn b-btn-primary">
           Importar protocolos
         </Link>
       </div>
@@ -108,7 +108,7 @@ export function LibraryClient({ rows }: { rows: LibraryRow[] }) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Buscar por nombre, código o fase..."
-          className="alphi-input sm:max-w-xs"
+          className="min-h-11 w-full rounded-lg border border-alphi-line bg-alphi-surface px-3 text-sm text-alphi-ink focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus sm:max-w-xs"
         />
         <div className="flex flex-wrap gap-1.5">
           {FILTERS.map((f) => (
@@ -119,8 +119,8 @@ export function LibraryClient({ rows }: { rows: LibraryRow[] }) {
               className={[
                 'rounded-full border px-3 py-1 text-xs font-medium transition-all',
                 filter === f.id
-                  ? 'border-alphi-teal/60 bg-alphi-teal/10 text-alphi-teal'
-                  : 'border-alphi-border bg-white text-alphi-muted hover:border-alphi-teal/40 hover:text-alphi-navy',
+                  ? 'border-alphi-accent/60 bg-alphi-accenttint text-alphi-accent'
+                  : 'border-alphi-line bg-alphi-surface text-alphi-inkmuted hover:border-alphi-accent/40 hover:text-alphi-ink',
               ].join(' ')}
             >
               {f.label}
@@ -130,7 +130,7 @@ export function LibraryClient({ rows }: { rows: LibraryRow[] }) {
       </div>
 
       {filtered.length === 0 ? (
-        <p className="alphi-card px-4 py-8 text-center text-sm text-alphi-muted">
+        <p className="b-card px-4 py-8 text-center text-sm text-alphi-inkmuted">
           No hay protocolos que coincidan con el filtro.
         </p>
       ) : (
@@ -142,36 +142,36 @@ export function LibraryClient({ rows }: { rows: LibraryRow[] }) {
             // tarjeta crecía hasta ~2550-2700px aunque el texto interno ya
             // tuviera truncate — el ellipsis nunca llegaba a aplicarse
             // porque el grid primero agrandaba la columna para "hacer lugar".
-            <div key={r.studyId} className="alphi-card min-w-0 p-5">
+            <div key={r.studyId} className="b-card min-w-0 p-5">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="truncate text-base font-bold text-alphi-navy">{r.name}</h2>
+                    <h2 className="truncate text-base font-bold text-alphi-ink">{r.name}</h2>
                     {r.protocolCode && (
-                      <span className="rounded-sm bg-alphi-slate px-1.5 py-0.5 font-mono text-[11px] text-alphi-muted">
+                      <span className="rounded-sm bg-alphi-band px-1.5 py-0.5 font-mono text-[11px] text-alphi-inkmuted">
                         {r.protocolCode}
                       </span>
                     )}
                   </div>
-                  {r.title && <p className="mt-0.5 truncate text-sm text-alphi-muted">{r.title}</p>}
+                  {r.title && <p className="mt-0.5 truncate text-sm text-alphi-inkmuted">{r.title}</p>}
                 </div>
                 <span className={['shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-medium', specStatusClass(r.specStatus)].join(' ')}>
                   {specStatusLabel(r.specStatus, r.specPartial)}
                 </span>
               </div>
 
-              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-alphi-muted">
-                {r.phase && <span>Fase: <strong className="text-alphi-navy">{r.phase}</strong></span>}
-                <span>Docs indexados: <strong className="text-alphi-navy">{r.indexedDocs}</strong></span>
-                <span>Inclusión: <strong className="text-alphi-navy">{r.inclusionCount}</strong></span>
-                <span>Exclusión: <strong className="text-alphi-navy">{r.exclusionCount}</strong></span>
-                <span>Endpoints: <strong className="text-alphi-navy">{r.endpointCount}</strong></span>
-                <span>Visitas: <strong className="text-alphi-navy">{r.visitCount}</strong></span>
+              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-alphi-inkmuted">
+                {r.phase && <span>Fase: <strong className="text-alphi-ink">{r.phase}</strong></span>}
+                <span>Docs indexados: <strong className="text-alphi-ink">{r.indexedDocs}</strong></span>
+                <span>Inclusión: <strong className="text-alphi-ink">{r.inclusionCount}</strong></span>
+                <span>Exclusión: <strong className="text-alphi-ink">{r.exclusionCount}</strong></span>
+                <span>Endpoints: <strong className="text-alphi-ink">{r.endpointCount}</strong></span>
+                <span>Visitas: <strong className="text-alphi-ink">{r.visitCount}</strong></span>
               </div>
 
               {r.terminology.length > 0 && (
-                <div className="mt-3 border-t border-alphi-border/50 pt-2.5">
-                  <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-alphi-muted">
+                <div className="mt-3 border-t border-alphi-linesoft pt-2.5">
+                  <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-alphi-inkmuted">
                     Terminología detectada
                   </p>
                   <div className="flex flex-wrap gap-1.5">
@@ -181,12 +181,7 @@ export function LibraryClient({ rows }: { rows: LibraryRow[] }) {
                         <span
                           key={`${t.system}:${t.code}`}
                           title={`${t.system} · ${t.code}\n${t.display}`}
-                          className={[
-                            'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium',
-                            isSnomed
-                              ? 'border-alphi-teal/30 bg-alphi-teal/10 text-alphi-teal'
-                              : 'border-alphi-sage/30 bg-alphi-sage/10 text-alphi-sage',
-                          ].join(' ')}
+                          className="inline-flex items-center gap-1 rounded-full border border-alphi-accent/40 bg-alphi-accenttint px-2 py-0.5 text-[10px] font-medium text-alphi-accent"
                         >
                           <span className="font-bold uppercase">{isSnomed ? 'SCT' : 'LOINC'}</span>
                           <span className="max-w-[120px] truncate">{t.display}</span>
@@ -194,7 +189,7 @@ export function LibraryClient({ rows }: { rows: LibraryRow[] }) {
                       )
                     })}
                     {r.terminology.length > MAX_TERMINOLOGY_CHIPS && (
-                      <span className="inline-flex items-center rounded-full border border-alphi-border px-2 py-0.5 text-[10px] text-alphi-muted">
+                      <span className="inline-flex items-center rounded-full border border-alphi-line px-2 py-0.5 text-[10px] text-alphi-inkmuted">
                         +{r.terminology.length - MAX_TERMINOLOGY_CHIPS}
                       </span>
                     )}
@@ -203,13 +198,13 @@ export function LibraryClient({ rows }: { rows: LibraryRow[] }) {
               )}
 
               <div className="mt-4 flex flex-wrap gap-2">
-                <Link href={`/studies/${r.studyId}/chat`} className="alphi-btn-secondary text-xs">
+                <Link href={`/studies/${r.studyId}/chat`} className="b-btn b-btn-secondary text-xs">
                   Consultar
                 </Link>
-                <Link href={`/studies/${r.studyId}/spec`} className="alphi-btn-ghost text-xs">
+                <Link href={`/studies/${r.studyId}/spec`} className="b-link text-xs">
                   Ver spec
                 </Link>
-                <Link href={`/studies/${r.studyId}/documents`} className="alphi-btn-ghost text-xs">
+                <Link href={`/studies/${r.studyId}/documents`} className="b-link text-xs">
                   Documentos
                 </Link>
               </div>

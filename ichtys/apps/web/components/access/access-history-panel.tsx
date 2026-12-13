@@ -84,36 +84,36 @@ export function AccessHistoryPanel({
   }
 
   return (
-    <div className="alphi-card p-4" aria-labelledby="access-history-title">
-      <h2 id="access-history-title" className="text-base font-semibold text-alphi-navy">
+    <div className="b-card p-4" aria-labelledby="access-history-title">
+      <h2 id="access-history-title" className="text-b-h2 text-alphi-ink">
         {HISTORY_TEXTS.title}
       </h2>
-      <p className="mt-1 text-sm text-alphi-muted">{HISTORY_TEXTS.detail}</p>
+      <p className="mt-1 text-sm text-alphi-inkmuted">{HISTORY_TEXTS.detail}</p>
 
       {entries.length > 0 ? (
-        <ol className="mt-3 divide-y divide-alphi-border">
+        <ol className="mt-3 divide-y divide-alphi-linesoft">
           {entries.map((entry) => (
             <li key={entry.id} className="flex flex-col gap-0.5 py-2 text-sm sm:flex-row sm:gap-4">
-              <time dateTime={entry.at} className="shrink-0 text-alphi-muted sm:w-40">
+              <time dateTime={entry.at} className="shrink-0 text-alphi-inkmuted sm:w-40">
                 {formatDateTime(entry.at, timeZone)}
               </time>
-              <span className="text-alphi-navy">{describeHistoryEntry(entry, names, studyNames, timeZone, { listTruncated })}</span>
+              <span className="text-alphi-ink">{describeHistoryEntry(entry, names, studyNames, timeZone, { listTruncated })}</span>
             </li>
           ))}
         </ol>
       ) : null}
 
       {!loading && !failed && entries.length === 0 ? (
-        <p className="mt-3 text-sm text-alphi-muted">{HISTORY_TEXTS.empty}</p>
+        <p className="mt-3 text-sm text-alphi-inkmuted">{HISTORY_TEXTS.empty}</p>
       ) : null}
       {failed ? (
-        <p role="status" className="mt-3 text-sm text-alphi-rose">
+        <p role="status" className="mt-3 text-sm text-alphi-danger">
           {HISTORY_TEXTS.loadFailed}
         </p>
       ) : null}
-      {loading ? <p className="mt-3 text-sm text-alphi-muted">{HISTORY_TEXTS.loading}</p> : null}
+      {loading ? <p className="mt-3 text-sm text-alphi-inkmuted">{HISTORY_TEXTS.loading}</p> : null}
       {next && !loading ? (
-        <button type="button" className="mt-3 text-sm font-semibold text-alphi-teal underline" onClick={() => void loadMore()}>
+        <button type="button" className="mt-3 text-sm font-semibold text-alphi-accent underline" onClick={() => void loadMore()}>
           {HISTORY_TEXTS.more}
         </button>
       ) : null}
