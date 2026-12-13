@@ -18,6 +18,7 @@ interface MarketingShellProps {
   eyebrow?: string
   title?: string
   description?: string
+  heroSize?: 'default' | 'compact'
 }
 
 /**
@@ -27,7 +28,7 @@ interface MarketingShellProps {
  * El eyebrow accent sobre la retícula de página es el par N3 (5,20:1, AA —
  * repetición independiente del Reviewer 13/12).
  */
-export function MarketingShell({ children, eyebrow, title, description }: MarketingShellProps) {
+export function MarketingShell({ children, eyebrow, title, description, heroSize = 'default' }: MarketingShellProps) {
   return (
     <div className="min-h-screen b-reticula-page">
       <header className="b-header">
@@ -69,7 +70,13 @@ export function MarketingShell({ children, eyebrow, title, description }: Market
                 {eyebrow}
               </p>
             )}
-            {title && <h1 className="mt-3 text-b-h1 text-alphi-ink">{title}</h1>}
+            {title && (
+              <h1
+                className={`mt-3 text-alphi-ink ${heroSize === 'compact' ? 'text-[2rem] leading-[2.375rem]' : 'text-b-h1'}`}
+              >
+                {title}
+              </h1>
+            )}
             {description && (
               <p className="mt-3 text-b-body leading-relaxed text-alphi-inkmuted">{description}</p>
             )}
