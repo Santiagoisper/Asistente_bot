@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { IconoB } from '../../../components/b/icons'
 import { MarketingShell, DEMO_MAILTO } from '../../../components/marketing/marketing-shell'
 
 export const metadata: Metadata = {
@@ -54,7 +55,7 @@ const TIERS: PricingTier[] = [
     ],
     note: 'Incluye acompañamiento compliance pre-PHI.',
   },
-] 
+]
 
 export default function PricingPage() {
   return (
@@ -63,52 +64,59 @@ export default function PricingPage() {
       title="Precios"
       description="Modelo B2B para trial-ops regulado. Precios indicativos sujetos a contrato — no checkout self-serve en esta fase del producto."
     >
-      <div className="mb-8 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-alphi-navy/90">
-        <strong>Estado honesto:</strong> MVP pre-validación, pre-revenue. Billing automatizado (Stripe)
-        planificado post go-live con PHI. Hoy el acceso es por acuerdo comercial.
+      <div className="b-alert b-alert-warning mb-8" role="status">
+        <IconoB nombre="avisoambar" size={20} className="mt-0.5 shrink-0 text-alphi-warning" />
+        <p>
+          <strong className="b-alert-title">Estado honesto:</strong> MVP pre-validación,
+          pre-revenue. Billing automatizado (Stripe) planificado post go-live con PHI. Hoy el
+          acceso es por acuerdo comercial.
+        </p>
       </div>
 
       <div className="grid gap-6 md:grid-cols-3">
         {TIERS.map((tier) => (
-          <section
-            key={tier.name}
-            className={`rounded-lg border bg-white p-6 ${
-              tier.highlighted ? 'border-alphi-teal shadow-alphi-panel' : 'border-alphi-border'
-            }`}
-          >
-            <h2 className="text-lg font-bold text-alphi-navy">{tier.name}</h2>
-            <p className="mt-1 text-xs text-alphi-muted">{tier.audience}</p>
-            <p className="mt-4 text-2xl font-bold text-alphi-teal">{tier.price}</p>
-            <ul className="mt-4 space-y-2 text-sm text-alphi-navy/90">
-              {tier.features.map((f) => (
-                <li key={f} className="flex gap-2">
-                  <span className="text-alphi-teal">✓</span>
-                  {f}
-                </li>
-              ))}
-            </ul>
-            <p className="mt-4 text-xs text-alphi-muted">{tier.note}</p>
+          <section key={tier.name} className="b-card">
+            <div className={`b-card-head ${tier.highlighted ? 'bg-alphi-band' : ''}`}>
+              <h2 className="text-b-h2 text-alphi-ink">{tier.name}</h2>
+              <p className="mt-0.5 text-b-help text-alphi-inkmuted">{tier.audience}</p>
+            </div>
+            <div className="b-card-body">
+              <p className="text-b-figure text-alphi-accent">{tier.price}</p>
+              <ul className="mt-4 space-y-2 text-b-body text-alphi-ink">
+                {tier.features.map((f) => (
+                  <li key={f} className="flex gap-2">
+                    <IconoB
+                      nombre="confirmar"
+                      size={16}
+                      className="mt-1 shrink-0 text-alphi-accent"
+                    />
+                    <span>{f}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="b-help mt-4">{tier.note}</p>
+            </div>
           </section>
         ))}
       </div>
 
-      <section className="mt-10 rounded-lg border border-alphi-border bg-white p-6">
-        <h2 className="text-lg font-bold text-alphi-navy">Unidad de valor</h2>
-        <p className="mt-3 text-sm leading-relaxed text-alphi-navy/90">
-          Cobramos por <strong>estudio activo</strong> o <strong>sitio en red</strong>, no por usuario
-          individual. El coordinador accede con credenciales provistas por el sponsor — el buyer es
-          sponsor, CRO o red de sitios.
-        </p>
-        <p className="mt-3 text-sm text-alphi-muted">
-          Referencia de mercado general (no pricing ALPHI): herramientas self-serve de documentación
-          clínica pueden cobrar por uso; nosotros priorizamos contratos regulados con trazabilidad.
-        </p>
-        <Link
-          href={DEMO_MAILTO}
-          className="mt-6 inline-block rounded-md bg-alphi-navy px-4 py-2 text-sm font-semibold text-white hover:bg-alphi-navydim"
-        >
-          Solicitar demo o cotización
-        </Link>
+      <section className="b-card mt-10">
+        <div className="b-card-body">
+          <h2 className="text-b-h2 text-alphi-ink">Unidad de valor</h2>
+          <p className="mt-3 text-b-body leading-relaxed text-alphi-ink">
+            Cobramos por <strong>estudio activo</strong> o <strong>sitio en red</strong>, no por
+            usuario individual. El coordinador accede con credenciales provistas por el sponsor —
+            el buyer es sponsor, CRO o red de sitios.
+          </p>
+          <p className="b-help mt-3">
+            Referencia de mercado general (no pricing ALPHI): herramientas self-serve de
+            documentación clínica pueden cobrar por uso; nosotros priorizamos contratos regulados
+            con trazabilidad.
+          </p>
+          <Link href={DEMO_MAILTO} className="b-btn b-btn-m b-btn-primary mt-6">
+            Solicitar demo o cotización
+          </Link>
+        </div>
       </section>
     </MarketingShell>
   )
