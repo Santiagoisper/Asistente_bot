@@ -60,14 +60,14 @@ export function SpecReextractButton({ studyId }: { studyId: string }) {
     <div>
       <button
         type="button"
-        className="alphi-btn-secondary text-sm"
+        className="b-btn b-btn-secondary text-sm"
         disabled={loading}
         onClick={() => void handleClick()}
       >
         {loading ? 'Reintentando (2–5 min)…' : 'Reintentar extracción'}
       </button>
       {message && (
-        <p className={['mt-2 text-xs', isError ? 'text-alphi-rose' : 'text-alphi-muted'].join(' ')}>
+        <p className={['mt-2 text-xs', isError ? 'text-alphi-danger' : 'text-alphi-inkmuted'].join(' ')}>
           {message}
         </p>
       )}

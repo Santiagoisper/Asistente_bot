@@ -106,16 +106,16 @@ export default async function StudySpecPage({ params }: SpecPageProps) {
           initialMeaningful={false}
         />
         {extractionFailed ? (
-          <div className="rounded-xl border border-alphi-rose/30 bg-alphi-rose/5 px-4 py-6 text-center">
-            <p className="text-sm font-semibold text-alphi-navy">
+          <div className="rounded-xl border border-alphi-danger/40 bg-alphi-dangersoft px-4 py-6 text-center">
+            <p className="text-sm font-semibold text-alphi-ink">
               No se pudo extraer el cronograma ni los criterios
             </p>
-            <p className="mt-2 text-sm text-alphi-muted">
+            <p className="mt-2 text-sm text-alphi-inkmuted">
               El protocolo se indexó para el chat, pero la extracción automática del spec
               falló{attemptExtractionWarnings.length > 0 ? ':' : '.'} Podés reintentarla desde acá.
             </p>
             {attemptExtractionWarnings.length > 0 && (
-              <ul className="mt-2 list-disc space-y-0.5 pl-5 text-left text-sm text-alphi-muted">
+              <ul className="mt-2 list-disc space-y-0.5 pl-5 text-left text-sm text-alphi-inkmuted">
                 {attemptExtractionWarnings.map((w, i) => (
                   <li key={i} className="wrap-break-word">{w}</li>
                 ))}
@@ -127,13 +127,13 @@ export default async function StudySpecPage({ params }: SpecPageProps) {
           </div>
         ) : (
           <div className="py-8 text-center">
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-alphi-teallit">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-alphi-accenttint">
               <span className="text-2xl">🔬</span>
             </div>
-            <p className="text-sm font-semibold text-alphi-navy">
+            <p className="text-sm font-semibold text-alphi-ink">
               {protocolProcessing ? 'Extrayendo spec del protocolo…' : 'Sin spec extraído todavía'}
             </p>
-            <p className="mt-1 text-sm text-alphi-muted">
+            <p className="mt-1 text-sm text-alphi-inkmuted">
               {protocolProcessing
                 ? 'ALPHI está indexando el PDF. Los criterios aparecerán acá automáticamente.'
                 : 'Subí un protocolo y ALPHI extraerá automáticamente los criterios, endpoints y visitas.'}
@@ -147,9 +147,9 @@ export default async function StudySpecPage({ params }: SpecPageProps) {
   const parsed = studySpecSchema.safeParse(row.spec)
   if (!parsed.success) {
     return (
-      <div className="rounded-xl border border-alphi-rose/30 bg-alphi-rose/5 px-4 py-6 text-center">
-        <p className="text-sm font-semibold text-alphi-navy">Spec corrupto en base de datos</p>
-        <p className="mt-2 text-sm text-alphi-muted">
+      <div className="rounded-xl border border-alphi-danger/40 bg-alphi-dangersoft px-4 py-6 text-center">
+        <p className="text-sm font-semibold text-alphi-ink">Spec corrupto en base de datos</p>
+        <p className="mt-2 text-sm text-alphi-inkmuted">
           La versión v{row.version} no cumple el schema actual. Podés re-extraer el spec desde el protocolo indexado.
         </p>
         <div className="mt-4">
@@ -177,14 +177,14 @@ export default async function StudySpecPage({ params }: SpecPageProps) {
       />
       {extractionFailed ? (
         <>
-          <div className="rounded-xl border border-alphi-rose/30 bg-alphi-rose/5 px-4 py-3 text-sm text-alphi-navy">
+          <div className="rounded-xl border border-alphi-danger/40 bg-alphi-dangersoft px-4 py-3 text-sm text-alphi-ink">
             <p className="font-semibold">No se pudo extraer el cronograma ni los criterios</p>
-            <p className="mt-1 text-alphi-muted">
+            <p className="mt-1 text-alphi-inkmuted">
               El protocolo está indexado para el chat, pero el último intento de extracción
               del spec falló{attemptExtractionWarnings.length > 0 ? ':' : '.'}
             </p>
             {attemptExtractionWarnings.length > 0 && (
-              <ul className="mt-2 list-disc space-y-0.5 pl-5 text-alphi-muted">
+              <ul className="mt-2 list-disc space-y-0.5 pl-5 text-alphi-inkmuted">
                 {attemptExtractionWarnings.map((w, i) => (
                   <li key={i} className="wrap-break-word">{w}</li>
                 ))}
@@ -194,14 +194,14 @@ export default async function StudySpecPage({ params }: SpecPageProps) {
               <SpecReextractButton studyId={studyId} />
             </div>
           </div>
-          <p className="text-xs text-alphi-muted">
+          <p className="text-xs text-alphi-inkmuted">
             Se muestra la última versión extraída correctamente.
           </p>
         </>
       ) : !meaningful ? (
-        <div className="rounded-xl border border-alphi-amber/40 bg-alphi-amber/10 px-4 py-3 text-sm text-alphi-navy">
+        <div className="rounded-xl border border-alphi-warning/40 bg-alphi-warningsoft px-4 py-3 text-sm text-alphi-ink">
           <p className="font-semibold">Spec parcial — solo identificación del protocolo</p>
-          <p className="mt-1 text-alphi-muted">
+          <p className="mt-1 text-alphi-inkmuted">
             ALPHI extrajo el código y título, pero no los criterios, endpoints ni visitas.
             El documento sí está indexado para el chat. Podés re-intentar la extracción del spec.
           </p>
@@ -210,13 +210,13 @@ export default async function StudySpecPage({ params }: SpecPageProps) {
           </div>
         </div>
       ) : extractionWarnings.length > 0 ? (
-        <div className="rounded-xl border border-alphi-amber/40 bg-alphi-amber/10 px-4 py-3 text-sm text-alphi-navy">
+        <div className="rounded-xl border border-alphi-warning/40 bg-alphi-warningsoft px-4 py-3 text-sm text-alphi-ink">
           <p className="font-semibold">La extracción tuvo advertencias</p>
-          <p className="mt-1 text-alphi-muted">
+          <p className="mt-1 text-alphi-inkmuted">
             Parte del spec pudo no haberse extraído con precisión. Revisá estos puntos antes
             de aprobar:
           </p>
-          <ul className="mt-2 list-disc space-y-0.5 pl-5 text-alphi-muted">
+          <ul className="mt-2 list-disc space-y-0.5 pl-5 text-alphi-inkmuted">
             {extractionWarnings.map((w, i) => (
               <li key={i} className="wrap-break-word">{w}</li>
             ))}

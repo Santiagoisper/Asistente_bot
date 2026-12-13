@@ -93,6 +93,11 @@
   --color-alphi-dangerpressed: #6e151b;
   --color-alphi-dangersoft: #fdeced;
   --color-alphi-dangerline: #e3999e;
+  /* success/successsoft: EXCLUSIVO del semáforo clínico (screening pass,
+     confianza alta, diff agregado). Prohibido fuera de pantallas clínicas.
+     Decisión de Santiago 13/12; contraste N20 6,60 · N21 7,60 · N22 14,84. */
+  --color-alphi-success: #14603a;
+  --color-alphi-successsoft: #e6f2ea;
   --color-alphi-warning: #764800;
   --color-alphi-warningsoft: #fff1d4;
   --color-alphi-warningline: #d29a2a;

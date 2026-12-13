@@ -55,7 +55,7 @@ export function EvolutionVoidControl(props: Props) {
           type="button"
           onClick={props.onOpen}
           disabled={props.busy}
-          className="text-xs font-semibold text-alphi-muted underline underline-offset-2 hover:text-alphi-navy disabled:cursor-not-allowed disabled:opacity-40"
+          className="text-xs font-semibold text-alphi-inkmuted underline underline-offset-2 hover:text-alphi-ink disabled:cursor-not-allowed disabled:opacity-40"
         >
           Se registró en el sujeto equivocado
         </button>
@@ -67,11 +67,11 @@ export function EvolutionVoidControl(props: Props) {
 
 function FeedbackLine({ feedback }: { feedback: VoidFeedback }) {
   return feedback.kind === 'error' ? (
-    <p role="alert" className="mt-2 rounded-lg border border-alphi-rose/30 bg-alphi-rose/10 px-3 py-2 text-sm text-alphi-rose">
+    <p role="alert" className="mt-2 b-alert b-alert-danger px-3 py-2 text-sm text-alphi-danger">
       {feedback.text}
     </p>
   ) : (
-    <p role="status" className="mt-2 rounded-lg border border-alphi-border bg-alphi-slate px-3 py-2 text-sm text-alphi-navy">
+    <p role="status" className="mt-2 rounded-lg border border-alphi-line bg-alphi-band px-3 py-2 text-sm text-alphi-ink">
       {feedback.text}
     </p>
   )
@@ -90,7 +90,7 @@ function VoidForm(props: Props) {
   }
 
   return (
-    <div className="mt-3 space-y-3 rounded-lg border border-alphi-border bg-alphi-slate p-3 text-sm text-alphi-navy" role="group" aria-label="Declarar que se registró en el sujeto equivocado">
+    <div className="mt-3 space-y-3 rounded-lg border border-alphi-line bg-alphi-band p-3 text-sm text-alphi-ink" role="group" aria-label="Declarar que se registró en el sujeto equivocado">
       {ready ? (
         <p className="font-semibold">
           Vas a declarar que {props.evolutionLabel} no es del sujeto <span className="font-mono">{code}</span>: se registró acá por error.
@@ -111,23 +111,23 @@ function VoidForm(props: Props) {
         <strong>No tiene vuelta atrás.</strong> Si lo declarás por error, se aclara con una evolución nueva que lo diga.
       </p>
       <label className="block space-y-1">
-        <span className="text-xs font-semibold uppercase tracking-wide text-alphi-muted">Motivo (opcional)</span>
+        <span className="text-xs font-semibold uppercase tracking-wide text-alphi-inkmuted">Motivo (opcional)</span>
         <textarea
           value={note}
           onChange={(event) => setNote(event.target.value)}
           maxLength={NOTE_MAX}
           rows={2}
           disabled={props.busy}
-          className="w-full rounded-lg border border-alphi-border bg-white px-3 py-2 text-sm"
+          className="w-full rounded-lg border border-alphi-line bg-white px-3 py-2 text-sm"
         />
-        <span className="block text-xs text-alphi-muted">Queda guardado, cifrado, junto a la declaración.</span>
+        <span className="block text-xs text-alphi-inkmuted">Queda guardado, cifrado, junto a la declaración.</span>
       </label>
       {props.feedback?.kind === 'error' ? <FeedbackLine feedback={props.feedback} /> : null}
       <div className="flex flex-wrap gap-3">
-        <button type="button" onClick={confirm} disabled={!ready || props.busy} className="alphi-btn-primary disabled:opacity-40">
+        <button type="button" onClick={confirm} disabled={!ready || props.busy} className="b-btn b-btn-primary disabled:opacity-40">
           {ready ? `Sí, no es de ${code}: declarar el error` : 'Cargando el sujeto…'}
         </button>
-        <button type="button" onClick={props.onCancel} disabled={props.busy} className="alphi-btn-secondary">
+        <button type="button" onClick={props.onCancel} disabled={props.busy} className="b-btn b-btn-secondary">
           Cancelar
         </button>
       </div>

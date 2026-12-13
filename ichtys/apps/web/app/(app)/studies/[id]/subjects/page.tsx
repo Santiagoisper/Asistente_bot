@@ -13,7 +13,7 @@ export default async function StudySubjectsPage({ params }: SubjectsPageProps) {
   } catch (err) {
     if (err instanceof AccessError && err.status === 403) {
       return (
-        <p className="text-sm text-alphi-muted">
+        <p className="text-sm text-alphi-inkmuted">
           Tu rol (monitor de solo lectura) no tiene acceso al módulo de sujetos.
         </p>
       )

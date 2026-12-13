@@ -32,8 +32,8 @@ export function StudyNav({ studyId }: { studyId: string }) {
               'flex shrink-0 items-center gap-1.5 whitespace-nowrap px-4 py-2.5 text-sm font-semibold',
               'border-b-2 -mb-px transition-all duration-150',
               active
-                ? 'border-alphi-teal text-alphi-teal'
-                : 'border-transparent text-alphi-muted hover:text-alphi-navy hover:border-alphi-border',
+                ? 'border-alphi-accent text-alphi-accent'
+                : 'border-transparent text-alphi-inkmuted hover:text-alphi-ink hover:border-alphi-line',
             ].join(' ')}
           >
             <span className="text-sm leading-none">{tab.icon}</span>

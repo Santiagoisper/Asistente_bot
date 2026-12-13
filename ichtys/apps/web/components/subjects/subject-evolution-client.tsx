@@ -111,15 +111,15 @@ interface SubjectEvolutionClientProps {
 }
 
 const STATUS_STYLES: Record<ScreeningAssessment['status'], string> = {
-  pass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-  fail: 'bg-red-50 text-red-800 border-red-200',
-  unknown: 'bg-alphi-slate/40 text-alphi-muted border-alphi-border',
+  pass: 'bg-alphi-successsoft text-alphi-success border-alphi-success/40',
+  fail: 'bg-alphi-dangersoft text-alphi-danger border-alphi-danger/40',
+  unknown: 'bg-alphi-band text-alphi-inkmuted border-alphi-line',
 }
 
 const CONFIDENCE_STYLES: Record<FieldConfidenceLevel, string> = {
-  high: 'bg-emerald-100 text-emerald-800',
-  medium: 'bg-amber-100 text-amber-900',
-  low: 'bg-alphi-slate/60 text-alphi-muted',
+  high: 'bg-alphi-successsoft text-alphi-success',
+  medium: 'bg-alphi-warningsoft text-alphi-warning',
+  low: 'bg-alphi-disabledbg text-alphi-inkmuted',
 }
 
 const CONFIDENCE_LABELS: Record<FieldConfidenceLevel, string> = {
@@ -157,7 +157,7 @@ function ProtocolPageLinks({
           href={`/api/documents/${encodeURIComponent(documentId)}/page/${page}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="mr-2 font-semibold text-alphi-teal hover:underline"
+          className="mr-2 font-semibold text-alphi-accent hover:underline"
         >
           Ver p.{page} en protocolo
         </a>
@@ -610,12 +610,12 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
         <div>
           <Link
             href={`/studies/${studyId}/subjects`}
-            className="text-xs font-semibold text-alphi-teal hover:underline"
+            className="text-xs font-semibold text-alphi-accent hover:underline"
           >
             ← Volver a sujetos
           </Link>
-          <h2 className="mt-2 font-mono text-xl font-bold text-alphi-navy">{subjectCode}</h2>
-          <p className="text-sm text-alphi-muted">Evolución clínica — screening + labs OCR con revisión humana</p>
+          <h2 className="mt-2 font-mono text-[2rem] leading-[2.375rem] font-bold text-alphi-ink">{subjectCode}</h2>
+          <p className="text-sm text-alphi-inkmuted">Evolución clínica — screening + labs OCR con revisión humana</p>
         </div>
       </div>
 
@@ -625,8 +625,8 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
       {/* La constancia de lectura y conformidad del sujeto: el médico la ve cuando quiera (diseño v2). */}
       <SubjectConsentsCard studyId={studyId} subjectId={subjectId} timeZone={timeZone} />
 
-      <form onSubmit={handleSave} className="space-y-4 rounded-lg border border-alphi-border bg-alphi-slate/20 p-4">
-        <h3 className="text-sm font-bold uppercase tracking-wide text-alphi-muted">Nueva evolución</h3>
+      <form onSubmit={handleSave} className="space-y-4 rounded-lg border border-alphi-line bg-alphi-band/20 p-4">
+        <h3 className="text-b-section uppercase tracking-wide text-alphi-inkmuted">Nueva evolución</h3>
 
         {/* Dos columnas: a la izquierda se graba, se revisa y se guarda; a la derecha, la guía, siempre a la vista. */}
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_21rem]">
@@ -673,10 +673,10 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
             onChange={(e) => setContent(e.target.value)}
             rows={Math.min(22, Math.max(8, content.split('\n').length + 2))}
             placeholder="Escribila acá o dictala con el micrófono de arriba: lo dictado aparece en este cuadro para que lo revises antes de guardar."
-            className="w-full rounded-lg border border-alphi-border bg-white px-3 py-2 text-sm leading-relaxed"
+            className="w-full rounded-lg border border-alphi-line bg-white px-3 py-2 text-sm leading-relaxed"
           />
           {dictationSource ? (
-            <p className="mt-1 text-xs font-medium text-alphi-amber">Texto generado a partir de un dictado. Comparalo con lo que dijiste antes de guardar.</p>
+            <p className="mt-1 text-xs font-medium text-alphi-warning">Texto generado a partir de un dictado. Comparalo con lo que dijiste antes de guardar.</p>
           ) : null}
         </div>
 
@@ -689,7 +689,7 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
               id="visitLabel"
               value={visitLabel}
               onChange={(e) => setVisitLabel(e.target.value)}
-              className="w-64 max-w-full rounded-lg border border-alphi-border bg-white px-3 py-2 text-sm"
+              className="w-64 max-w-full rounded-lg border border-alphi-line bg-white px-3 py-2 text-sm"
             >
               <option value="">Sin indicar</option>
               {visitChoices.map((option) => (
@@ -698,7 +698,7 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
                 </option>
               ))}
             </select>
-            <p className="mt-1 max-w-sm text-xs text-alphi-muted">
+            <p className="mt-1 max-w-sm text-xs text-alphi-inkmuted">
               {protocolVisits.length > 0 ? 'Son las visitas del cronograma del protocolo.' : 'Este estudio todavía no tiene cronograma extraído: es una lista corta.'}{' '}
               Sirve para encontrarla después: aparece junto a la fecha en el historial. No forma parte del texto clínico.
             </p>
@@ -719,12 +719,12 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
 
       <form
         onSubmit={handleLabExtract}
-        className="space-y-3 rounded-lg border border-alphi-border bg-white p-4"
+        className="space-y-3 rounded-lg border border-alphi-line bg-white p-4"
       >
-        <h3 className="text-sm font-bold uppercase tracking-wide text-alphi-muted">
+        <h3 className="text-b-section uppercase tracking-wide text-alphi-inkmuted">
           Labs OCR (requiere confirmación)
         </h3>
-        <p className="text-xs text-alphi-muted">
+        <p className="text-xs text-alphi-inkmuted">
           Pegá texto de un informe de laboratorio. Los analitos detectados quedan pendientes hasta que
           confirmes — no se aplican al perfil automáticamente.
         </p>
@@ -733,7 +733,7 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
           onChange={(e) => setLabOcrText(e.target.value)}
           rows={5}
           placeholder={'Paciente: …\nHbA1c: 8,2 %\nGlucosa en ayunas: 142 mg/dL'}
-          className="w-full rounded-lg border border-alphi-border px-3 py-2 text-sm leading-relaxed"
+          className="w-full rounded-lg border border-alphi-line px-3 py-2 text-sm leading-relaxed"
         />
         <button
           type="submit"
@@ -745,9 +745,9 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
       </form>
 
       {pendingLabs?.requiresHumanReview && (
-        <div className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3">
-          <p className="text-sm font-semibold text-amber-900">Revisión humana requerida</p>
-          <ul className="mt-2 space-y-1 text-sm text-amber-950">
+        <div className="rounded-lg border border-alphi-warning/40 bg-alphi-warningsoft px-4 py-3">
+          <p className="text-sm font-semibold text-alphi-warning">Revisión humana requerida</p>
+          <ul className="mt-2 space-y-1 text-sm text-alphi-ink">
             {pendingLabs.labs.map((lab) => (
               <li key={lab.name}>
                 {lab.name}: {lab.value}
@@ -768,7 +768,7 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
               type="button"
               onClick={() => void handleLabReject()}
               disabled={labBusy}
-              className="rounded-lg border border-amber-400 px-3 py-1.5 text-sm font-semibold text-amber-900 hover:bg-amber-100"
+              className="rounded-lg border border-alphi-warning px-3 py-1.5 text-sm font-semibold text-alphi-warning hover:bg-alphi-warningsoft"
             >
               Descartar
             </button>
@@ -777,12 +777,12 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
       )}
 
       {pendingProposals.map((proposal) => (
-        <div key={proposal.evolutionId} className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3">
-          <p className="text-sm font-semibold text-amber-900">Propuesta para el perfil: falta que una persona la revise</p>
-          <p className="mt-1 text-xs text-amber-900">
+        <div key={proposal.evolutionId} className="rounded-lg border border-alphi-warning/40 bg-alphi-warningsoft px-4 py-3">
+          <p className="text-sm font-semibold text-alphi-warning">Propuesta para el perfil: falta que una persona la revise</p>
+          <p className="mt-1 text-xs text-alphi-warning">
             Esto se leyó automáticamente en una evolución. Todavía no forma parte del perfil ni del screening. Comparalo con la evolución antes de aceptar. Si un medicamento está mal escrito, corregí el nombre en su casillero.
           </p>
-          <ul className="mt-2 space-y-1 text-sm text-amber-950">
+          <ul className="mt-2 space-y-1 text-sm text-alphi-ink">
             {proposal.facts.ageYears !== undefined ? <li>Edad: {proposal.facts.ageYears} años</li> : null}
             {bloodPressureProposalLabel(proposal.facts) ? <li>{bloodPressureProposalLabel(proposal.facts)}</li> : null}
             {proposal.facts.labs.map((lab) => (
@@ -803,7 +803,7 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
                     const value = event.target.value
                     setMedicationEdits((prev) => ({ ...prev, [proposal.evolutionId]: { ...prev[proposal.evolutionId], [med.name]: value } }))
                   }}
-                  className="rounded-sm border border-amber-400 bg-white px-1 py-0.5 text-sm"
+                  className="rounded-sm border border-alphi-warning bg-white px-1 py-0.5 text-sm"
                 />
                 {med.dose ? ` ${med.dose}` : ''}
                 {med.frequency ? ` ${med.frequency}` : ''}
@@ -826,7 +826,7 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
               type="button"
               onClick={() => void handleProposal(proposal.evolutionId, 'reject')}
               disabled={proposalBusy}
-              className="rounded-lg border border-amber-400 px-3 py-1.5 text-sm font-semibold text-amber-900 hover:bg-amber-100"
+              className="rounded-lg border border-alphi-warning px-3 py-1.5 text-sm font-semibold text-alphi-warning hover:bg-alphi-warningsoft"
             >
               Descartar
             </button>
@@ -835,9 +835,9 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
       ))}
 
       {piiWarnings.length > 0 && (
-        <div className="rounded-lg border border-alphi-amber/30 bg-alphi-amber/10 px-4 py-3">
-          <p className="text-xs font-semibold text-alphi-amber">Alerta de posible PII detectada:</p>
-          <ul className="mt-1 list-inside list-disc text-xs text-alphi-navy/80">
+        <div className="rounded-lg border border-alphi-warning/40 bg-alphi-warningsoft px-4 py-3">
+          <p className="text-xs font-semibold text-alphi-warning">Alerta de posible PII detectada:</p>
+          <ul className="mt-1 list-inside list-disc text-xs text-alphi-ink">
             {piiWarnings.map((w) => (
               <li key={w}>{w}</li>
             ))}
@@ -846,21 +846,21 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
       )}
 
       {audioNotice ? (
-        <p role="status" className="rounded-sm border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">{audioNotice}</p>
+        <p role="status" className="rounded-sm border border-alphi-warning/40 bg-alphi-warningsoft px-3 py-2 text-sm text-alphi-warning">{audioNotice}</p>
       ) : null}
 
       {/* Mientras se vuelve a leer después de una declaración no se afirma que falló. */}
       {screeningNotRead && !voidBusy ? (
-        <p role="alert" className="rounded-sm border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">{SCREENING_NOT_READ}</p>
+        <p role="alert" className="rounded-sm border border-alphi-warning/40 bg-alphi-warningsoft px-3 py-2 text-sm text-alphi-warning">{SCREENING_NOT_READ}</p>
       ) : null}
 
       {error && (
-        <p className="rounded-lg border border-alphi-rose/30 bg-alphi-rose/10 px-4 py-2 text-sm text-alphi-rose">{error}</p>
+        <p role="alert" className="b-alert b-alert-danger px-4 py-2 text-sm text-alphi-danger">{error}</p>
       )}
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="rounded-lg border border-alphi-border bg-white p-4">
-          <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-alphi-muted">
+        <section className="rounded-lg border border-alphi-line bg-white p-4">
+          <h3 className="mb-3 text-b-section uppercase tracking-wide text-alphi-inkmuted">
             Perfil extraído
           </h3>
           <VoidedOriginNoticeCard
@@ -910,19 +910,19 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
             }
           />
           {!hasProfileData ? (
-            <p className="text-sm text-alphi-muted">
+            <p className="text-sm text-alphi-inkmuted">
               Guardá una evolución con datos estructurados (edad, HbA1c, PA, medicación) para ver el perfil.
             </p>
           ) : (
             profile && <ProfileSummary profile={profile} badge={(level) => <ConfidenceBadge level={level} />} />
           )}
-          <p className="mt-3 text-[10px] text-alphi-muted">
+          <p className="mt-3 text-[10px] text-alphi-inkmuted">
             Alta = heurística + LLM coinciden · Media = solo LLM · Baja = solo heurística
           </p>
         </section>
 
-        <section className="rounded-lg border border-alphi-border bg-white p-4">
-          <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-alphi-muted">
+        <section className="rounded-lg border border-alphi-line bg-white p-4">
+          <h3 className="mb-3 text-b-section uppercase tracking-wide text-alphi-inkmuted">
             Screening (orientativo)
           </h3>
           {!specAvailable ? (
@@ -930,7 +930,7 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
               <div
                 role="note"
                 data-testid="protocolo-sin-aprobar"
-                className="rounded-sm border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900"
+                className="rounded-sm border border-alphi-warning/40 bg-alphi-warningsoft px-3 py-2 text-sm text-alphi-warning"
               >
                 <p className="font-medium">{specPendingNotice}</p>
                 <a href={`/studies/${studyId}/spec`} className="mt-2 inline-block font-semibold underline">
@@ -938,7 +938,7 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
                 </a>
               </div>
             ) : (
-            <p className="text-sm text-alphi-muted">
+            <p className="text-sm text-alphi-inkmuted">
               Extraé y aprobá el study spec del protocolo para evaluar criterios automáticamente.
             </p>
             )
@@ -948,19 +948,19 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
             {specNotice ? (
               <p
                 role="note"
-                className="mb-3 rounded-sm border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900"
+                className="mb-3 rounded-sm border border-alphi-warning/40 bg-alphi-warningsoft px-3 py-2 text-xs font-medium text-alphi-warning"
               >
                 {specNotice}
               </p>
             ) : null}
             {newerDraft ? (
-              <p role="note" data-testid="borrador-mas-nuevo" className="mb-3 rounded-sm border border-alphi-border bg-white px-3 py-2 text-xs text-alphi-muted">
+              <p role="note" data-testid="borrador-mas-nuevo" className="mb-3 rounded-sm border border-alphi-line bg-white px-3 py-2 text-xs text-alphi-inkmuted">
                 {newerDraft}{' '}
                 <a href={`/studies/${studyId}/spec`} className="font-semibold underline">Ver el protocolo extraído</a>
               </p>
             ) : null}
             {assessments.length === 0 ? (
-              <p className="text-sm text-alphi-muted">Sin criterios en el spec del estudio.</p>
+              <p className="text-sm text-alphi-inkmuted">Sin criterios en el spec del estudio.</p>
             ) : (
             <ul className="max-h-80 space-y-2 overflow-y-auto">
               {assessments.map((a) => (
@@ -979,7 +979,7 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
             )}
             </>
           )}
-          <p className="mt-3 text-[10px] leading-relaxed text-alphi-muted">
+          <p className="mt-3 text-[10px] leading-relaxed text-alphi-inkmuted">
             Apoyo a la decisión — el investigador valida inclusión/exclusión final. Reglas automáticas solo
             cuando hay datos en el perfil (p. ej. HbA1c numérico).
           </p>
@@ -987,21 +987,21 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
       </div>
 
       <div>
-        <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-alphi-muted">Historial</h3>
+        <h3 className="mb-3 text-b-section uppercase tracking-wide text-alphi-inkmuted">Historial</h3>
         {loading ? (
-          <p className="text-sm text-alphi-muted">Cargando…</p>
+          <p className="text-sm text-alphi-inkmuted">Cargando…</p>
         ) : evolutions.length === 0 ? (
-          <p className="text-sm text-alphi-muted">Sin evoluciones guardadas.</p>
+          <p className="text-sm text-alphi-inkmuted">Sin evoluciones guardadas.</p>
         ) : (
           <ul className="space-y-4">
             {evolutions.map((evo) => (
-              <li key={evo.id} className="rounded-lg border border-alphi-border bg-white p-4">
-                <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-alphi-muted">
+              <li key={evo.id} className="rounded-lg border border-alphi-line bg-white p-4">
+                <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-alphi-inkmuted">
                   <time dateTime={evo.createdAt}>
                     {formatDateTime(evo.createdAt, timeZone)}
                   </time>
                   {evo.visitLabel && (
-                    <span className="alphi-pill text-[10px]">{evo.visitLabel}</span>
+                    <span className="inline-flex items-center rounded-full border border-alphi-line bg-alphi-band px-2 py-0.5 text-[10px] font-semibold text-alphi-inkmuted">{evo.visitLabel}</span>
                   )}
                 </div>
                 <EvolutionBody content={evo.content} voided={evo.voided ?? null} />
@@ -1023,7 +1023,7 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
                   onConfirm={(confirmation) => void handleVoid(evo.id, confirmation)}
                 />
                 {voidsNotReread.includes(evo.id) && !voidBusy ? (
-                  <p role="alert" className="mt-2 rounded-sm border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">{VOID_HISTORY_NOT_REREAD}</p>
+                  <p role="alert" className="mt-2 rounded-sm border border-alphi-warning/40 bg-alphi-warningsoft px-3 py-2 text-sm text-alphi-warning">{VOID_HISTORY_NOT_REREAD}</p>
                 ) : null}
                 <EvolutionAudios
                   studyId={studyId}
