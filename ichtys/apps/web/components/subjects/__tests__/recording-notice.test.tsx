@@ -56,6 +56,12 @@ describe('RecordingNotice', () => {
     expect(buttons[0]!.textContent).toBe('Es ENSAYO-008, elegir el audio')
   })
 
+  it('al usar el teléfono, el texto y el botón nombran al sujeto y hablan del código QR', () => {
+    const { text, buttons } = show({ action: 'phone' })
+    expect(text).toContain('Vas a grabar desde el teléfono en el sujeto ENSAYO-008')
+    expect(buttons[0]!.textContent).toBe('Es ENSAYO-008, mostrar el código QR')
+  })
+
   it('«No es este sujeto» no graba nada', () => {
     const { buttons, onAccept, onCancel } = show()
     const cancel = buttons.find((button) => button.textContent === 'No es este sujeto')!

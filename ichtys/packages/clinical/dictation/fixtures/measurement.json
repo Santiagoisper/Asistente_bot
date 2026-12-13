@@ -1,0 +1,59 @@
+{
+  "model": "onnx-community/whisper-small",
+  "revision": "36050c46d777d46dc4b5f43f6d90574fc38f8732",
+  "device": "cpu",
+  "results": [
+    {
+      "level": "limpio",
+      "segments": 3,
+      "weak": [],
+      "errors": 31,
+      "referenceWords": 79,
+      "wer": 0.392,
+      "transcript": "Visita la selección del sufeto demo. Motivos control químico inicial. Medicación actual. Metformina 850 miliramos cada. 12 horas. Signos y tales. Presión material 140 sobre 90. Corijo 132 sobre 84. Enseñacaría C72, eventos a besos, IN1, Dilan solicitar laboratorio y citar en dos semanas.",
+      "draft": "Apertura: Visita la selección del sufeto demo.\nMotivo de la visita: Control químico inicial.\nEvolución desde la última visita: No mencionado\nMedicación actual y adherencia: Metformina 850 miliramos cada. 12 horas.\nEventos adversos: IN1, Dilan solicitar laboratorio y citar en dos semanas.\nSignos vitales: Presión material 132 sobre 84. Enseñacaría C72.\nExamen físico: No mencionado\nLaboratorio y estudios: No mencionado\nEvaluación: No mencionado\nCriterios o desvíos: No mencionado\nPlan: No mencionado\nPróxima visita: No mencionado"
+    },
+    {
+      "level": "-6",
+      "segments": 4,
+      "weak": [],
+      "errors": 34,
+      "referenceWords": 79,
+      "wer": 0.43,
+      "transcript": "Visita la selección del sufeto demo. Motivos control químico inicial. Medicación actual. Metformina 850 miliramos cada. 32 sobre 84. 12 horas. Signos y tales. Presión material 140 sobre 90. Corijo 132 sobre 84. Enseñacaría C72, eventos a besos, IN1, Dilan solicitar laboratorio y citar en dos semanas.",
+      "draft": "Apertura: Visita la selección del sufeto demo.\nMotivo de la visita: Control químico inicial.\nEvolución desde la última visita: No mencionado\nMedicación actual y adherencia: Metformina 850 miliramos cada. 32 sobre 84. 12 horas.\nEventos adversos: IN1, Dilan solicitar laboratorio y citar en dos semanas.\nSignos vitales: Presión material 132 sobre 84. Enseñacaría C72.\nExamen físico: No mencionado\nLaboratorio y estudios: No mencionado\nEvaluación: No mencionado\nCriterios o desvíos: No mencionado\nPlan: No mencionado\nPróxima visita: No mencionado"
+    },
+    {
+      "level": "-12",
+      "segments": 4,
+      "weak": [
+        {
+          "startSec": 7.84,
+          "endSec": 10.66,
+          "relativeDb": -11.4
+        }
+      ],
+      "errors": 34,
+      "referenceWords": 79,
+      "wer": 0.43,
+      "transcript": "Visita la selección del sufeto demo. Motivos control químico inicial. Medicación actual. Metformina 850 miliramos cada. 32 sobre 84. 12 horas. Signos y tales. Presión material 140 sobre 90. Corijo 132 sobre 84. Enseñacaría C72, eventos a besos, IN1, Dilan solicitar laboratorio y citar en dos semanas.",
+      "draft": "Apertura: Visita la selección del sufeto demo.\nMotivo de la visita: Control químico inicial.\nEvolución desde la última visita: No mencionado\nMedicación actual y adherencia: Metformina 850 miliramos cada. 32 sobre 84. 12 horas.\nEventos adversos: IN1, Dilan solicitar laboratorio y citar en dos semanas.\nSignos vitales: Presión material 132 sobre 84. Enseñacaría C72.\nExamen físico: No mencionado\nLaboratorio y estudios: No mencionado\nEvaluación: No mencionado\nCriterios o desvíos: No mencionado\nPlan: No mencionado\nPróxima visita: No mencionado"
+    },
+    {
+      "level": "-20",
+      "segments": 4,
+      "weak": [
+        {
+          "startSec": 8.04,
+          "endSec": 9.78,
+          "relativeDb": -18.2
+        }
+      ],
+      "errors": 34,
+      "referenceWords": 79,
+      "wer": 0.43,
+      "transcript": "Visita la selección del sufeto demo. Motivos control químico inicial. Medicación actual. Metformina 850 miliramos cada. 82 sobre 84. 12 horas. Signos y tales. Presión material 140 sobre 90. Corijo 132 sobre 84. Enseñacaría C72, eventos a besos, IN1, Dilan solicitar laboratorio y citar en dos semanas.",
+      "draft": "Apertura: Visita la selección del sufeto demo.\nMotivo de la visita: Control químico inicial.\nEvolución desde la última visita: No mencionado\nMedicación actual y adherencia: Metformina 850 miliramos cada. 82 sobre 84. 12 horas.\nEventos adversos: IN1, Dilan solicitar laboratorio y citar en dos semanas.\nSignos vitales: Presión material 132 sobre 84. Enseñacaría C72.\nExamen físico: No mencionado\nLaboratorio y estudios: No mencionado\nEvaluación: No mencionado\nCriterios o desvíos: No mencionado\nPlan: No mencionado\nPróxima visita: No mencionado"
+    }
+  ]
+}
