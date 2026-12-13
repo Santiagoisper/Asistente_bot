@@ -144,16 +144,16 @@ export function DictatedSegments({
 
   return (
     <details
-      className="mt-2 w-full text-xs text-alphi-muted"
+      className="mt-2 w-full text-xs text-alphi-inkmuted"
       onToggle={(event) => {
         if (event.currentTarget.open && !requestedRef.current) void load()
       }}
     >
-      <summary className="cursor-pointer font-semibold text-alphi-navy">Lo dictado, tramo por tramo</summary>
+      <summary className="cursor-pointer font-semibold text-alphi-ink">Lo dictado, tramo por tramo</summary>
       <p className="mt-2">Texto del transcriptor, sin corregir. Puede no coincidir con la evolución: sirve para escuchar un pedazo y comprobar si se oyó bien.</p>
       {listState === 'loading' ? <p className="mt-2">Cargando los tramos…</p> : null}
       {listState === 'error' ? (
-        <p role="alert" className="mt-2 text-red-700">
+        <p role="alert" className="mt-2 text-alphi-danger">
           No se pudieron cargar los tramos.{' '}
           <button type="button" onClick={() => void load()} className="font-semibold underline underline-offset-2">
             Reintentar
@@ -171,14 +171,14 @@ export function DictatedSegments({
                   onClick={() => void toggle(index, segment)}
                   disabled={busy !== null}
                   aria-label={`${playing === index ? 'Detener' : 'Escuchar'} el tramo del minuto ${segmentClock(segment.startMs)}`}
-                  className="shrink-0 rounded-sm border border-alphi-border px-2 py-0.5 font-semibold text-alphi-navy disabled:opacity-50"
+                  className="shrink-0 rounded-sm border border-alphi-line px-2 py-0.5 font-semibold text-alphi-ink disabled:opacity-50"
                 >
                   {busy === index ? 'Cargando…' : playing === index ? 'Detener' : 'Escuchar'}
                 </button>
                 <span className="shrink-0 tabular-nums">{segmentClock(segment.startMs)}</span>
-                <span className="text-alphi-navy">
+                <span className="text-alphi-ink">
                   {segment.text}
-                  {repeated ? <span className="ml-2 rounded-sm bg-amber-50 px-1.5 py-0.5 text-amber-900">Posible repetición del transcriptor</span> : null}
+                  {repeated ? <span className="ml-2 rounded-sm bg-alphi-warningsoft px-1.5 py-0.5 text-alphi-warning">Posible repetición del transcriptor</span> : null}
                 </span>
               </li>
             )
@@ -186,7 +186,7 @@ export function DictatedSegments({
         </ol>
       ) : null}
       {playError ? (
-        <p role="alert" className="mt-2 text-red-700">
+        <p role="alert" className="mt-2 text-alphi-danger">
           {playError}
         </p>
       ) : null}

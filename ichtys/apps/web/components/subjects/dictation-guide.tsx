@@ -12,13 +12,13 @@ import { DICTATION_GLOSSARY, DICTATION_GUIDE_RULES, DICTATION_GUIDE_STEPS, type 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="space-y-1">
-      <h4 className="text-[11px] font-bold uppercase tracking-wide text-alphi-muted">{title}</h4>
+      <h4 className="text-[11px] font-bold uppercase tracking-wide text-alphi-inkmuted">{title}</h4>
       {children}
     </section>
   )
 }
 
-const said = 'font-semibold text-alphi-navy'
+const said = 'font-semibold text-alphi-ink'
 
 const quoted = (phrases: readonly string[]) => phrases.map((phrase) => `«${phrase}»`).join(' ')
 
@@ -34,24 +34,24 @@ function StudyPrompts({ prompts, unapproved }: { prompts: readonly StudyPrompt[]
         {prompts.map((prompt) => (
           <li key={prompt.id}>
             <span className={said}>{prompt.ask}</span>{' '}
-            <span className="text-xs text-alphi-muted">
+            <span className="text-xs text-alphi-inkmuted">
               (criterio{prompt.criteria.length > 1 ? 's' : ''} {prompt.criteria.join(', ')})
             </span>
             {prompt.sayIfPresent ? (
               <span className="block">
-                <span className="text-xs text-alphi-muted">Si no: </span>
-                <span className="italic text-alphi-muted">{quoted(prompt.say)}</span>
-                <span className="text-xs text-alphi-muted"> · Si sí: </span>
-                <span className="italic text-alphi-muted">{prompt.sayIfPresent.map((phrase) => `«${phrase}»`).join(' o ')}</span>
+                <span className="text-xs text-alphi-inkmuted">Si no: </span>
+                <span className="italic text-alphi-inkmuted">{quoted(prompt.say)}</span>
+                <span className="text-xs text-alphi-inkmuted"> · Si sí: </span>
+                <span className="italic text-alphi-inkmuted">{prompt.sayIfPresent.map((phrase) => `«${phrase}»`).join(' o ')}</span>
               </span>
             ) : prompt.say.length > 0 ? (
-              <span className="block italic text-alphi-muted">{quoted(prompt.say)}</span>
+              <span className="block italic text-alphi-inkmuted">{quoted(prompt.say)}</span>
             ) : null}
-            {prompt.note ? <span className="block text-xs text-alphi-muted">{prompt.note}</span> : null}
+            {prompt.note ? <span className="block text-xs text-alphi-inkmuted">{prompt.note}</span> : null}
           </li>
         ))}
       </ul>
-      {unapproved ? <p className="text-xs text-alphi-amber">Sale de criterios del protocolo que nadie aprobó todavía.</p> : null}
+      {unapproved ? <p className="text-xs text-alphi-warning">Sale de criterios del protocolo que nadie aprobó todavía.</p> : null}
     </Section>
   )
 }
@@ -69,12 +69,12 @@ function VisitProcedures({ visit, unapproved }: { visit: ProtocolVisit; unapprov
   const folded = visit.procedures.slice(PROCEDURES_IN_VIEW)
   return (
     <Section title="En esta visita, el protocolo pide">
-      <p className="text-xs text-alphi-muted">
+      <p className="text-xs text-alphi-inkmuted">
         <span className={said}>{visit.label ? `${visit.name} · ${visit.label}` : visit.name}</span>
         {pages.length > 0 ? ` (${pages.length > 1 ? 'pp.' : 'p.'} ${pages.join(', ')} del protocolo)` : null}
       </p>
       {visit.procedures.length === 0 ? (
-        <p className="text-xs text-alphi-muted">El cronograma extraído no trae procedimientos para esta visita.</p>
+        <p className="text-xs text-alphi-inkmuted">El cronograma extraído no trae procedimientos para esta visita.</p>
       ) : (
         <>
           <ul className="list-disc space-y-0.5 pl-4">
@@ -84,7 +84,7 @@ function VisitProcedures({ visit, unapproved }: { visit: ProtocolVisit; unapprov
           </ul>
           {folded.length > 0 ? (
             <details>
-              <summary className="cursor-pointer text-xs text-alphi-teal">y {folded.length} más</summary>
+              <summary className="cursor-pointer text-xs text-alphi-accent">y {folded.length} más</summary>
               <ul className="mt-0.5 list-disc space-y-0.5 pl-4">
                 {folded.map((procedure, index) => (
                   <li key={`${index}-${procedure}`}>{procedure}</li>
@@ -92,10 +92,10 @@ function VisitProcedures({ visit, unapproved }: { visit: ProtocolVisit; unapprov
               </ul>
             </details>
           ) : null}
-          <p className="text-xs text-alphi-muted">Es un recordatorio: el sistema no comprueba que cada uno figure en lo que dictás.</p>
+          <p className="text-xs text-alphi-inkmuted">Es un recordatorio: el sistema no comprueba que cada uno figure en lo que dictás.</p>
         </>
       )}
-      {unapproved ? <p className="text-xs text-alphi-amber">Sale del cronograma de un protocolo que nadie aprobó todavía.</p> : null}
+      {unapproved ? <p className="text-xs text-alphi-warning">Sale del cronograma de un protocolo que nadie aprobó todavía.</p> : null}
     </Section>
   )
 }
@@ -115,33 +115,33 @@ export function DictationGuide({ studyPrompts = [], unapprovedProtocol = false, 
   const { correction, alwaysCheck, nothingToReport } = DICTATION_GUIDE_RULES
   return (
     <aside
-      className="rounded-lg border border-alphi-border bg-white text-[13px] leading-snug lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto"
+      className="rounded-lg border border-alphi-line bg-alphi-surface text-[13px] leading-snug lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto"
       aria-label="Guía para dictar"
     >
       <details open className="group">
-        <summary className="cursor-pointer select-none px-3 py-2 text-sm font-bold text-alphi-navy">
+        <summary className="cursor-pointer select-none px-3 py-2 text-sm font-bold text-alphi-ink">
           Guía para dictar
-          <span className="ml-2 text-xs font-normal text-alphi-muted group-open:hidden">mostrar</span>
+          <span className="ml-2 text-xs font-normal text-alphi-inkmuted group-open:hidden">mostrar</span>
         </summary>
 
-        <div className="space-y-3 border-t border-alphi-border px-3 py-3">
+        <div className="space-y-3 border-t border-alphi-line px-3 py-3">
           {studyPrompts.length > 0 ? <StudyPrompts prompts={studyPrompts} unapproved={unapprovedProtocol} /> : null}
 
           {visit ? (
             <VisitProcedures visit={visit} unapproved={unapprovedProtocol} />
           ) : visitsAvailable ? (
-            <p className="text-xs text-alphi-muted">Escribí qué visita es, debajo del cuadro, y acá aparece lo que el protocolo pide para esa visita.</p>
+            <p className="text-xs text-alphi-inkmuted">Escribí qué visita es, debajo del cuadro, y acá aparece lo que el protocolo pide para esa visita.</p>
           ) : null}
 
           <Section title="Decí el apartado y después el dato">
             <ol className="space-y-1">
               {DICTATION_GUIDE_STEPS.map((step, index) => (
                 <li key={step.title} className="grid grid-cols-[1.25rem_minmax(0,1fr)]" title={step.hint}>
-                  <span className="text-xs tabular-nums text-alphi-muted">{index + 1}.</span>
+                  <span className="text-xs tabular-nums text-alphi-inkmuted">{index + 1}.</span>
                   <span>
                     {/* El primer paso no lleva título: cualquier palabra escrita acá se lee en voz alta (pasó). */}
                     {step.say ? <span className={said}>«{step.say}» </span> : null}
-                    <span className="italic text-alphi-muted">{step.example}</span>
+                    <span className="italic text-alphi-inkmuted">{step.example}</span>
                   </span>
                 </li>
               ))}
@@ -156,9 +156,9 @@ export function DictationGuide({ studyPrompts = [], unapprovedProtocol = false, 
 
           <Section title="Si te equivocás">
             <p>
-              <span className={said}>«{correction.words[0]}»</span> y el dato bueno. <span className="italic text-alphi-muted">{correction.example}</span>
+              <span className={said}>«{correction.words[0]}»</span> y el dato bueno. <span className="italic text-alphi-inkmuted">{correction.example}</span>
             </p>
-            <p className="text-xs text-alphi-muted">También: {correction.words.slice(1).map((word) => `«${word}»`).join(', ')}.</p>
+            <p className="text-xs text-alphi-inkmuted">También: {correction.words.slice(1).map((word) => `«${word}»`).join(', ')}.</p>
           </Section>
 
           <Section title="Cómo decir los datos">
@@ -166,7 +166,7 @@ export function DictationGuide({ studyPrompts = [], unapprovedProtocol = false, 
               {DICTATION_GLOSSARY.map((entry) => (
                 <div key={entry.what}>
                   <dt className={`inline ${said}`}>{entry.what}: </dt>
-                  <dd className="inline text-alphi-muted">{entry.say}</dd>
+                  <dd className="inline text-alphi-inkmuted">{entry.say}</dd>
                 </div>
               ))}
             </dl>
@@ -176,7 +176,7 @@ export function DictationGuide({ studyPrompts = [], unapprovedProtocol = false, 
             <p>Lo que más se transcribe mal: {alwaysCheck.join(', ')}.</p>
           </Section>
 
-          <p className="border-t border-alphi-border pt-2 text-xs text-alphi-muted">
+          <p className="border-t border-alphi-line pt-2 text-xs text-alphi-inkmuted">
             También podés dictar de corrido, sin nombrar apartados: el texto respeta lo que dijiste.
           </p>
         </div>

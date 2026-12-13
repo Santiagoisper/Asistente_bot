@@ -38,9 +38,9 @@ describe('RecordButton', () => {
     expect(button.getAttribute('aria-label')).toBe('Grabar el dictado')
     expect(button.querySelector('svg')).not.toBeNull()
     expect(container.textContent).toContain('Grabar')
-    // El fondo sale de la paleta real: con una clase inventada el ícono blanco no se ve.
-    expect(button.className).toContain('bg-alphi-navy')
-    expect(button.className).toContain('text-white')
+    // El fondo sale de la paleta real B: con una clase inventada el ícono blanco no se ve.
+    expect(button.className).toContain('bg-alphi-accent')
+    expect(button.className).toContain('text-alphi-onaccent')
     act(() => button.click())
     expect(onStart).toHaveBeenCalledTimes(1)
   })

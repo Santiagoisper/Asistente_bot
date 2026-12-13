@@ -5,8 +5,8 @@
  *
  * Cada control lleva su dibujo y su nombre escrito: nada depende de adivinar un
  * ícono. Solo presenta: la grabación la maneja quien lo usa. Se opera con mouse,
- * con Enter o con la barra espaciadora. Los colores son los del sistema
- * (`alphi-navy`, `alphi-rose`): una clase de color que no existe deja el botón
+ * con Enter o con la barra espaciadora. Los colores son los del sistema B
+ * (`alphi-accent`, `alphi-danger`): una clase de color que no existe deja el botón
  * blanco sobre blanco, y eso pasó (12/11/2026).
  */
 export type RecordButtonState = 'idle' | 'recording' | 'paused' | 'busy'
@@ -77,7 +77,7 @@ function Spinner() {
   )
 }
 
-const pill = 'inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-teal'
+const pill = 'inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus'
 
 export function RecordButton({ state, seconds, level, silent = false, adding = false, onStart, onPause, onResume, onStop }: RecordButtonProps) {
   const lit = Math.round(Math.max(0, Math.min(1, level)) * BARS)
@@ -91,13 +91,13 @@ export function RecordButton({ state, seconds, level, silent = false, adding = f
           onClick={onStart}
           disabled={busy}
           aria-label={busy ? 'Transcribiendo el dictado' : adding ? 'Grabar algo que faltó' : 'Grabar el dictado'}
-          className="inline-flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-alphi-navy text-white shadow-alphi-panel transition-colors hover:bg-alphi-navydim focus-visible:outline-solid focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-alphi-teal disabled:cursor-wait disabled:opacity-60"
+          className="inline-flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-alphi-accent text-alphi-onaccent shadow-b-card transition-colors hover:bg-alphi-accenthover focus-visible:outline-solid focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus disabled:cursor-wait disabled:opacity-60"
         >
           {busy ? <Spinner /> : <MicIcon />}
         </button>
         <div className="min-w-0">
-          <p className="text-base font-bold text-alphi-navy">{busy ? 'Transcribiendo…' : adding ? 'Agregar algo que faltó' : 'Grabar'}</p>
-          <p className="text-xs text-alphi-muted">
+          <p className="text-base font-bold text-alphi-ink">{busy ? 'Transcribiendo…' : adding ? 'Agregar algo que faltó' : 'Grabar'}</p>
+          <p className="text-xs text-alphi-inkmuted">
             {busy
               ? 'El texto aparece abajo cuando termina.'
               : adding
@@ -112,10 +112,10 @@ export function RecordButton({ state, seconds, level, silent = false, adding = f
   const paused = state === 'paused'
   return (
     <div className="space-y-3" role="group" aria-label="Grabación en curso">
-      <p className={`flex flex-wrap items-center gap-3 text-base font-bold ${paused ? 'text-alphi-amber' : 'text-alphi-rose'}`}>
+      <p className={`flex flex-wrap items-center gap-3 text-base font-bold ${paused ? 'text-alphi-warning' : 'text-alphi-danger'}`}>
         <span className="relative inline-flex h-3 w-3">
-          {paused ? null : <span className="absolute inset-0 rounded-full bg-alphi-rose opacity-60 animate-ping motion-reduce:hidden" aria-hidden="true" />}
-          <span className={`relative inline-block h-3 w-3 rounded-full ${paused ? 'bg-alphi-amber' : 'bg-alphi-rose'}`} aria-hidden="true" />
+          {paused ? null : <span className="absolute inset-0 rounded-full bg-alphi-danger opacity-60 animate-ping motion-reduce:hidden" aria-hidden="true" />}
+          <span className={`relative inline-block h-3 w-3 rounded-full ${paused ? 'bg-alphi-warning' : 'bg-alphi-danger'}`} aria-hidden="true" />
         </span>
         <span>{paused ? 'En pausa' : 'Grabando'}</span>
         <span className="tabular-nums" role="timer" aria-live="off">
@@ -124,30 +124,30 @@ export function RecordButton({ state, seconds, level, silent = false, adding = f
         {paused ? null : (
           <span className="flex h-5 items-end gap-0.5" role="meter" aria-label="Nivel del micrófono" aria-valuemin={0} aria-valuemax={BARS} aria-valuenow={lit}>
             {Array.from({ length: BARS }, (_, index) => (
-              <span key={index} className={`w-1.5 rounded-xs ${index < lit ? 'bg-alphi-rose' : 'bg-alphi-border'}`} style={{ height: `${40 + index * 15}%` }} />
+              <span key={index} className={`w-1.5 rounded-xs ${index < lit ? 'bg-alphi-danger' : 'bg-alphi-line'}`} style={{ height: `${40 + index * 15}%` }} />
             ))}
           </span>
         )}
       </p>
       <div className="flex flex-wrap gap-3">
         {paused ? (
-          <button type="button" onClick={onResume} className={`${pill} bg-alphi-rose text-white hover:opacity-90`}>
+          <button type="button" onClick={onResume} className={`${pill} bg-alphi-danger text-alphi-onaccent hover:opacity-90`}>
             <ResumeIcon />
             Seguir grabando
           </button>
         ) : (
-          <button type="button" onClick={onPause} className={`${pill} border border-alphi-border bg-white text-alphi-navy hover:bg-alphi-slate`}>
+          <button type="button" onClick={onPause} className={`${pill} border border-alphi-line bg-alphi-surface text-alphi-ink hover:bg-alphi-band`}>
             <PauseIcon />
             Pausar
           </button>
         )}
-        <button type="button" onClick={onStop} aria-label={`Terminar y transcribir (${recordingClock(seconds)})`} className={`${pill} bg-alphi-navy text-white hover:bg-alphi-navydim`}>
+        <button type="button" onClick={onStop} aria-label={`Terminar y transcribir (${recordingClock(seconds)})`} className={`${pill} bg-alphi-accent text-alphi-onaccent hover:bg-alphi-accenthover`}>
           <StopIcon />
           Terminar y transcribir
         </button>
       </div>
       {silent && !paused ? (
-        <p className="text-xs font-semibold text-alphi-amber" role="alert">
+        <p className="text-xs font-semibold text-alphi-warning" role="alert">
           No llega voz al micrófono. Revisá que sea el correcto y que no esté silenciado.
         </p>
       ) : null}
