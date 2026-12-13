@@ -32,7 +32,7 @@ const PRIORITY_VISIBLE = 8
 const number = new Intl.NumberFormat('es-AR')
 
 function Skeleton({ className }: { className?: string }) {
-  return <div aria-hidden="true" className={`animate-pulse rounded-2xl border border-alphi-border bg-white ${className ?? 'h-28'}`} />
+  return <div aria-hidden="true" className={`animate-pulse rounded-[14px] bg-alphi-surface shadow-b-card ${className ?? 'h-28'}`} />
 }
 
 /** Cada widget carga por separado: si uno falla, muestra su error y el resto sigue. */
@@ -53,13 +53,13 @@ async function Greeting() {
   const now = new Date()
   const firstName = await getFirstName()
   return (
-    <div className="rounded-2xl bg-os-tint px-6 py-5">
-      <p className="text-sm font-medium capitalize text-os-accentdim">{longDate(now)}</p>
-      <h1 className="mt-1 text-3xl font-bold text-os-ink">
+    <div className="rounded-[14px] bg-alphi-accenttint px-6 py-5">
+      <p className="text-sm font-medium capitalize text-alphi-accent">{longDate(now)}</p>
+      <h1 className="mt-1 text-b-h1 text-alphi-ink">
         {greetingFor(now)}
         {firstName ? `, ${firstName}` : ''}
       </h1>
-      <p className="mt-1 text-sm text-os-subtle">Este es el estado de las operaciones de investigación clínica de hoy.</p>
+      <p className="mt-1 text-b-body text-alphi-inkmuted">Este es el estado de las operaciones de investigación clínica de hoy.</p>
     </div>
   )
 }
@@ -144,16 +144,16 @@ async function TodayAgenda({ ctx }: { ctx: OsContext }) {
     }
     return (
       <>
-        <p className="mb-2 text-sm text-os-subtle">{daySummary(cards)}</p>
+        <p className="mb-2 text-b-help text-alphi-inkmuted">{daySummary(cards)}</p>
         <ol className="flex flex-col">
           {cards.slice(0, 8).map((card) => (
             <li key={card.id}>
-              <Link href="/agenda" className="flex min-h-11 items-center justify-between gap-3 rounded-xl px-3 py-2 hover:bg-os-ground focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-os-accent">
+              <Link href="/agenda" className="flex min-h-11 items-center justify-between gap-3 rounded-xl px-3 py-2 hover:bg-alphi-band focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-alphi-focus">
                 <span className="flex min-w-0 items-center gap-3">
-                  <span className="w-12 shrink-0 text-sm font-bold tabular-nums text-os-ink">{card.time}</span>
+                  <span className="w-12 shrink-0 text-b-data tabular-nums text-alphi-ink">{card.time}</span>
                   <span className="min-w-0">
-                    <span className="block truncate text-sm font-semibold text-os-ink">{card.title}</span>
-                    <span className="block truncate text-sm text-os-subtle">{[card.subjectCode, card.studyLabel, KIND_LABELS[card.kind]].filter(Boolean).join(' · ')}</span>
+                    <span className="block truncate text-[15px] font-semibold text-alphi-ink">{card.title}</span>
+                    <span className="block truncate text-sm text-alphi-inkmuted">{[card.subjectCode, card.studyLabel, KIND_LABELS[card.kind]].filter(Boolean).join(' · ')}</span>
                   </span>
                 </span>
                 <Pill tone={card.status === 'done' ? 'ok' : card.status === 'no_show' ? 'error' : 'info'}>{STATUS_LABELS[card.status]}</Pill>
@@ -161,7 +161,7 @@ async function TodayAgenda({ ctx }: { ctx: OsContext }) {
             </li>
           ))}
         </ol>
-        {cards.length > 8 ? <p className="mt-2 text-sm text-os-subtle">Y {cards.length - 8} más en la agenda.</p> : null}
+        {cards.length > 8 ? <p className="mt-2 text-sm text-alphi-inkmuted">Y {cards.length - 8} más en la agenda.</p> : null}
       </>
     )
   })
@@ -190,12 +190,12 @@ async function PriorityList({ ctx }: { ctx: OsContext }) {
       const body = (
         <>
           <span className="min-w-0">
-            <span className="block text-sm font-semibold text-os-ink">{item.title}</span>
+            <span className="block text-[15px] font-semibold text-alphi-ink">{item.title}</span>
             {/* Un aviso del sistema se lee entero: cortado no dice qué pasa. */}
-            <span className={`block text-sm text-os-subtle ${item.kind === 'system' ? '' : 'truncate'}`}>{item.detail}</span>
+            <span className={`block text-sm text-alphi-inkmuted ${item.kind === 'system' ? '' : 'truncate'}`}>{item.detail}</span>
           </span>
           <span className="flex shrink-0 items-center gap-2">
-            {item.since ? <span className="text-xs text-os-subtle">{sinceLabel(new Date(item.since), now)}</span> : null}
+            {item.since ? <span className="text-xs text-alphi-inkmuted">{sinceLabel(new Date(item.since), now)}</span> : null}
             <Pill tone={item.severity === 'high' ? 'error' : item.severity === 'medium' ? 'warn' : 'idle'}>
               {item.severity === 'high' ? 'Alta' : item.severity === 'medium' ? 'Media' : 'Baja'}
             </Pill>
@@ -203,7 +203,7 @@ async function PriorityList({ ctx }: { ctx: OsContext }) {
         </>
       )
       const className =
-        'flex min-h-11 items-center justify-between gap-3 rounded-xl px-3 py-2 hover:bg-os-ground focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-os-accent'
+        'flex min-h-11 items-center justify-between gap-3 rounded-xl px-3 py-2 hover:bg-alphi-band focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-alphi-focus'
       return (
         <li key={item.id}>
           {item.href === null ? (
@@ -230,7 +230,7 @@ async function PriorityList({ ctx }: { ctx: OsContext }) {
             <ul className="flex flex-col gap-1">{visible.map(row)}</ul>
             {rest.length > 0 ? (
               <details className="mt-2">
-                <summary className="inline-flex min-h-11 cursor-pointer items-center px-3 text-sm font-semibold text-os-accentdim">
+                <summary className="inline-flex min-h-11 cursor-pointer items-center px-3 text-sm font-bold text-alphi-accent">
                   Ver todos ({items.length})
                 </summary>
                 <ul className="flex flex-col gap-1">{rest.map(row)}</ul>
@@ -272,7 +272,7 @@ async function LabsCard({ ctx }: { ctx: OsContext }) {
     if (!ctx.canSeeSubjects) {
       return (
         <Card labelledBy="inicio-laboratorios" title="Laboratorios" subtitle="Revisión de resultados del sitio.">
-          <p className="text-sm text-os-subtle">Tu rol no tiene acceso a datos de sujetos.</p>
+          <p className="text-b-help text-alphi-inkmuted">Tu rol no tiene acceso a datos de sujetos.</p>
         </Card>
       )
     }
@@ -289,11 +289,11 @@ async function LabsCard({ ctx }: { ctx: OsContext }) {
         subtitle="Revisión de resultados del sitio."
         action={<ButtonLink href="/laboratorios">Revisar labs</ButtonLink>}
       >
-        <dl className="grid grid-cols-3 divide-x divide-alphi-border">
+        <dl className="grid grid-cols-3 divide-x divide-alphi-linesoft">
           {cells.map((cell) => (
             <div key={cell.label} className="px-3 first:pl-0">
-              <dd className="text-2xl font-bold text-os-ink">{number.format(cell.value)}</dd>
-              <dt className="mt-1 text-xs text-os-subtle">{cell.label}</dt>
+              <dd className="text-b-figure tabular-nums text-alphi-ink">{number.format(cell.value)}</dd>
+              <dt className="mt-1 text-b-help text-alphi-inkmuted">{cell.label}</dt>
             </div>
           ))}
         </dl>
@@ -389,11 +389,11 @@ export default async function InicioPage() {
           subtitle="Escucha la consulta, la transcribe y propone un borrador de evolución."
           action={<Pill tone="soon">Próximamente</Pill>}
         >
-          <div className="flex items-start gap-4 rounded-xl border border-dashed border-alphi-border bg-os-ground px-4 py-5">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-os-accent">
+          <div className="flex items-start gap-4 rounded-xl border border-dashed border-alphi-line bg-alphi-band px-4 py-5">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-alphi-surface text-alphi-accent">
               <Mic aria-hidden="true" className="h-6 w-6" strokeWidth={1.75} />
             </span>
-            <p className="text-sm text-os-subtle">
+            <p className="text-b-body text-alphi-inkmuted">
               Lo que ya existe es el dictado: en la ficha de cada sujeto podés grabar o subir un audio y revisar el texto
               antes de guardarlo. Lo que todavía no existe es escuchar la consulta completa. Eso se va a probar primero con
               consultas simuladas: no se graba a ningún paciente hasta tener el consentimiento y el acuerdo de datos del

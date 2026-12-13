@@ -24,7 +24,7 @@ export function GcpBadge() {
   const pathname = usePathname()
   if (pathname.startsWith('/demo')) return null
   return (
-    <span className="hidden rounded-full border border-alphi-border px-2.5 py-1 text-[10px] font-medium uppercase tracking-wide text-alphi-muted lg:inline-flex">
+    <span className="hidden rounded-full border border-alphi-line px-2.5 py-1 text-[10px] font-medium uppercase tracking-wide text-alphi-inkmuted lg:inline-flex">
       NO VERIFICADO
     </span>
   )

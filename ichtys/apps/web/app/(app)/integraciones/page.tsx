@@ -45,15 +45,15 @@ export default async function IntegracionesPage() {
     <div className="mx-auto flex max-w-5xl flex-col gap-5">
       {header}
       <Card labelledBy="integraciones-estado" title="Sistemas enlazados">
-        <ul className="divide-y divide-alphi-border">
+        <ul className="divide-y divide-alphi-linesoft">
           {results.map((result) => {
             const copy = statusCopy(result.status)
             return (
               <li key={result.module} className="flex flex-wrap items-center justify-between gap-3 py-4">
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-os-ink">{MODULE_TITLES[result.module]}</p>
-                  <p className="text-sm text-os-subtle">{copy.hint}</p>
-                  <p className="mt-1 text-xs text-os-subtle">
+                  <p className="text-sm font-semibold text-alphi-ink">{MODULE_TITLES[result.module]}</p>
+                  <p className="text-sm text-alphi-inkmuted">{copy.hint}</p>
+                  <p className="mt-1 text-xs text-alphi-inkmuted">
                     {result.status === 'not_configured'
                       ? 'Esta organización no tiene este módulo conectado.'
                       : result.status === 'installation_not_ready'
@@ -73,9 +73,9 @@ export default async function IntegracionesPage() {
       <Card title="Configuración del centro" subtitle="Qué módulos tiene conectados este centro y en qué hora trabaja. Los cambios quedan registrados." labelledBy="configuracion-centro">
         <OrgConfigForm modules={moduleForms} timeZone={zone.own ?? ''} effectiveTimeZone={zone.effective} />
       </Card>
-      <p className="text-sm text-os-subtle">
+      <p className="text-sm text-alphi-inkmuted">
         Cada sistema se enlaza con su dirección y la clave pública del OS. Las credenciales no se cargan desde esta pantalla. El detalle del contrato está en{' '}
-        <code className="rounded-sm bg-white px-1.5 py-0.5 text-xs">packages/integrations/README.md</code>.
+        <code className="rounded-sm bg-alphi-band px-1.5 py-0.5 text-xs">packages/integrations/README.md</code>.
       </p>
     </div>
   )

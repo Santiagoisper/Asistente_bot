@@ -174,18 +174,18 @@ export function OrgLlmSettingsForm({ canEdit = true }: { canEdit?: boolean }) {
   }
 
   if (loading) {
-    return <p className="text-sm text-alphi-muted">Cargando ajustes…</p>
+    return <p className="text-sm text-alphi-inkmuted">Cargando ajustes…</p>
   }
 
   if (error && !settings) {
-    return <p className="text-sm text-alphi-rose">{error}</p>
+    return <p className="text-sm text-alphi-danger">{error}</p>
   }
 
   return (
     <div className="space-y-4">
-      <div className="rounded-lg border border-alphi-border bg-white p-4">
-        <h2 className="text-sm font-semibold text-alphi-navy">Proveedor de IA (LLM)</h2>
-        <p className="mt-1 text-xs text-alphi-muted">
+      <div className="b-card p-5">
+        <h2 className="text-b-h2 text-alphi-ink">Proveedor de IA (LLM)</h2>
+        <p className="mt-1 text-xs text-alphi-inkmuted">
           Elegí qué motor usar para chat y specs. Las keys las cargás abajo — no hace falta programar.
         </p>
 
@@ -200,8 +200,8 @@ export function OrgLlmSettingsForm({ canEdit = true }: { canEdit?: boolean }) {
                   unavailable ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'
                 } ${
                   selected === opt.value
-                    ? 'border-alphi-teal bg-alphi-teal/5'
-                    : 'border-alphi-border hover:border-alphi-teal/40'
+                    ? 'border-alphi-accent bg-alphi-accenttint'
+                    : 'border-alphi-line hover:border-alphi-accent'
                 }`}
               >
                 <input
@@ -210,12 +210,12 @@ export function OrgLlmSettingsForm({ canEdit = true }: { canEdit?: boolean }) {
                   value={opt.value}
                   checked={selected === opt.value}
                   onChange={() => setSelected(opt.value)}
-                  className="mt-1"
+                  className="mt-1 accent-alphi-accent"
                   disabled={!canEdit || unavailable}
                 />
                 <span>
-                  <span className="block text-sm font-medium text-alphi-navy">{opt.label}</span>
-                  <span className="block text-xs text-alphi-muted">
+                  <span className="block text-sm font-medium text-alphi-ink">{opt.label}</span>
+                  <span className="block text-xs text-alphi-inkmuted">
                     {unavailable ? `${providerUnavailableHint()} (${opt.description})` : opt.description}
                   </span>
                 </span>
@@ -225,16 +225,16 @@ export function OrgLlmSettingsForm({ canEdit = true }: { canEdit?: boolean }) {
         </div>
 
         {settings && (
-          <p className="mt-3 text-xs text-alphi-muted">
+          <p className="mt-3 text-xs text-alphi-inkmuted">
             Proveedor en automático: {settings.autoChain.join(' → ')}. Las evoluciones y los informes de
             laboratorio van siempre a ese proveedor, cualquiera sea la elección de arriba.
           </p>
         )}
       </div>
 
-      <div className="rounded-lg border border-alphi-border bg-white p-4">
-        <h2 className="text-sm font-semibold text-alphi-navy">Retrieval RAG</h2>
-        <p className="mt-1 text-xs text-alphi-muted">
+      <div className="b-card p-5">
+        <h2 className="text-b-h2 text-alphi-ink">Retrieval RAG</h2>
+        <p className="mt-1 text-xs text-alphi-inkmuted">
           Ajustá cuántos fragmentos del protocolo se buscan y qué tan estricta es la similitud.
           Valores más altos en umbral = menos citas pero más precisas.
         </p>
@@ -242,10 +242,10 @@ export function OrgLlmSettingsForm({ canEdit = true }: { canEdit?: boolean }) {
         <div className="mt-4 space-y-5">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <label htmlFor="rag-threshold" className="text-sm font-medium text-alphi-navy">
+              <label htmlFor="rag-threshold" className="text-sm font-medium text-alphi-ink">
                 Umbral de similitud
               </label>
-              <span className="text-xs font-mono text-alphi-muted">{similarityThreshold.toFixed(2)}</span>
+              <span className="text-xs font-mono tabular-nums text-alphi-inkmuted">{similarityThreshold.toFixed(2)}</span>
             </div>
             <input
               id="rag-threshold"
@@ -256,19 +256,19 @@ export function OrgLlmSettingsForm({ canEdit = true }: { canEdit?: boolean }) {
               value={similarityThreshold}
               disabled={!canEdit}
               onChange={(e) => setSimilarityThreshold(Number(e.target.value))}
-              className="mt-2 w-full accent-alphi-teal"
+              className="mt-2 w-full accent-alphi-accent"
             />
-            <p className="mt-1 text-[11px] text-alphi-muted">
+            <p className="mt-1 text-[11px] text-alphi-inkmuted">
               Rango 0.05–0.95 · default {RAG_DEFAULTS.similarityThreshold}
             </p>
           </div>
 
           <div>
             <div className="flex items-center justify-between gap-2">
-              <label htmlFor="rag-topk" className="text-sm font-medium text-alphi-navy">
+              <label htmlFor="rag-topk" className="text-sm font-medium text-alphi-ink">
                 Fragmentos máximos (top K)
               </label>
-              <span className="text-xs font-mono text-alphi-muted">{topK}</span>
+              <span className="text-xs font-mono tabular-nums text-alphi-inkmuted">{topK}</span>
             </div>
             <input
               id="rag-topk"
@@ -279,18 +279,18 @@ export function OrgLlmSettingsForm({ canEdit = true }: { canEdit?: boolean }) {
               value={topK}
               disabled={!canEdit}
               onChange={(e) => setTopK(Number(e.target.value))}
-              className="mt-2 w-full accent-alphi-teal"
+              className="mt-2 w-full accent-alphi-accent"
             />
-            <p className="mt-1 text-[11px] text-alphi-muted">
+            <p className="mt-1 text-[11px] text-alphi-inkmuted">
               Rango 1–20 · default {RAG_DEFAULTS.topK}
             </p>
           </div>
         </div>
       </div>
 
-      <div className="rounded-lg border border-alphi-border bg-white p-4">
-        <h2 className="text-sm font-semibold text-alphi-navy">API keys de tu organización</h2>
-        <p className="mt-1 text-xs text-alphi-muted">
+      <div className="b-card p-5">
+        <h2 className="text-b-h2 text-alphi-ink">API keys de tu organización</h2>
+        <p className="mt-1 text-xs text-alphi-inkmuted">
           Las keys que guardés acá aplican solo a tu org y tienen prioridad sobre las del servidor.
           Dejá el campo vacío para no cambiar una key existente. Marcá &quot;Quitar&quot; para volver a
           la key de plataforma.
@@ -302,11 +302,11 @@ export function OrgLlmSettingsForm({ canEdit = true }: { canEdit?: boolean }) {
             return (
               <div key={field.id} className="space-y-1">
                 <div className="flex items-center justify-between gap-2">
-                  <label htmlFor={`key-${field.id}`} className="text-sm font-medium text-alphi-navy">
+                  <label htmlFor={`key-${field.id}`} className="text-sm font-medium text-alphi-ink">
                     {field.label}
                   </label>
                   {status && (
-                    <span className="text-[11px] text-alphi-muted">
+                    <span className="text-[11px] text-alphi-inkmuted">
                       {status.configured
                         ? `${status.hint} (${status.source === 'org' ? 'tu org' : 'plataforma'})`
                         : 'Sin key'}
@@ -325,10 +325,10 @@ export function OrgLlmSettingsForm({ canEdit = true }: { canEdit?: boolean }) {
                   onChange={(e) =>
                     setKeyInputs((prev) => ({ ...prev, [field.id]: e.target.value }))
                   }
-                  className="w-full rounded-md border border-alphi-border px-3 py-2 text-sm"
+                  className="w-full rounded-lg border border-alphi-line bg-alphi-surface px-3 py-2 text-sm text-alphi-ink disabled:bg-alphi-disabledbg disabled:text-alphi-disabled focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus"
                 />
                 {status?.source === 'org' && canEdit && (
-                  <label className="flex items-center gap-2 text-xs text-alphi-muted">
+                  <label className="flex items-center gap-2 text-xs text-alphi-inkmuted">
                     <input
                       type="checkbox"
                       checked={Boolean(clearKeys[field.id])}
@@ -345,26 +345,26 @@ export function OrgLlmSettingsForm({ canEdit = true }: { canEdit?: boolean }) {
         </div>
       </div>
 
-      <div className="rounded-lg border border-alphi-border bg-white p-4">
-        <h2 className="text-sm font-semibold text-alphi-navy">Estado y uso</h2>
-        <p className="mt-1 text-xs text-alphi-muted">
+      <div className="b-card p-5">
+        <h2 className="text-b-h2 text-alphi-ink">Estado y uso</h2>
+        <p className="mt-1 text-xs text-alphi-inkmuted">
           Ningún proveedor expone el saldo restante de forma confiable vía API. Mostramos gasto
           aproximado de OpenAI (mes actual) y el resultado de la última prueba de conexión.
         </p>
 
         {openAiUsage && (
-          <div className="mt-3 rounded-md bg-alphi-slate px-3 py-2 text-xs">
-            <p className="font-medium text-alphi-navy">OpenAI — {openAiUsage.periodLabel}</p>
+          <div className="mt-3 rounded-lg bg-alphi-band px-3 py-2 text-xs">
+            <p className="font-medium text-alphi-ink">OpenAI — {openAiUsage.periodLabel}</p>
             {openAiUsage.available && openAiUsage.monthToDateUsd !== null ? (
-              <p className="text-alphi-muted">
-                Gasto acumulado: <strong>USD {openAiUsage.monthToDateUsd.toFixed(2)}</strong>
+              <p className="text-alphi-inkmuted">
+                Gasto acumulado: <strong className="text-alphi-ink">USD {openAiUsage.monthToDateUsd.toFixed(2)}</strong>
               </p>
             ) : (
-              <p className="text-alphi-muted">{openAiUsage.message ?? 'Uso no disponible vía API.'}</p>
+              <p className="text-alphi-inkmuted">{openAiUsage.message ?? 'Uso no disponible vía API.'}</p>
             )}
             <a
               href={settings?.billingUrls?.openai ?? 'https://platform.openai.com/settings/organization/billing'}
-              className="text-alphi-teal underline"
+              className="b-link"
               target="_blank"
               rel="noreferrer"
             >
@@ -374,7 +374,7 @@ export function OrgLlmSettingsForm({ canEdit = true }: { canEdit?: boolean }) {
         )}
 
         {health && (
-          <ul className="mt-3 space-y-1 text-xs text-alphi-muted">
+          <ul className="mt-3 space-y-1 text-xs text-alphi-inkmuted">
             {health.map((h) => (
               <li key={h.provider}>
                 <strong>{h.provider}</strong>: {HEALTH_LABELS[h.status]}
@@ -386,7 +386,7 @@ export function OrgLlmSettingsForm({ canEdit = true }: { canEdit?: boolean }) {
 
         <button
           type="button"
-          className="mt-3 rounded-md border border-alphi-border px-3 py-2 text-sm hover:bg-alphi-slate"
+          className="b-btn b-btn-m b-btn-secondary mt-3"
           disabled={testing || !canEdit}
           onClick={() => void handleTestProviders()}
         >
@@ -396,15 +396,15 @@ export function OrgLlmSettingsForm({ canEdit = true }: { canEdit?: boolean }) {
 
       <button
         type="button"
-        className="alphi-btn-primary text-sm"
+        className="b-btn b-btn-m b-btn-primary"
         disabled={saving || !canEdit}
         onClick={() => void handleSave()}
       >
         {saving ? 'Guardando…' : 'Guardar configuración'}
       </button>
 
-      {message && <p className="text-xs text-alphi-teal">{message}</p>}
-      {error && settings && <p className="text-xs text-alphi-rose">{error}</p>}
+      {message && <p className="text-xs text-alphi-accent" role="status">{message}</p>}
+      {error && settings && <p className="text-xs text-alphi-danger" role="alert">{error}</p>}
     </div>
   )
 }
