@@ -60,7 +60,7 @@ export function SpecReextractButton({ studyId }: { studyId: string }) {
     <div>
       <button
         type="button"
-        className="alphi-btn-secondary text-sm"
+        className="b-btn b-btn-secondary text-sm"
         disabled={loading}
         onClick={() => void handleClick()}
       >

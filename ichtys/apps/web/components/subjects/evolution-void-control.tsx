@@ -124,10 +124,10 @@ function VoidForm(props: Props) {
       </label>
       {props.feedback?.kind === 'error' ? <FeedbackLine feedback={props.feedback} /> : null}
       <div className="flex flex-wrap gap-3">
-        <button type="button" onClick={confirm} disabled={!ready || props.busy} className="alphi-btn-primary disabled:opacity-40">
+        <button type="button" onClick={confirm} disabled={!ready || props.busy} className="b-btn b-btn-primary disabled:opacity-40">
           {ready ? `Sí, no es de ${code}: declarar el error` : 'Cargando el sujeto…'}
         </button>
-        <button type="button" onClick={props.onCancel} disabled={props.busy} className="alphi-btn-secondary">
+        <button type="button" onClick={props.onCancel} disabled={props.busy} className="b-btn b-btn-secondary">
           Cancelar
         </button>
       </div>

@@ -114,7 +114,7 @@ export default function SubjectsClient({ studyId }: SubjectsClientProps) {
 
       <form onSubmit={handleCreate} className="flex flex-wrap items-end gap-3">
         <div>
-          <label htmlFor="subjectCode" className="alphi-label mb-1 block">
+          <label htmlFor="subjectCode" className="text-b-label mb-1 block text-alphi-ink">
             Nuevo código de sujeto
           </label>
           <input
@@ -123,11 +123,11 @@ export default function SubjectsClient({ studyId }: SubjectsClientProps) {
             value={newCode}
             onChange={(e) => setNewCode(e.target.value.toUpperCase())}
             placeholder="GZBO-001"
-            className="rounded-lg border border-alphi-line px-3 py-2 font-mono text-sm"
+            className="rounded-lg border border-alphi-line bg-white px-3 py-2 font-mono text-sm text-alphi-ink focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus"
             maxLength={32}
           />
         </div>
-        <button type="submit" disabled={creating || !newCode.trim()} className="alphi-btn-primary">
+        <button type="submit" disabled={creating || !newCode.trim()} className="b-btn b-btn-primary">
           {creating ? 'Creando…' : 'Agregar sujeto'}
         </button>
       </form>
@@ -144,13 +144,13 @@ export default function SubjectsClient({ studyId }: SubjectsClientProps) {
         <p className="text-sm text-alphi-inkmuted">No hay sujetos registrados. Creá el primero arriba.</p>
       ) : (
         <div className="overflow-x-auto rounded-lg border border-alphi-line">
-          <table className="w-full min-w-[480px] text-sm">
-            <thead className="bg-alphi-disabledbg text-left text-xs uppercase tracking-wide text-alphi-inkmuted">
+          <table className="b-table w-full min-w-[480px] text-sm">
+            <thead>
               <tr>
-                <th className="px-4 py-3">Código</th>
-                <th className="px-4 py-3">Estado</th>
-                <th className="px-4 py-3">Alta</th>
-                <th className="px-4 py-3" />
+                <th>Código</th>
+                <th>Estado</th>
+                <th>Alta</th>
+                <th />
               </tr>
             </thead>
             <tbody className="divide-y divide-alphi-linesoft bg-white">
@@ -158,7 +158,7 @@ export default function SubjectsClient({ studyId }: SubjectsClientProps) {
                 <tr key={s.id} className="hover:bg-alphi-band">
                   <td className="px-4 py-3 font-mono font-semibold text-alphi-ink">{s.subjectCode}</td>
                   <td className="px-4 py-3">
-                    <span className="alphi-pill text-xs">{STATUS_LABELS[s.status] ?? s.status}</span>
+                    <span className="inline-flex items-center rounded-full border border-alphi-line bg-alphi-band px-2.5 py-0.5 text-xs font-semibold text-alphi-inkmuted">{STATUS_LABELS[s.status] ?? s.status}</span>
                   </td>
                   <td className="px-4 py-3 text-alphi-inkmuted">
                     {new Date(s.createdAt).toLocaleDateString('es-AR')}
@@ -166,7 +166,7 @@ export default function SubjectsClient({ studyId }: SubjectsClientProps) {
                   <td className="px-4 py-3 text-right">
                     <Link
                       href={`/studies/${studyId}/subjects/${s.id}`}
-                      className="alphi-btn-secondary text-xs"
+                      className="b-btn b-btn-secondary px-3 py-1 text-xs"
                     >
                       Evolución
                     </Link>

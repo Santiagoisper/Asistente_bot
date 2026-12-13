@@ -995,7 +995,7 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
                     {formatDateTime(evo.createdAt, timeZone)}
                   </time>
                   {evo.visitLabel && (
-                    <span className="alphi-pill text-[10px]">{evo.visitLabel}</span>
+                    <span className="inline-flex items-center rounded-full border border-alphi-line bg-alphi-band px-2 py-0.5 text-[10px] font-semibold text-alphi-inkmuted">{evo.visitLabel}</span>
                   )}
                 </div>
                 <EvolutionBody content={evo.content} voided={evo.voided ?? null} />

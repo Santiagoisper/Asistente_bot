@@ -144,10 +144,10 @@ export function VoidedOriginReviewForm(props: Props) {
       ) : null}
 
       <div className="flex flex-wrap gap-2">
-        <button type="submit" disabled={!canSubmit} className="alphi-btn-primary text-sm">
+        <button type="submit" disabled={!canSubmit} className="b-btn b-btn-primary text-sm">
           {nothingToRetire ? `Confirmar la revisión de ${props.subjectCode}` : `Retirar del perfil de ${props.subjectCode}`}
         </button>
-        <button type="button" onClick={props.onCancel} disabled={props.busy} className="alphi-btn-ghost text-sm">
+        <button type="button" onClick={props.onCancel} disabled={props.busy} className="rounded-lg px-3 py-1.5 text-sm font-semibold text-alphi-inkmuted hover:text-alphi-ink">
           Cancelar
         </button>
       </div>
