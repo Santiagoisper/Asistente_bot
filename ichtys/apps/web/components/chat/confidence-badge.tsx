@@ -4,23 +4,23 @@ import type { AnswerConfidence } from './types'
 const CONFIG: Record<AnswerConfidence, { label: string; badgeClass: string; dotClass: string }> = {
   high: {
     label: 'Confianza alta',
-    badgeClass: 'border-alphi-sage/30 bg-alphi-sage/10 text-alphi-sage',
-    dotClass: 'bg-alphi-sage',
+    badgeClass: 'border-alphi-accent/30 bg-alphi-accenttint text-alphi-accent',
+    dotClass: 'bg-alphi-accent',
   },
   medium: {
     label: 'Confianza media',
-    badgeClass: 'border-alphi-teal/30 bg-alphi-teal/10 text-alphi-teal',
-    dotClass: 'bg-alphi-teal',
+    badgeClass: 'border-alphi-inkmuted/30 bg-alphi-band text-alphi-inkmuted',
+    dotClass: 'bg-alphi-inkmuted',
   },
   low: {
     label: 'Confianza baja',
-    badgeClass: 'border-alphi-amber/30 bg-alphi-amber/10 text-alphi-amber',
-    dotClass: 'bg-alphi-amber',
+    badgeClass: 'border-alphi-warning/30 bg-alphi-warningsoft text-alphi-warning',
+    dotClass: 'bg-alphi-warning',
   },
   insufficient_evidence: {
     label: 'Evidencia insuficiente',
-    badgeClass: 'border-alphi-rose/30 bg-alphi-rose/10 text-alphi-rose',
-    dotClass: 'bg-alphi-rose',
+    badgeClass: 'border-alphi-danger/30 bg-alphi-dangersoft text-alphi-danger',
+    dotClass: 'bg-alphi-danger',
   },
 }
 

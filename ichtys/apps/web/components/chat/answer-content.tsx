@@ -52,34 +52,34 @@ export function AnswerContent({ text, evidences, onFootnoteClick }: AnswerConten
             }
             if (/^\[?\d+\]?$/.test(String(children))) return <span>{children}</span>
             return (
-              <a href={href} target="_blank" rel="noreferrer" className="text-alphi-teal underline">
+              <a href={href} target="_blank" rel="noreferrer" className="text-alphi-accent underline">
                 {children}
               </a>
             )
           },
           table: ({ children }) => (
-            <div className="my-3 overflow-x-auto rounded-lg border border-alphi-border">
+            <div className="my-3 overflow-x-auto rounded-lg border border-alphi-line">
               <table className="min-w-full text-left text-sm">{children}</table>
             </div>
           ),
-          thead: ({ children }) => <thead className="bg-alphi-slate text-alphi-navy">{children}</thead>,
-          th: ({ children }) => <th className="border-b border-alphi-border px-3 py-2 font-semibold">{children}</th>,
-          td: ({ children }) => <td className="border-b border-alphi-border px-3 py-2 align-top">{children}</td>,
+          thead: ({ children }) => <thead className="bg-alphi-band text-alphi-ink">{children}</thead>,
+          th: ({ children }) => <th className="border-b border-alphi-line px-3 py-2 font-semibold">{children}</th>,
+          td: ({ children }) => <td className="border-b border-alphi-line px-3 py-2 align-top">{children}</td>,
           tr: ({ children }) => <tr className="[&>td]:last:border-b-0">{children}</tr>,
           ul: ({ children }) => <ul className="my-2 list-disc space-y-1 pl-5">{children}</ul>,
           ol: ({ children }) => <ol className="my-2 list-decimal space-y-1 pl-5">{children}</ol>,
           li: ({ children }) => <li className="leading-relaxed">{children}</li>,
           p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
-          strong: ({ children }) => <strong className="font-semibold text-alphi-navy">{children}</strong>,
-          h3: ({ children }) => <h3 className="mb-2 mt-3 text-base font-semibold text-alphi-navy">{children}</h3>,
-          h4: ({ children }) => <h4 className="mb-1.5 mt-2 text-sm font-semibold text-alphi-navy">{children}</h4>,
-          hr: () => <hr className="my-3 border-alphi-border" />,
+          strong: ({ children }) => <strong className="font-semibold text-alphi-ink">{children}</strong>,
+          h3: ({ children }) => <h3 className="mb-2 mt-3 text-base font-semibold text-alphi-ink">{children}</h3>,
+          h4: ({ children }) => <h4 className="mb-1.5 mt-2 text-sm font-semibold text-alphi-ink">{children}</h4>,
+          hr: () => <hr className="my-3 border-alphi-line" />,
         }}
       >
         {markdown}
       </ReactMarkdown>
       {unverifiable && (
-        <p role="note" className="mt-2 text-xs text-alphi-muted">
+        <p role="note" className="mt-2 text-xs text-alphi-inkmuted">
           Numeración no verificable en esta respuesta anterior. Las fuentes se muestran sin enlaces numéricos.
         </p>
       )}
