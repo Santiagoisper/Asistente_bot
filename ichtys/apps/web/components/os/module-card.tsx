@@ -28,18 +28,18 @@ export function ModuleCard({
       action={<ButtonLink href={MODULE_ROUTES[result.module]}>Ver detalle</ButtonLink>}
     >
       {result.status === 'ok' && counters.length > 0 ? (
-        <dl className="grid grid-cols-3 divide-x divide-alphi-border">
+        <dl className="grid grid-cols-3 divide-x divide-alphi-linesoft">
           {counters.map((counter) => (
             <div key={counter.key} className="px-3 first:pl-0">
-              <dd className="text-2xl font-bold text-os-ink">{formatCounter(counter)}</dd>
-              <dt className="mt-1 text-xs text-os-subtle">{counter.label}</dt>
+              <dd className="text-b-figure tabular-nums text-alphi-ink">{formatCounter(counter)}</dd>
+              <dt className="mt-1 text-b-help text-alphi-inkmuted">{counter.label}</dt>
             </div>
           ))}
         </dl>
       ) : (
         <div className="flex flex-wrap items-center gap-3">
           <Pill tone={copy.tone}>{copy.label}</Pill>
-          <p className="text-sm text-os-subtle">
+          <p className="text-b-help text-alphi-inkmuted">
             {result.status === 'ok' ? 'El sistema respondió sin indicadores para mostrar.' : copy.hint}
           </p>
         </div>
