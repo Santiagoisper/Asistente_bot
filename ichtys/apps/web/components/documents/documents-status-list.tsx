@@ -231,21 +231,21 @@ export function DocumentsStatusList({ items: initialItems, studyId }: DocumentsS
   }
 
   return (
-    <div className="space-y-3 rounded-md border border-alphi-border bg-white p-4">
+    <div className="space-y-3 rounded-md border border-alphi-line bg-alphi-surface p-4">
       <div>
-        <h2 className="text-sm font-semibold text-alphi-navy">Estado de documentos del estudio</h2>
-        <p className="text-xs text-alphi-muted">Mostramos la última versión de cada documento cargado.</p>
+        <h2 className="text-sm font-semibold text-alphi-ink">Estado de documentos del estudio</h2>
+        <p className="text-xs text-alphi-inkmuted">Mostramos la última versión de cada documento cargado.</p>
       </div>
 
       {actionError ? (
-        <p className="rounded-md border border-alphi-rose/30 bg-alphi-rose/10 px-3 py-2 text-xs text-alphi-rose">{actionError}</p>
+        <p className="rounded-md border border-alphi-danger/30 bg-alphi-dangersoft px-3 py-2 text-xs text-alphi-danger">{actionError}</p>
       ) : null}
       {pollError ? (
-        <p className="rounded-md border border-alphi-amber/30 bg-alphi-amber/10 px-3 py-2 text-xs text-alphi-amber">{pollError}</p>
+        <p className="rounded-md border border-alphi-warning/30 bg-alphi-warningsoft px-3 py-2 text-xs text-alphi-warning">{pollError}</p>
       ) : null}
 
       {sortedItems.length === 0 ? (
-        <p className="text-sm text-alphi-muted">Todavía no hay documentos cargados en este estudio.</p>
+        <p className="text-sm text-alphi-inkmuted">Todavía no hay documentos cargados en este estudio.</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="min-w-[640px] w-full table-fixed text-left text-xs">
@@ -257,7 +257,7 @@ export function DocumentsStatusList({ items: initialItems, studyId }: DocumentsS
               <col className="w-[22%]" />
               <col className="w-[22%]" />
             </colgroup>
-            <thead className="bg-alphi-slate text-alphi-muted">
+            <thead className="bg-alphi-band text-alphi-inkmuted">
               <tr>
                 <th className="px-3 py-2">Documento</th>
                 <th className="px-3 py-2">Tipo</th>
@@ -267,11 +267,11 @@ export function DocumentsStatusList({ items: initialItems, studyId }: DocumentsS
                 <th className="px-3 py-2">Acción</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-alphi-border">
+            <tbody className="divide-y divide-alphi-line">
               {sortedItems.map((item) => (
                 <tr key={item.documentId}>
-                  <td className="px-3 py-2 align-top text-alphi-navy wrap-break-word">{item.documentName}</td>
-                  <td className="px-3 py-2 align-top text-alphi-muted">{documentTypeLabel(item.documentType)}</td>
+                  <td className="px-3 py-2 align-top text-alphi-ink wrap-break-word">{item.documentName}</td>
+                  <td className="px-3 py-2 align-top text-alphi-inkmuted">{documentTypeLabel(item.documentType)}</td>
                   <td className="px-3 py-2 align-top">
                     {item.status === 'processing' || item.status === 'pending' ? (
                       <ProgressIndicator
@@ -286,8 +286,8 @@ export function DocumentsStatusList({ items: initialItems, studyId }: DocumentsS
                       <StatusPill status={item.status} />
                     )}
                   </td>
-                  <td className="px-3 py-2 align-top text-alphi-muted">{item.pageCount ?? '—'}</td>
-                  <td className="px-3 py-2 align-top text-alphi-muted">
+                  <td className="px-3 py-2 align-top text-alphi-inkmuted">{item.pageCount ?? '—'}</td>
+                  <td className="px-3 py-2 align-top text-alphi-inkmuted">
                     {item.errorMessage ? (
                       <span className="wrap-break-word">{formatIngestionError(item.errorMessage)}</span>
                     ) : (
@@ -302,13 +302,13 @@ export function DocumentsStatusList({ items: initialItems, studyId }: DocumentsS
                             href={`/api/document-versions/${item.latestVersionId}/download?inline=1`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="rounded-md border border-alphi-teal/40 px-2 py-1 text-xs font-medium text-alphi-teal hover:bg-alphi-teal/10"
+                            className="rounded-md border border-alphi-accent/40 px-2 py-1 text-xs font-medium text-alphi-accent hover:bg-alphi-accenttint"
                           >
                             Ver
                           </a>
                           <a
                             href={`/api/document-versions/${item.latestVersionId}/download`}
-                            className="rounded-md border border-alphi-border px-2 py-1 text-xs font-medium text-alphi-muted hover:bg-alphi-slate"
+                            className="rounded-md border border-alphi-line px-2 py-1 text-xs font-medium text-alphi-inkmuted hover:bg-alphi-band"
                           >
                             Descargar
                           </a>
@@ -323,7 +323,7 @@ export function DocumentsStatusList({ items: initialItems, studyId }: DocumentsS
                         onClick={() => {
                           void triggerReprocess(item)
                         }}
-                        className="rounded-md border border-alphi-border px-2 py-1 text-xs font-medium text-alphi-muted hover:bg-alphi-slate disabled:cursor-not-allowed disabled:opacity-40"
+                        className="rounded-md border border-alphi-line px-2 py-1 text-xs font-medium text-alphi-inkmuted hover:bg-alphi-band disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         {busyVersionId === item.latestVersionId
                           ? 'Iniciando...'
@@ -351,22 +351,22 @@ function ProgressIndicator({ startedAt, now }: { startedAt: number; now: number 
   return (
     <div className="min-w-[150px] space-y-1">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold text-alphi-teal">{pct}%</span>
-        <span className="font-mono text-[10px] text-alphi-muted">{seconds}s</span>
+        <span className="text-xs font-semibold text-alphi-accent">{pct}%</span>
+        <span className="font-mono text-[10px] text-alphi-inkmuted">{seconds}s</span>
       </div>
       <div
-        className="h-1.5 w-full overflow-hidden rounded-full bg-alphi-slate"
+        className="h-1.5 w-full overflow-hidden rounded-full bg-alphi-band"
         role="progressbar"
         aria-valuenow={pct}
         aria-valuemin={0}
         aria-valuemax={100}
       >
         <div
-          className="h-full rounded-full bg-alphi-teal transition-all duration-700 ease-out"
+          className="h-full rounded-full bg-alphi-accent transition-all duration-700 ease-out"
           style={{ width: `${pct}%` }}
         />
       </div>
-      <p className="text-[10px] leading-tight text-alphi-muted">{stageLabel(pct)}</p>
+      <p className="text-[10px] leading-tight text-alphi-inkmuted">{stageLabel(pct)}</p>
     </div>
   )
 }
@@ -381,18 +381,18 @@ const STATUS_LABEL: Record<DocumentVersionStatus, string> = {
 function StatusPill({ status }: { status: DocumentVersionStatus }) {
   const className =
     status === 'ready'
-      ? 'border-alphi-sage/30 bg-alphi-sage/10 text-alphi-sage'
+      ? 'border-alphi-accent/30 bg-alphi-accenttint text-alphi-accent'
       : status === 'processing'
-        ? 'border-alphi-teal/30 bg-alphi-teal/10 text-alphi-teal'
+        ? 'border-alphi-inkmuted/30 bg-alphi-band text-alphi-inkmuted'
         : status === 'error'
-          ? 'border-alphi-rose/30 bg-alphi-rose/10 text-alphi-rose'
-          : 'border-alphi-border bg-alphi-slate text-alphi-muted'
+          ? 'border-alphi-danger/30 bg-alphi-dangersoft text-alphi-danger'
+          : 'border-alphi-line bg-alphi-disabledbg text-alphi-disabled'
 
   return (
     <span className={`rounded-full border px-2 py-0.5 text-xs font-medium ${className}`}>
       {status === 'processing' ? (
         <span className="flex items-center gap-1">
-          <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-alphi-teal" />
+          <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-alphi-inkmuted" />
           {STATUS_LABEL[status]}
         </span>
       ) : (

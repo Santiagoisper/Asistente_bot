@@ -46,28 +46,28 @@ export default async function StudyHistoryPage({ params }: HistoryPageProps) {
 
   return (
     <section className="mx-auto max-w-3xl space-y-4">
-      <h1 className="text-xl font-semibold text-alphi-navy">Historial de conversaciones</h1>
+      <h1 className="text-xl font-semibold text-alphi-ink">Historial de conversaciones</h1>
       {items.length === 0 ? (
-        <div className="rounded-md border border-dashed border-alphi-border p-4 text-sm text-alphi-muted">
+        <div className="rounded-md border border-dashed border-alphi-line p-4 text-sm text-alphi-inkmuted">
           No hay conversaciones previas para este estudio.
         </div>
       ) : (
-        <ul className="divide-y divide-alphi-border rounded-md border border-alphi-border bg-white">
+        <ul className="divide-y divide-alphi-line rounded-md border border-alphi-line bg-alphi-surface">
           {items.map((conversation) => (
             <li key={conversation.id}>
               <Link
                 href={`/studies/${studyId}/chat?conversationId=${conversation.id}`}
-                className="flex items-center justify-between px-4 py-3 hover:bg-alphi-slate"
+                className="flex items-center justify-between px-4 py-3 hover:bg-alphi-band"
               >
                 <div>
-                  <p className="text-sm font-medium text-alphi-navy">
+                  <p className="text-sm font-medium text-alphi-ink">
                     {conversation.title ?? 'Conversación sin título'}
                   </p>
-                  <p className="text-xs text-alphi-muted">
+                  <p className="text-xs text-alphi-inkmuted">
                     Actualizada: {formatDateTime(conversation.updatedAt, timeZone)}
                   </p>
                 </div>
-                <span className="text-xs text-alphi-muted">{conversation.id.slice(0, 8)}</span>
+                <span className="text-xs text-alphi-inkmuted">{conversation.id.slice(0, 8)}</span>
               </Link>
             </li>
           ))}
