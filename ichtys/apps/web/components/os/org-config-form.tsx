@@ -5,9 +5,9 @@ import { useId, useState } from 'react'
 import type { OsModule } from '@ichtys/integrations'
 import { orgConfigError } from '../../lib/os/org-config-messages'
 
-const focusRing = 'focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent'
-const fieldClass = `min-h-11 w-full rounded-lg border border-alphi-border bg-white px-3 text-sm text-os-ink disabled:bg-os-ground ${focusRing}`
-const buttonClass = `inline-flex min-h-11 items-center rounded-lg bg-os-accent px-5 text-sm font-semibold text-white hover:bg-os-accentdim disabled:opacity-50 ${focusRing}`
+const focusRing = 'focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus'
+const fieldClass = `min-h-11 w-full rounded-lg border border-alphi-line bg-alphi-surface px-3 text-sm text-alphi-ink disabled:bg-alphi-disabledbg disabled:text-alphi-disabled ${focusRing}`
+const buttonClass = 'b-btn b-btn-m b-btn-primary'
 
 const ZONES = ['America/Argentina/Buenos_Aires', 'America/Bogota', 'America/Lima', 'America/Mexico_City', 'America/Santiago', 'America/Sao_Paulo', 'America/New_York', 'Europe/Madrid']
 
@@ -29,7 +29,7 @@ async function save(body: Record<string, unknown>): Promise<Note> {
 
 function NoteLine({ note }: { note: Note | null }) {
   return (
-    <p aria-live="polite" className={`min-h-5 text-sm ${note?.failed ? 'font-semibold text-[#8C1D3A]' : 'text-os-accentdim'}`}>
+    <p aria-live="polite" className={`min-h-5 text-sm ${note?.failed ? 'font-semibold text-alphi-danger' : 'text-alphi-accent'}`}>
       {note?.text ?? ''}
     </p>
   )
@@ -64,11 +64,11 @@ function ModuleRow({ module, title, baseUrl, enabled }: { module: OsModule; titl
   return (
     <form onSubmit={(event) => void submit(event)} className="flex flex-col gap-2 py-4">
       <div className="flex flex-wrap items-end gap-3">
-        <label className="flex min-w-0 flex-1 flex-col gap-1.5 text-sm font-semibold text-os-ink" htmlFor={`${id}-url`}>
+        <label className="flex min-w-0 flex-1 flex-col gap-1.5 text-sm font-semibold text-alphi-ink" htmlFor={`${id}-url`}>
           {title} — dirección del sistema
           <input id={`${id}-url`} className={fieldClass} type="url" inputMode="url" maxLength={300} placeholder="https://" autoComplete="off" value={url} onChange={(event) => setUrl(event.target.value)} />
         </label>
-        <label className="flex min-h-11 items-center gap-2 text-sm font-semibold text-os-ink" htmlFor={`${id}-on`}>
+        <label className="flex min-h-11 items-center gap-2 text-sm font-semibold text-alphi-ink" htmlFor={`${id}-on`}>
           <input id={`${id}-on`} type="checkbox" className="h-5 w-5" checked={on} onChange={(event) => setOn(event.target.checked)} />
           Encendido
         </label>
@@ -106,7 +106,7 @@ function TimeZoneRow({ timeZone, effective }: { timeZone: string; effective: str
   return (
     <form onSubmit={(event) => void submit(event)} className="flex flex-col gap-2 py-4">
       <div className="flex flex-wrap items-end gap-3">
-        <label className="flex min-w-0 flex-1 flex-col gap-1.5 text-sm font-semibold text-os-ink" htmlFor={`${id}-zone`}>
+        <label className="flex min-w-0 flex-1 flex-col gap-1.5 text-sm font-semibold text-alphi-ink" htmlFor={`${id}-zone`}>
           Zona horaria del centro
           <input id={`${id}-zone`} className={fieldClass} list={`${id}-zones`} maxLength={64} placeholder={effective} autoComplete="off" value={zone} onChange={(event) => setZone(event.target.value)} />
           <datalist id={`${id}-zones`}>
@@ -119,7 +119,7 @@ function TimeZoneRow({ timeZone, effective }: { timeZone: string; effective: str
           {saving ? 'Guardando…' : 'Guardar'}
         </button>
       </div>
-      <p className="text-sm text-os-subtle">
+      <p className="text-sm text-alphi-inkmuted">
         {timeZone ? `La Agenda de este centro usa ${effective}.` : `Sin zona propia: la Agenda usa la de la instalación (${effective}).`} Dejala vacía para volver a la de la instalación.
       </p>
       <NoteLine note={note} />
@@ -138,7 +138,7 @@ export function OrgConfigForm({
   effectiveTimeZone: string
 }) {
   return (
-    <div className="divide-y divide-alphi-border px-5">
+    <div className="divide-y divide-alphi-linesoft px-5">
       {modules.map((entry) => (
         <ModuleRow key={entry.module} {...entry} />
       ))}

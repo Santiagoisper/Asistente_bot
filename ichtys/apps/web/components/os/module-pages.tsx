@@ -56,22 +56,22 @@ export async function SatelliteModulePage({ module }: { module: OsModule }) {
         action={summary ? <OpenSystemLink href={summary.openHref} /> : undefined}
       />
 
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-alphi-border bg-white px-5 py-4">
+      <div className="b-card flex flex-wrap items-center gap-3 p-5">
         <Pill tone={copy.tone}>{copy.label}</Pill>
-        <p className="text-sm text-os-subtle">{result.status === 'not_configured' ? about.whenConnected : copy.hint}</p>
+        <p className="text-sm text-alphi-inkmuted">{result.status === 'not_configured' ? about.whenConnected : copy.hint}</p>
       </div>
 
       {summary ? (
         <>
           <Card labelledBy={`${module}-indicadores`} title="Indicadores">
             {summary.counters.length === 0 ? (
-              <p className="text-sm text-os-subtle">El sistema no informó indicadores.</p>
+              <p className="text-sm text-alphi-inkmuted">El sistema no informó indicadores.</p>
             ) : (
               <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {summary.counters.map((counter) => (
-                  <div key={counter.key} className="rounded-xl bg-os-ground px-4 py-3">
-                    <dd className="text-2xl font-bold text-os-ink">{formatCounter(counter)}</dd>
-                    <dt className="mt-1 text-sm text-os-subtle">{counter.label}</dt>
+                  <div key={counter.key} className="rounded-[14px] bg-alphi-band px-4 py-3">
+                    <dd className="text-b-figure tabular-nums text-alphi-ink">{formatCounter(counter)}</dd>
+                    <dt className="mt-1 text-b-help text-alphi-inkmuted">{counter.label}</dt>
                   </div>
                 ))}
               </dl>
@@ -80,14 +80,14 @@ export async function SatelliteModulePage({ module }: { module: OsModule }) {
 
           <Card labelledBy={`${module}-alertas`} title="Alertas">
             {summary.alerts.length === 0 ? (
-              <p className="text-sm text-os-subtle">Nada pendiente en este sistema.</p>
+              <p className="text-sm text-alphi-inkmuted">Nada pendiente en este sistema.</p>
             ) : (
-              <ul className="divide-y divide-alphi-border">
+              <ul className="divide-y divide-alphi-linesoft">
                 {summary.alerts.map((alert) => (
                   <li key={alert.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-os-ink">{alert.title}</p>
-                      <p className="text-sm text-os-subtle">{alert.detail}</p>
+                      <p className="text-sm font-semibold text-alphi-ink">{alert.title}</p>
+                      <p className="text-sm text-alphi-inkmuted">{alert.detail}</p>
                     </div>
                     <div className="flex items-center gap-3">
                       <Pill tone={SEVERITY_TONE[alert.severity]}>{SEVERITY_LABEL[alert.severity]}</Pill>
@@ -95,7 +95,7 @@ export async function SatelliteModulePage({ module }: { module: OsModule }) {
                         href={alert.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-11 items-center text-sm font-semibold text-os-accentdim underline"
+                        className="b-link inline-flex min-h-11 items-center text-sm font-semibold"
                       >
                         Abrir
                       </a>
@@ -128,7 +128,7 @@ export function ComingSoonPage({
     <div className="mx-auto flex max-w-3xl flex-col gap-5">
       <PageHeader title={title} subtitle={subtitle} action={<Pill tone="soon">Próximamente</Pill>} />
       <Card labelledBy="modulo-que-viene" title="Qué va a hacer este módulo" subtitle={stage}>
-        <ul className="flex list-disc flex-col gap-2 pl-5 text-sm text-os-ink">
+        <ul className="flex list-disc flex-col gap-2 pl-5 text-sm text-alphi-ink">
           {points.map((point) => (
             <li key={point}>{point}</li>
           ))}
