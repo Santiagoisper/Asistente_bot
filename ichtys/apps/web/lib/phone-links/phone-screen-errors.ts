@@ -17,9 +17,14 @@ const BY_CODE: Record<string, string> = {
   link_expired: 'Este enlace venció. Pedile al equipo que genere uno nuevo.',
   link_revoked: 'Este enlace ya no sirve. Pedile al equipo que genere uno nuevo.',
   already_uploaded: 'Este enlace ya se usó.',
+  // Al ABRIR un enlace que ya recibió su envío el servidor responde 410 con este código (al querer enviar de nuevo, 409 already_uploaded).
+  link_already_used: 'Este enlace ya se usó.',
+  link_consumed: 'Este enlace ya se usó.',
   link_not_found: 'Este enlace no es válido.',
   purpose_mismatch: 'Este enlace es para otra acción. Escaneá el código correcto.',
   consent_text_changed: 'El texto cambió. Pedile al equipo que genere un enlace nuevo.',
+  // 400 del servidor: el trazo no cumplió el formato. Dice qué hacer, no «intentá de nuevo» a secas.
+  'Cuerpo inválido': 'El trazo no se pudo guardar. Tocá «Borrar» y dibujalo de nuevo, con pocas rayas.',
 }
 
 /**

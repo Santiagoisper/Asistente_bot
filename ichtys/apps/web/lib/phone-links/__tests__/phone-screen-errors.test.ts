@@ -10,6 +10,18 @@ describe('phoneLinkScreenError', () => {
     expect(phoneLinkScreenError('already_uploaded')).toContain('ya se usó')
   })
 
+  it('link_already_used (410 al ABRIR un enlace ya recibido) → ya se usó, nunca el genérico', () => {
+    const texto = phoneLinkScreenError('link_already_used')
+    expect(texto).toContain('ya se usó')
+    expect(texto).not.toMatch(/intentá de nuevo/i)
+  })
+
+  it('Cuerpo inválido (400 del trazo) → dice qué hacer, nunca el genérico', () => {
+    const texto = phoneLinkScreenError('Cuerpo inválido')
+    expect(texto).toContain('Borrar')
+    expect(texto).not.toMatch(/intentá de nuevo/i)
+  })
+
   it('código desconocido → genérico', () => {
     expect(phoneLinkScreenError('unexpected_code')).toMatch(/intentá de nuevo/i)
   })

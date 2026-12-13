@@ -62,8 +62,11 @@ function ConsentStrokeDrawing({ strokes, canvas }: { strokes: SubjectConsentView
     const context = element.getContext('2d')
     if (!context) return
     context.clearRect(0, 0, width, height)
+    // Los puntos están en el tamaño del teléfono (canvas.w × canvas.h): se reducen al de la tarjeta.
+    // Sin esto el trazo sale recortado, como con zoom, en cualquier teléfono más ancho que la tarjeta.
+    if (canvas.w > 0) context.scale(width / canvas.w, width / canvas.w)
     context.strokeStyle = '#0f172a'
-    context.lineWidth = 2
+    context.lineWidth = canvas.w > 0 ? (2 * canvas.w) / width : 2
     context.lineCap = 'round'
     context.lineJoin = 'round'
     for (const stroke of strokes) {

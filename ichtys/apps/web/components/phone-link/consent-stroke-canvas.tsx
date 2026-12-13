@@ -9,6 +9,10 @@ export interface ConsentStrokeCanvasProps {
   disabled?: boolean
 }
 
+/** Topes del contrato con el servidor (`phoneConsentInput`: ≤ 8 rayas, ≤ 2000 puntos por raya). */
+const MAX_STROKES = 8
+const MAX_POINTS_PER_STROKE = 1_900
+
 /** Cuadro para trazar con el dedo (pointer). Guarda puntos { x, y, t }. */
 export function ConsentStrokeCanvas({ strokes, onChange, disabled = false }: ConsentStrokeCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -75,9 +79,11 @@ export function ConsentStrokeCanvas({ strokes, onChange, disabled = false }: Con
   const pointerPos = (event: React.PointerEvent<HTMLCanvasElement>): StrokePoint => {
     const canvas = canvasRef.current!
     const rect = canvas.getBoundingClientRect()
+    // El dedo queda «capturado» y puede salirse del cuadro: sin acotar, x o y salen negativos
+    // o mayores que el cuadro y el servidor rechaza todo el envío (0 ≤ x, y).
     return {
-      x: event.clientX - rect.left,
-      y: event.clientY - rect.top,
+      x: Math.min(Math.max(event.clientX - rect.left, 0), rect.width),
+      y: Math.min(Math.max(event.clientY - rect.top, 0), rect.height),
       t: Date.now() - strokeStartRef.current,
     }
   }
@@ -97,7 +103,8 @@ export function ConsentStrokeCanvas({ strokes, onChange, disabled = false }: Con
         className="touch-none rounded-lg border-2 border-alphi-border bg-white"
         aria-label="Espacio para dibujar su trazo"
         onPointerDown={(event) => {
-          if (disabled) return
+          // Mismo tope que el servidor (8 rayas): una más y rechazaría el envío entero.
+          if (disabled || strokes.length >= MAX_STROKES) return
           event.currentTarget.setPointerCapture(event.pointerId)
           drawingRef.current = true
           strokeStartRef.current = Date.now()
@@ -107,6 +114,8 @@ export function ConsentStrokeCanvas({ strokes, onChange, disabled = false }: Con
         }}
         onPointerMove={(event) => {
           if (!drawingRef.current || disabled) return
+          // Tope de puntos por raya (el servidor acepta hasta 2000): se deja de sumar, no se rechaza.
+          if (liveStrokeRef.current.length >= MAX_POINTS_PER_STROKE) return
           liveStrokeRef.current = [...liveStrokeRef.current, pointerPos(event)]
           redraw(strokes, liveStrokeRef.current)
         }}
