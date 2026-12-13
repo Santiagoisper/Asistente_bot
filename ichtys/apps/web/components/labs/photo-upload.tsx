@@ -28,7 +28,7 @@ interface Props {
 }
 
 const buttonClass =
-  'inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border-[1.5px] border-os-accent bg-white px-4 text-sm font-semibold text-os-accentdim hover:bg-os-tint focus-within:outline-solid focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-os-accent'
+  'inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border-[1.5px] border-alphi-accent bg-alphi-surface px-4 text-sm font-semibold text-alphi-accent hover:bg-alphi-accenttint focus-within:outline-solid focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-alphi-focus'
 
 /**
  * Carga de un informe como foto o escaneo. Cada hoja se recorta acá, en el
@@ -123,8 +123,8 @@ export function PhotoUpload({ target, missingTarget, evidenceKept }: Props) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3 rounded-2xl border-2 border-dashed border-[#9CC9C1] bg-[#F2FAF8] px-4 py-5">
-        <p className="text-sm text-os-ink">
+      <div className="flex flex-col gap-3 rounded-2xl border-2 border-dashed border-alphi-line bg-alphi-band px-4 py-5">
+        <p className="text-sm text-alphi-ink">
           <span className="font-semibold">Foto o escaneo del informe.</span> En cada hoja marcá solo la tabla de resultados: lo que queda sombreado no sale de este equipo.
         </p>
         <div className="flex flex-wrap gap-2">
@@ -161,39 +161,39 @@ export function PhotoUpload({ target, missingTarget, evidenceKept }: Props) {
             />
           </label>
         </div>
-        <p className="text-sm text-os-subtle">
+        <p className="text-sm text-alphi-inkmuted">
           JPG, PNG o PDF escaneado. Hasta {MAX_LAB_IMAGES} hojas.{' '}
           {evidenceKept
             ? 'La zona recortada se guarda cifrada junto al estudio, para poder volver a verla.'
             : 'La zona recortada se guarda cifrada solo hasta que el estudio se confirma o se rechaza.'}
         </p>
-        {opening ? <p role="status" className="text-sm font-semibold text-os-accentdim">Abriendo las hojas…</p> : null}
+        {opening ? <p role="status" className="text-sm font-semibold text-alphi-accent">Abriendo las hojas…</p> : null}
       </div>
 
-      {notice ? <p role="status" className="rounded-xl bg-[#FFF1D6] px-4 py-3 text-sm text-[#6B4200]">{notice}</p> : null}
+      {notice ? <p role="status" className="rounded-xl bg-alphi-warningsoft px-4 py-3 text-sm text-alphi-warning">{notice}</p> : null}
 
       {sheets.length > 0 ? (
         <ol className="flex flex-col gap-5">
           {sheets.map((sheet, index) => (
-            <li key={sheet.page.id} className="flex flex-col gap-3 rounded-2xl border border-alphi-border bg-white p-3">
+            <li key={sheet.page.id} className="flex flex-col gap-3 rounded-2xl border border-alphi-line bg-alphi-surface p-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-sm font-semibold text-os-ink">
+                <p className="text-sm font-semibold text-alphi-ink">
                   Hoja {index + 1} de {sheets.length}
-                  <span className={`ml-2 rounded-full px-2.5 py-1 text-xs ${sheet.marked || sheet.whole ? 'bg-os-tint text-os-accentdim' : 'bg-[#FFF1D6] text-[#6B4200]'}`}>
+                  <span className={`ml-2 rounded-full px-2.5 py-1 text-xs ${sheet.marked || sheet.whole ? 'bg-alphi-accenttint text-alphi-accent' : 'bg-alphi-warningsoft text-alphi-warning'}`}>
                     {sheet.whole ? 'Va entera' : sheet.marked ? 'Zona marcada' : 'Falta marcar la zona'}
                   </span>
                 </p>
                 <button
                   type="button"
                   disabled={busy}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-[#8C1D3A] hover:bg-[#FBE3E7] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-alphi-danger hover:bg-alphi-dangersoft focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus"
                   onClick={() => remove(sheet.page.id)}
                 >
                   <Trash2 aria-hidden="true" className="h-4 w-4" />
                   Quitar hoja
                 </button>
               </div>
-              <p className="text-sm text-os-subtle">Arrastrá sobre la imagen para marcar la tabla de resultados. Dejá afuera el nombre, el documento y la obra social.</p>
+              <p className="text-sm text-alphi-inkmuted">Arrastrá sobre la imagen para marcar la tabla de resultados. Dejá afuera el nombre, el documento y la obra social.</p>
               <ImageCropper
                 page={sheet.page}
                 label={`Hoja ${index + 1} del informe`}
@@ -202,10 +202,10 @@ export function PhotoUpload({ target, missingTarget, evidenceKept }: Props) {
                 disabled={busy || sheet.whole}
                 onChange={(rect) => change(sheet.page.id, { rect, marked: true })}
               />
-              <label className="flex cursor-pointer items-start gap-2 text-sm text-os-ink">
+              <label className="flex cursor-pointer items-start gap-2 text-sm text-alphi-ink">
                 <input
                   type="checkbox"
-                  className="mt-0.5 h-5 w-5 shrink-0 accent-os-accent focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent"
+                  className="mt-0.5 h-5 w-5 shrink-0 accent-alphi-accent focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus"
                   checked={sheet.whole}
                   disabled={busy}
                   onChange={(event) => change(sheet.page.id, { whole: event.target.checked })}
@@ -218,13 +218,13 @@ export function PhotoUpload({ target, missingTarget, evidenceKept }: Props) {
       ) : null}
 
       {error ? (
-        <p role="alert" className="rounded-xl bg-[#FBE3E7] px-4 py-3 text-sm text-[#8C1D3A]">
+        <p role="alert" className="rounded-xl bg-alphi-dangersoft px-4 py-3 text-sm text-alphi-danger">
           {error}
         </p>
       ) : null}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-md text-sm text-os-subtle">
+        <p className="max-w-md text-sm text-alphi-inkmuted">
           El programa lee la imagen dos veces. Lo que no coincide queda marcado para que lo decidas mirando la imagen, y nada pasa al registro hasta que confirmes.
         </p>
         <div className="flex flex-col items-end gap-1.5">
@@ -232,15 +232,15 @@ export function PhotoUpload({ target, missingTarget, evidenceKept }: Props) {
             type="button"
             disabled={!ready}
             aria-describedby={missing.length > 0 ? `${id}-missing` : undefined}
-            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-os-accent px-5 text-sm font-semibold text-white hover:bg-os-accentdim disabled:opacity-50 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent"
+            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-alphi-accent px-5 text-sm font-semibold text-alphi-onaccent hover:bg-alphi-accenthover disabled:opacity-50 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus"
             onClick={() => void submit()}
           >
             {busy ? 'Leyendo el estudio…' : 'Leer el estudio'}
           </button>
           {busy ? (
-            <p role="status" className="text-sm text-os-subtle">Son dos lecturas: puede tardar hasta un minuto.</p>
+            <p role="status" className="text-sm text-alphi-inkmuted">Son dos lecturas: puede tardar hasta un minuto.</p>
           ) : missing.length > 0 ? (
-            <p id={`${id}-missing`} className="text-sm text-os-subtle">
+            <p id={`${id}-missing`} className="text-sm text-alphi-inkmuted">
               Falta {missing.join(' y ')}.
             </p>
           ) : null}

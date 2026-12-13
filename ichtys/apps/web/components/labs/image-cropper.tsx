@@ -65,7 +65,7 @@ export function ImageCropper({ page, label, rect, marked, disabled, onChange }: 
         ref={frame}
         role="img"
         aria-label={`${label}. ${marked ? 'Zona de resultados marcada.' : 'Sin zona marcada.'}`}
-        className={`relative select-none overflow-hidden rounded-xl border border-alphi-border bg-white ${disabled ? '' : 'cursor-crosshair'}`}
+        className={`relative select-none overflow-hidden rounded-xl border border-alphi-line bg-alphi-surface ${disabled ? '' : 'cursor-crosshair'}`}
         style={{ touchAction: 'none' }}
         onPointerDown={begin}
         onPointerMove={move}
@@ -78,20 +78,20 @@ export function ImageCropper({ page, label, rect, marked, disabled, onChange }: 
         <img src={page.url} alt="" draggable={false} className="pointer-events-none block w-full" />
         {marked || draft ? (
           <>
-            <div className="pointer-events-none absolute inset-x-0 top-0 bg-[#0D1F3C]/60" style={{ height: percent(shown.top) }} />
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-[#0D1F3C]/60" style={{ height: percent(1 - shown.bottom) }} />
-            <div className="pointer-events-none absolute left-0 bg-[#0D1F3C]/60" style={{ top: percent(shown.top), height: percent(shown.bottom - shown.top), width: percent(shown.left) }} />
-            <div className="pointer-events-none absolute right-0 bg-[#0D1F3C]/60" style={{ top: percent(shown.top), height: percent(shown.bottom - shown.top), width: percent(1 - shown.right) }} />
+            <div className="pointer-events-none absolute inset-x-0 top-0 bg-alphi-ink/60" style={{ height: percent(shown.top) }} />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-alphi-ink/60" style={{ height: percent(1 - shown.bottom) }} />
+            <div className="pointer-events-none absolute left-0 bg-alphi-ink/60" style={{ top: percent(shown.top), height: percent(shown.bottom - shown.top), width: percent(shown.left) }} />
+            <div className="pointer-events-none absolute right-0 bg-alphi-ink/60" style={{ top: percent(shown.top), height: percent(shown.bottom - shown.top), width: percent(1 - shown.right) }} />
             <div
               data-testid="crop-selection"
-              className="pointer-events-none absolute border-2 border-[#19C3A6]"
+              className="pointer-events-none absolute border-2 border-alphi-accent"
               style={{ left: percent(shown.left), top: percent(shown.top), width: percent(shown.right - shown.left), height: percent(shown.bottom - shown.top) }}
             />
           </>
         ) : null}
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="flex flex-col gap-1 text-xs font-semibold text-os-subtle" htmlFor={`${id}-top`}>
+        <label className="flex flex-col gap-1 text-xs font-semibold text-alphi-inkmuted" htmlFor={`${id}-top`}>
           Cortar desde arriba
           <input
             id={`${id}-top`}
@@ -101,11 +101,11 @@ export function ImageCropper({ page, label, rect, marked, disabled, onChange }: 
             step={1}
             disabled={disabled}
             value={Math.round(rect.top * 100)}
-            className="h-11 w-full accent-os-accent"
+            className="h-11 w-full accent-alphi-accent"
             onChange={(event) => onChange(withEdge(rect, 'top', Number(event.target.value) / 100))}
           />
         </label>
-        <label className="flex flex-col gap-1 text-xs font-semibold text-os-subtle" htmlFor={`${id}-bottom`}>
+        <label className="flex flex-col gap-1 text-xs font-semibold text-alphi-inkmuted" htmlFor={`${id}-bottom`}>
           Cortar desde abajo
           <input
             id={`${id}-bottom`}
@@ -115,7 +115,7 @@ export function ImageCropper({ page, label, rect, marked, disabled, onChange }: 
             step={1}
             disabled={disabled}
             value={Math.round((1 - rect.bottom) * 100)}
-            className="h-11 w-full accent-os-accent"
+            className="h-11 w-full accent-alphi-accent"
             onChange={(event) => onChange(withEdge(rect, 'bottom', 1 - Number(event.target.value) / 100))}
           />
         </label>

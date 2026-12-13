@@ -27,9 +27,9 @@ interface Option {
 }
 
 const fieldClass =
-  'min-h-11 w-full rounded-lg border border-alphi-border bg-white px-3 text-sm text-os-ink focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent disabled:bg-os-ground'
+  'min-h-11 w-full rounded-lg border border-alphi-line bg-alphi-surface px-3 text-sm text-alphi-ink focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus disabled:bg-alphi-band'
 const secondaryButtonClass =
-  'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-os-accent bg-white px-4 text-sm font-semibold text-os-accentdim hover:bg-os-tint disabled:opacity-50 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent'
+  'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-alphi-accent bg-alphi-surface px-4 text-sm font-semibold text-alphi-accent hover:bg-alphi-accenttint disabled:opacity-50 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus'
 
 function isSubjectList(value: unknown): value is Array<{ id: string; subjectCode: string }> {
   return (
@@ -175,7 +175,7 @@ export function LabUploadForm({ studies, evidenceKept = true }: { studies: Study
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="flex flex-col gap-1.5 text-sm font-semibold text-os-ink" htmlFor={`${formId}-study`}>
+        <label className="flex flex-col gap-1.5 text-sm font-semibold text-alphi-ink" htmlFor={`${formId}-study`}>
           Estudio
           <select id={`${formId}-study`} className={fieldClass} value={studyId} onChange={(event) => setStudyId(event.target.value)}>
             {studies.map((study) => (
@@ -186,7 +186,7 @@ export function LabUploadForm({ studies, evidenceKept = true }: { studies: Study
           </select>
         </label>
         <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-semibold text-os-ink" htmlFor={`${formId}-subject`}>
+          <label className="text-sm font-semibold text-alphi-ink" htmlFor={`${formId}-subject`}>
             Sujeto
           </label>
           <div className="flex gap-2">
@@ -222,15 +222,15 @@ export function LabUploadForm({ studies, evidenceKept = true }: { studies: Study
       </div>
 
       {showCreate ? (
-        <div className="flex flex-col gap-3 rounded-2xl border border-[#9CC9C1] bg-os-tint px-4 py-4">
+        <div className="flex flex-col gap-3 rounded-2xl border border-alphi-accent/40 bg-alphi-accenttint px-4 py-4">
           <div>
-            <p className="text-sm font-semibold text-os-ink">{noSubjects ? 'Este estudio todavía no tiene sujetos' : 'Nuevo sujeto'}</p>
-            <p className="text-sm text-os-subtle">
+            <p className="text-sm font-semibold text-alphi-ink">{noSubjects ? 'Este estudio todavía no tiene sujetos' : 'Nuevo sujeto'}</p>
+            <p className="text-sm text-alphi-inkmuted">
               {noSubjects ? 'Creá el sujeto acá y seguí con la carga. ' : ''}Usá el código del estudio (por ejemplo 001-014), nunca el nombre ni el documento.
             </p>
           </div>
           <div className="flex flex-wrap items-end gap-2">
-            <label className="flex min-w-48 flex-1 flex-col gap-1.5 text-sm font-semibold text-os-ink" htmlFor={`${formId}-code`}>
+            <label className="flex min-w-48 flex-1 flex-col gap-1.5 text-sm font-semibold text-alphi-ink" htmlFor={`${formId}-code`}>
               Código del sujeto
               <input
                 id={`${formId}-code`}
@@ -260,7 +260,7 @@ export function LabUploadForm({ studies, evidenceKept = true }: { studies: Study
             {adding && !noSubjects ? (
               <button
                 type="button"
-                className="min-h-11 rounded-lg px-3 text-sm font-semibold text-os-subtle hover:text-os-ink focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent"
+                className="min-h-11 rounded-lg px-3 text-sm font-semibold text-alphi-inkmuted hover:text-alphi-ink focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus"
                 onClick={() => {
                   setAdding(false)
                   setNewCode('')
@@ -272,14 +272,14 @@ export function LabUploadForm({ studies, evidenceKept = true }: { studies: Study
             ) : null}
           </div>
           {createError ? (
-            <p id={`${formId}-code-error`} role="alert" className="text-sm text-[#8C1D3A]">
+            <p id={`${formId}-code-error`} role="alert" className="text-sm text-alphi-danger">
               {createError}
             </p>
           ) : null}
         </div>
       ) : null}
 
-      <div role="group" aria-label="Cómo viene el informe" className="grid grid-cols-2 gap-2 rounded-xl bg-os-ground p-1">
+      <div role="group" aria-label="Cómo viene el informe" className="grid grid-cols-2 gap-2 rounded-xl bg-alphi-band p-1">
         {(
           [
             { id: 'pdf', label: 'PDF del laboratorio', Icon: FileText },
@@ -290,8 +290,8 @@ export function LabUploadForm({ studies, evidenceKept = true }: { studies: Study
             key={id}
             type="button"
             aria-pressed={mode === id}
-            className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 text-sm font-semibold focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent ${
-              mode === id ? 'bg-white text-os-accentdim shadow-alphi-card' : 'text-os-subtle hover:text-os-ink'
+            className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 text-sm font-semibold focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus ${
+              mode === id ? 'bg-alphi-surface text-alphi-accent shadow-b-card' : 'text-alphi-inkmuted hover:text-alphi-ink'
             }`}
             onClick={() => {
               setMode(id)
@@ -310,11 +310,11 @@ export function LabUploadForm({ studies, evidenceKept = true }: { studies: Study
         <>
       <label
             htmlFor={`${formId}-file`}
-            className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-[#9CC9C1] bg-[#F2FAF8] px-4 py-8 text-center focus-within:outline-solid focus-within:outline-2 focus-within:outline-os-accent"
+            className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-alphi-line bg-alphi-band px-4 py-8 text-center focus-within:outline-solid focus-within:outline-2 focus-within:outline-alphi-focus"
           >
-            <Upload aria-hidden="true" className="h-8 w-8 text-os-accent" strokeWidth={1.75} />
-            <span className="text-sm font-semibold text-os-ink">{file ? file.name : 'Elegí el PDF del laboratorio'}</span>
-            <span className="text-sm text-os-subtle">
+            <Upload aria-hidden="true" className="h-8 w-8 text-alphi-accent" strokeWidth={1.75} />
+            <span className="text-sm font-semibold text-alphi-ink">{file ? file.name : 'Elegí el PDF del laboratorio'}</span>
+            <span className="text-sm text-alphi-inkmuted">
               PDF con texto, hasta {MAX_LAB_PDF_MB} MB y 20 páginas. El archivo se lee y no se guarda. Si es un escaneo, usá «Foto o escaneo».
             </span>
             <input
@@ -327,13 +327,13 @@ export function LabUploadForm({ studies, evidenceKept = true }: { studies: Study
           </label>
 
           {error ? (
-            <p role="alert" className="rounded-xl bg-[#FBE3E7] px-4 py-3 text-sm text-[#8C1D3A]">
+            <p role="alert" className="rounded-xl bg-alphi-dangersoft px-4 py-3 text-sm text-alphi-danger">
               {error}
             </p>
           ) : null}
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="max-w-md text-sm text-os-subtle">
+            <p className="max-w-md text-sm text-alphi-inkmuted">
               El encabezado con nombre y documento se omite antes de guardar. Vas a revisar cada valor antes de confirmar.
             </p>
             <div className="flex flex-col items-end gap-1.5">
@@ -341,12 +341,12 @@ export function LabUploadForm({ studies, evidenceKept = true }: { studies: Study
                 type="submit"
                 disabled={!ready}
                 aria-describedby={missing.length > 0 ? `${formId}-missing` : undefined}
-                className="inline-flex min-h-11 items-center justify-center rounded-lg bg-os-accent px-5 text-sm font-semibold text-white hover:bg-os-accentdim disabled:opacity-50 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent"
+                className="inline-flex min-h-11 items-center justify-center rounded-lg bg-alphi-accent px-5 text-sm font-semibold text-alphi-onaccent hover:bg-alphi-accenthover disabled:opacity-50 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus"
               >
                 {busy ? 'Leyendo el estudio…' : 'Leer el estudio'}
               </button>
               {missing.length > 0 && !busy ? (
-                <p id={`${formId}-missing`} className="text-sm text-os-subtle">
+                <p id={`${formId}-missing`} className="text-sm text-alphi-inkmuted">
                   Falta {missing.join(' y ')}.
                 </p>
               ) : null}
