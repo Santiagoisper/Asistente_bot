@@ -62,13 +62,13 @@ function statusLabel(status: ItemStatus): string {
 function statusClass(status: ItemStatus): string {
   switch (status) {
     case 'ready':
-      return 'border-alphi-sage/30 bg-alphi-sage/10 text-alphi-sage'
+      return 'border-alphi-accent/40 bg-alphi-accenttint text-alphi-accent'
     case 'processing':
-      return 'border-alphi-teal/30 bg-alphi-teal/10 text-alphi-teal'
+      return 'border-alphi-warning/40 bg-alphi-warningsoft text-alphi-warning'
     case 'error':
-      return 'border-alphi-rose/30 bg-alphi-rose/10 text-alphi-rose'
+      return 'border-alphi-danger/40 bg-alphi-dangersoft text-alphi-danger'
     case 'pending':
-      return 'border-alphi-border bg-alphi-slate text-alphi-muted'
+      return 'border-alphi-line bg-alphi-band text-alphi-inkmuted'
   }
 }
 
@@ -214,20 +214,20 @@ export function BulkImport() {
         className={[
           'flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed px-6 py-10 text-center transition-all duration-150',
           isDragging
-            ? 'border-alphi-teal bg-alphi-teal/5'
-            : 'border-alphi-border bg-white hover:border-alphi-teal/50 hover:bg-alphi-teal/5',
+            ? 'border-alphi-accent bg-alphi-accenttint'
+            : 'border-alphi-line bg-alphi-surface hover:border-alphi-accent/50 hover:bg-alphi-accenttint',
         ].join(' ')}
       >
         <span className="text-4xl">&#128218;</span>
         <div>
-          <p className="text-sm font-semibold text-alphi-navy">
+          <p className="text-sm font-semibold text-alphi-ink">
             {isDragging ? 'Soltar aquí' : 'Arrastrá varios protocolos o hacé clic'}
           </p>
-          <p className="mt-0.5 text-xs text-alphi-muted">
+          <p className="mt-0.5 text-xs text-alphi-inkmuted">
             Un estudio por cada PDF. Formato: PDF (hasta 50 MB c/u, máx. 25 archivos).
           </p>
         </div>
-        <span className="alphi-btn-secondary pointer-events-none text-xs">Elegir archivos</span>
+        <span className="b-btn b-btn-secondary pointer-events-none text-xs">Elegir archivos</span>
         <input
           ref={inputRef}
           type="file"
@@ -240,34 +240,34 @@ export function BulkImport() {
 
       {/* Selected files (pre-submit) */}
       {files.length > 0 && items.length === 0 && (
-        <div className="alphi-card p-4">
+        <div className="b-card p-4">
           <div className="mb-3 flex items-center justify-between">
-            <p className="text-sm font-semibold text-alphi-navy">
+            <p className="text-sm font-semibold text-alphi-ink">
               {files.length} archivo{files.length !== 1 ? 's' : ''} seleccionado{files.length !== 1 ? 's' : ''}
             </p>
-            <button type="button" onClick={() => setFiles([])} className="alphi-btn-ghost text-xs">
+            <button type="button" onClick={() => setFiles([])} className="b-link text-xs">
               Limpiar
             </button>
           </div>
           <ul className="space-y-1.5">
             {files.map((f, idx) => (
-              <li key={`${f.name}:${f.size}`} className="flex items-center justify-between gap-3 rounded-md border border-alphi-border/60 bg-white px-3 py-2">
-                <span className="min-w-0 flex-1 truncate text-sm text-alphi-navy">{f.name}</span>
-                <span className="shrink-0 font-mono text-[11px] text-alphi-muted">{(f.size / 1024 / 1024).toFixed(1)} MB</span>
-                <button type="button" onClick={() => removeFile(idx)} className="shrink-0 text-alphi-muted hover:text-alphi-rose" aria-label={`Quitar ${f.name}`}>
+              <li key={`${f.name}:${f.size}`} className="flex items-center justify-between gap-3 rounded-md border border-alphi-linesoft bg-alphi-surface px-3 py-2">
+                <span className="min-w-0 flex-1 truncate text-sm text-alphi-ink">{f.name}</span>
+                <span className="shrink-0 font-mono text-[11px] text-alphi-inkmuted">{(f.size / 1024 / 1024).toFixed(1)} MB</span>
+                <button type="button" onClick={() => removeFile(idx)} className="shrink-0 text-alphi-inkmuted hover:text-alphi-danger" aria-label={`Quitar ${f.name}`}>
                   &times;
                 </button>
               </li>
             ))}
           </ul>
 
-          {submitError && <p className="mt-3 text-sm text-alphi-rose">{submitError}</p>}
+          {submitError && <p className="mt-3 text-sm text-alphi-danger" role="alert">{submitError}</p>}
 
           <button
             type="button"
             onClick={() => void handleSubmit()}
             disabled={isSubmitting}
-            className="alphi-btn-primary mt-4 w-full justify-center"
+            className="b-btn b-btn-primary mt-4 w-full justify-center"
           >
             {isSubmitting ? 'Importando...' : `Importar ${files.length} protocolo${files.length !== 1 ? 's' : ''}`}
           </button>
@@ -276,34 +276,34 @@ export function BulkImport() {
 
       {/* Progress (post-submit) */}
       {items.length > 0 && (
-        <div className="alphi-card p-4">
+        <div className="b-card p-4">
           <div className="mb-3 flex items-center justify-between">
-            <p className="text-sm font-semibold text-alphi-navy">
+            <p className="text-sm font-semibold text-alphi-ink">
               Importación: {readyCount}/{items.length} listos
             </p>
             {allDone && (
-              <Link href="/library" className="alphi-btn-secondary text-xs">
+              <Link href="/library" className="b-btn b-btn-secondary text-xs">
                 Ver librería
               </Link>
             )}
           </div>
           {pollError && (
-            <p className="mb-3 rounded-md border border-alphi-amber/30 bg-alphi-amber/10 px-3 py-2 text-xs text-alphi-amber">
+            <p className="b-alert b-alert-warning mb-3 px-3 py-2 text-xs" role="status">
               {pollError}
             </p>
           )}
           <ul className="space-y-1.5">
             {items.map((it) => (
-              <li key={it.fileName} className="flex items-center justify-between gap-3 rounded-md border border-alphi-border/60 bg-white px-3 py-2">
+              <li key={it.fileName} className="flex items-center justify-between gap-3 rounded-md border border-alphi-linesoft bg-alphi-surface px-3 py-2">
                 <div className="min-w-0 flex-1">
                   {it.studyId ? (
-                    <Link href={`/studies/${it.studyId}/documents`} className="truncate text-sm font-medium text-alphi-navy hover:text-alphi-teal">
+                    <Link href={`/studies/${it.studyId}/documents`} className="truncate text-sm font-medium text-alphi-ink hover:text-alphi-accent">
                       {it.fileName}
                     </Link>
                   ) : (
-                    <span className="truncate text-sm text-alphi-navy">{it.fileName}</span>
+                    <span className="truncate text-sm text-alphi-ink">{it.fileName}</span>
                   )}
-                  {it.error && <p className="text-xs text-alphi-rose">{it.error}</p>}
+                  {it.error && <p className="text-xs text-alphi-danger">{it.error}</p>}
                 </div>
                 <span className={['shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-medium', statusClass(it.status)].join(' ')}>
                   {statusLabel(it.status)}
@@ -312,7 +312,7 @@ export function BulkImport() {
             ))}
           </ul>
           {!allDone && (
-            <p className="mt-3 text-xs text-alphi-muted">
+            <p className="mt-3 text-xs text-alphi-inkmuted">
               Las ingestiones corren en segundo plano. Esta vista se actualiza sola; podés cerrarla y volver más tarde.
             </p>
           )}

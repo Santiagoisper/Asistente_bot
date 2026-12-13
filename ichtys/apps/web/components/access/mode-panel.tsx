@@ -92,18 +92,18 @@ export function ModePanel({ onChanged }: { onChanged: () => void }) {
 
   if (failed) {
     return (
-      <section className="alphi-card p-4">
-        <p className="text-sm font-semibold text-alphi-navy">{MODE_PANEL_LABELS.title}</p>
-        <p className="mt-1 text-sm text-alphi-muted">No se pudo cargar el modo. Recargá la página.</p>
+      <section className="b-card p-4">
+        <p className="text-sm font-semibold text-alphi-ink">{MODE_PANEL_LABELS.title}</p>
+        <p className="mt-1 text-sm text-alphi-inkmuted">No se pudo cargar el modo. Recargá la página.</p>
       </section>
     )
   }
 
   if (!data) {
     return (
-      <section className="alphi-card p-4">
-        <p className="text-sm font-semibold text-alphi-navy">{MODE_PANEL_LABELS.title}</p>
-        <p className="mt-1 text-sm text-alphi-muted">Cargando…</p>
+      <section className="b-card p-4">
+        <p className="text-sm font-semibold text-alphi-ink">{MODE_PANEL_LABELS.title}</p>
+        <p className="mt-1 text-sm text-alphi-inkmuted">Cargando…</p>
       </section>
     )
   }
@@ -114,19 +114,19 @@ export function ModePanel({ onChanged }: { onChanged: () => void }) {
   const canReturnToOpen = data.mode === 'enforced' && !expiredOpen
 
   return (
-    <section className="alphi-card space-y-3 p-4">
-      <p className="text-sm font-semibold text-alphi-navy">{MODE_PANEL_LABELS.title}</p>
+    <section className="b-card space-y-3 p-4">
+      <p className="text-sm font-semibold text-alphi-ink">{MODE_PANEL_LABELS.title}</p>
 
       {data.mode === 'open' && data.deadlinePassed ? (
-        <p role="alert" className="text-xs font-semibold text-alphi-rose">
+        <p role="alert" className="text-xs font-semibold text-alphi-danger">
           {MODE_DEADLINE_TEXTS.overdue}
         </p>
       ) : data.mode === 'open' && data.daysLeft !== null ? (
-        <p className="text-xs text-alphi-muted">{MODE_DEADLINE_TEXTS.daysLeft(data.daysLeft)}</p>
+        <p className="text-xs text-alphi-inkmuted">{MODE_DEADLINE_TEXTS.daysLeft(data.daysLeft)}</p>
       ) : null}
-      {expiredOpen ? <p className="text-xs text-alphi-rose">{MODE_DEADLINE_TEXTS.expired}</p> : null}
+      {expiredOpen ? <p className="text-xs text-alphi-danger">{MODE_DEADLINE_TEXTS.expired}</p> : null}
       {notice ? (
-        <p role="status" className={noticeIsError ? 'text-xs text-alphi-rose' : 'text-xs text-alphi-teal'}>
+        <p role="status" className={noticeIsError ? 'text-xs text-alphi-danger' : 'text-xs text-alphi-accent'}>
           {notice}
         </p>
       ) : null}
@@ -136,7 +136,7 @@ export function ModePanel({ onChanged }: { onChanged: () => void }) {
           {data.mode === 'open' ? (
             <button
               type="button"
-              className="alphi-btn-primary px-3 py-1 text-xs"
+              className="b-btn b-btn-primary px-3 py-1 text-xs"
               onClick={() => setConfirming('toEnforced')}
             >
               {MODE_PANEL_LABELS.toEnforcedButton}
@@ -145,7 +145,7 @@ export function ModePanel({ onChanged }: { onChanged: () => void }) {
           {canReturnToOpen ? (
             <button
               type="button"
-              className="alphi-btn-secondary px-3 py-1 text-xs"
+              className="b-btn b-btn-secondary px-3 py-1 text-xs"
               disabled={busy}
               onClick={() => setConfirming('toOpen')}
             >
@@ -154,40 +154,40 @@ export function ModePanel({ onChanged }: { onChanged: () => void }) {
           ) : null}
         </div>
       ) : (
-        <div className="space-y-2 rounded-md border border-alphi-border bg-alphi-slate p-3">
-          <p className="text-xs text-alphi-teal">
+        <div className="space-y-2 rounded-lg border border-alphi-line bg-alphi-band p-3">
+          <p className="text-xs text-alphi-accent">
             {confirming === 'toEnforced' ? MODE_CONFIRM_TEXTS.toEnforced.gains : MODE_CONFIRM_TEXTS.toOpen.gains}
           </p>
-          <p className="text-xs text-alphi-amber">
+          <p className="text-xs text-alphi-warning">
             {confirming === 'toEnforced' ? MODE_CONFIRM_TEXTS.toEnforced.risk : MODE_CONFIRM_TEXTS.toOpen.risk}
           </p>
           {confirming === 'toEnforced' && data.deadlinePassed ? (
-            <p className="text-xs font-semibold text-alphi-rose">{MODE_CONFIRM_TEXTS.toEnforced.riskAfterDeadline}</p>
+            <p className="text-xs font-semibold text-alphi-danger">{MODE_CONFIRM_TEXTS.toEnforced.riskAfterDeadline}</p>
           ) : null}
 
           {confirming === 'toEnforced' ? (
             <div className="space-y-1">
-              <p className="text-xs font-semibold text-alphi-navy">{MODE_PANEL_LABELS.impactTitle}</p>
+              <p className="text-xs font-semibold text-alphi-ink">{MODE_PANEL_LABELS.impactTitle}</p>
               <ul className="space-y-1">
                 {(data.impact ?? []).map((person) => (
-                  <li key={person.userId} className="text-xs text-alphi-navy">
+                  <li key={person.userId} className="text-xs text-alphi-ink">
                     <span className="font-medium">{person.name ?? person.userId}</span>
                     {person.losesStudies.length > 0 ? (
-                      <span className="text-alphi-muted">
+                      <span className="text-alphi-inkmuted">
                         {' '}
                         {MODE_PANEL_LABELS.losesStudies}: {person.losesStudies.map((s) => s.studyName).join(', ')}.
                       </span>
                     ) : null}
                     {person.losesAllStudies ? (
-                      <span className="text-alphi-rose"> {MODE_PANEL_LABELS.losesAllStudies}.</span>
+                      <span className="text-alphi-danger"> {MODE_PANEL_LABELS.losesAllStudies}.</span>
                     ) : null}
                     {person.stopsAuthoring ? (
-                      <span className="text-alphi-amber"> {MODE_PANEL_LABELS.stopsAuthoring}.</span>
+                      <span className="text-alphi-warning"> {MODE_PANEL_LABELS.stopsAuthoring}.</span>
                     ) : null}
                   </li>
                 ))}
                 {(data.impact ?? []).length === 0 ? (
-                  <li className="text-xs text-alphi-muted">{MODE_PANEL_LABELS.impactEmpty}</li>
+                  <li className="text-xs text-alphi-inkmuted">{MODE_PANEL_LABELS.impactEmpty}</li>
                 ) : null}
               </ul>
             </div>
@@ -196,7 +196,7 @@ export function ModePanel({ onChanged }: { onChanged: () => void }) {
           <div className="flex flex-wrap gap-2 pt-1">
             <button
               type="button"
-              className="alphi-btn-primary px-3 py-1 text-xs"
+              className="b-btn b-btn-primary px-3 py-1 text-xs"
               disabled={busy}
               onClick={() => void confirm(confirming === 'toEnforced' ? 'enforced' : 'open')}
             >
@@ -204,7 +204,7 @@ export function ModePanel({ onChanged }: { onChanged: () => void }) {
             </button>
             <button
               type="button"
-              className="alphi-btn-ghost px-3 py-1 text-xs"
+              className="rounded-lg px-3 py-1 text-xs font-semibold text-alphi-inkmuted hover:text-alphi-ink"
               disabled={busy}
               onClick={() => setConfirming(null)}
             >

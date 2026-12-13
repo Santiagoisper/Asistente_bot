@@ -54,7 +54,7 @@ export default async function AgendaPage({ searchParams }: { searchParams?: Prom
     <div className="mx-auto flex max-w-5xl flex-col gap-5">
       {header}
       <AgendaBoard day={day} today={today} week={week} counts={countByDay(cards)} cards={cards.filter((card) => card.day === day)} studies={studies} canEdit={ctx.canSeeSubjects} />
-      <p className="text-sm text-os-subtle">
+      <p className="text-sm text-alphi-inkmuted">
         Los turnos se cargan a mano. El cálculo automático desde la fecha ancla del sujeto y las ventanas del protocolo llega con la Cabina de visita.
       </p>
     </div>

@@ -25,14 +25,16 @@ interface Props {
   canEdit: boolean
 }
 
-const focusRing = 'focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent'
-const fieldClass = `min-h-11 w-full rounded-lg border border-alphi-border bg-white px-3 text-sm text-os-ink disabled:bg-os-ground ${focusRing}`
-const ghostButton = `inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-os-accent bg-white px-3 text-sm font-semibold text-os-accentdim hover:bg-os-tint disabled:opacity-50 ${focusRing}`
+const focusRing = 'focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus'
+const fieldClass = `min-h-11 w-full rounded-lg border border-alphi-line bg-alphi-surface px-3 text-sm text-alphi-ink disabled:bg-alphi-disabledbg disabled:text-alphi-disabled ${focusRing}`
+const ghostButton = `b-btn b-btn-m b-btn-secondary ${focusRing}`
+// Semáforo de la agenda en variante segura (tokens B): programado activo en
+// índigo, ocurrido apagado, anulado neutro, ausente en rojo suave.
 const STATUS_CLASS: Record<AgendaItemStatus, string> = {
-  scheduled: 'bg-[#E2F0F4] text-[#0A4455]',
-  done: 'bg-os-tint text-os-accentdim',
-  cancelled: 'bg-[#EEF2F6] text-[#334155]',
-  no_show: 'bg-[#FBE3E7] text-[#8C1D3A]',
+  scheduled: 'bg-alphi-accenttint text-alphi-accent',
+  done: 'bg-alphi-disabledbg text-alphi-disabled',
+  cancelled: 'bg-alphi-band text-alphi-inkmuted',
+  no_show: 'bg-alphi-dangersoft text-alphi-danger',
 }
 
 /** Agenda del sitio: la semana arriba, los turnos del día y el alta de un turno. */
@@ -146,11 +148,15 @@ export function AgendaBoard({ day, today, week, counts, cards, studies, canEdit 
                 href={`/agenda?dia=${key}`}
                 aria-current={key === day ? 'date' : undefined}
                 className={`flex min-h-14 flex-col items-center justify-center rounded-xl border px-1 text-center text-sm font-semibold ${focusRing} ${
-                  key === day ? 'border-os-accent bg-os-accent text-white' : key === today ? 'border-os-accent bg-os-tint text-os-accentdim' : 'border-alphi-border bg-white text-os-ink hover:bg-os-tint'
+                  key === day
+                    ? 'border-alphi-accent bg-alphi-accent text-alphi-onaccent'
+                    : key === today
+                      ? 'border-alphi-accent bg-alphi-accenttint text-alphi-accent'
+                      : 'border-alphi-line bg-alphi-surface text-alphi-ink hover:bg-alphi-accenttint'
                 }`}
               >
                 <span>{shortDayLabel(key)}</span>
-                <span className={`text-xs font-normal ${key === day ? 'text-white' : 'text-os-subtle'}`}>{counts[key] ? `${counts[key]} ${counts[key] === 1 ? 'turno' : 'turnos'}` : '—'}</span>
+                <span className={`text-xs font-normal ${key === day ? 'text-alphi-onaccent' : 'text-alphi-inkmuted'}`}>{counts[key] ? `${counts[key]} ${counts[key] === 1 ? 'turno' : 'turnos'}` : '—'}</span>
               </Link>
             </li>
           ))}
@@ -165,17 +171,17 @@ export function AgendaBoard({ day, today, week, counts, cards, studies, canEdit 
         ) : null}
       </nav>
 
-      <section aria-labelledby={`${formId}-dia`} className="rounded-2xl border border-alphi-border bg-white p-4 shadow-alphi-card">
+      <section aria-labelledby={`${formId}-dia`} className="b-card p-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 id={`${formId}-dia`} className="text-lg font-semibold text-os-ink">
+            <h2 id={`${formId}-dia`} className="text-b-h2 text-alphi-ink">
               {dayLabel(day).replace(/^./, (first) => first.toUpperCase())}
-              {day === today ? <span className="ml-2 rounded-full bg-os-tint px-2.5 py-1 text-xs font-semibold text-os-accentdim">Hoy</span> : null}
+              {day === today ? <span className="ml-2 rounded-full bg-alphi-accenttint px-2.5 py-1 text-xs font-semibold text-alphi-accent">Hoy</span> : null}
             </h2>
-            <p className="text-sm text-os-subtle">{daySummary(cards)}</p>
+            <p className="text-sm text-alphi-inkmuted">{daySummary(cards)}</p>
           </div>
           {canEdit && studies.length > 0 && !open ? (
-            <button type="button" className={`inline-flex min-h-11 items-center gap-2 rounded-lg bg-os-accent px-4 text-sm font-semibold text-white hover:bg-os-accentdim ${focusRing}`} onClick={() => setOpen(true)}>
+            <button type="button" className={`b-btn b-btn-m b-btn-primary ${focusRing}`} onClick={() => setOpen(true)}>
               <CalendarPlus aria-hidden="true" className="h-4 w-4" />
               Agendar turno
             </button>
@@ -183,9 +189,9 @@ export function AgendaBoard({ day, today, week, counts, cards, studies, canEdit 
         </div>
 
         {open ? (
-          <form onSubmit={create} className="mb-4 flex flex-col gap-3 rounded-2xl border border-[#9CC9C1] bg-os-tint p-4">
+          <form onSubmit={create} className="mb-4 flex flex-col gap-3 rounded-2xl border border-alphi-accent bg-alphi-accenttint p-4">
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="flex flex-col gap-1.5 text-sm font-semibold text-os-ink" htmlFor={`${formId}-study`}>
+              <label className="flex flex-col gap-1.5 text-sm font-semibold text-alphi-ink" htmlFor={`${formId}-study`}>
                 Estudio
                 <select id={`${formId}-study`} className={fieldClass} value={studyId} onChange={(event) => setStudyId(event.target.value)}>
                   {studies.map((study) => (
@@ -195,7 +201,7 @@ export function AgendaBoard({ day, today, week, counts, cards, studies, canEdit 
                   ))}
                 </select>
               </label>
-              <label className="flex flex-col gap-1.5 text-sm font-semibold text-os-ink" htmlFor={`${formId}-subject`}>
+              <label className="flex flex-col gap-1.5 text-sm font-semibold text-alphi-ink" htmlFor={`${formId}-subject`}>
                 Sujeto
                 <select id={`${formId}-subject`} className={fieldClass} value={subjectId} onChange={(event) => setSubjectId(event.target.value)}>
                   <option value="">{subjectPlaceholder(subjectLoad)}</option>
@@ -206,7 +212,7 @@ export function AgendaBoard({ day, today, week, counts, cards, studies, canEdit 
                   ))}
                 </select>
                 {subjectLoad === 'failed' ? (
-                  <span role="alert" className="text-sm font-semibold text-[#8C1D3A]">
+                  <span role="alert" className="text-sm font-semibold text-alphi-danger">
                     No se pudo cargar la lista de sujetos de este estudio. Si el turno es de un sujeto, no lo guardes todavía.{' '}
                     <button type="button" className={`underline ${focusRing}`} onClick={() => setSubjectAttempt((attempt) => attempt + 1)}>
                       Reintentar
@@ -214,7 +220,7 @@ export function AgendaBoard({ day, today, week, counts, cards, studies, canEdit 
                   </span>
                 ) : null}
               </label>
-              <label className="flex flex-col gap-1.5 text-sm font-semibold text-os-ink" htmlFor={`${formId}-title`}>
+              <label className="flex flex-col gap-1.5 text-sm font-semibold text-alphi-ink" htmlFor={`${formId}-title`}>
                 Turno
                 <input id={`${formId}-title`} className={fieldClass} value={title} maxLength={80} list={`${formId}-titles`} autoComplete="off" placeholder="Visita 3" onChange={(event) => setTitle(event.target.value)} />
                 <datalist id={`${formId}-titles`}>
@@ -223,7 +229,7 @@ export function AgendaBoard({ day, today, week, counts, cards, studies, canEdit 
                   ))}
                 </datalist>
               </label>
-              <label className="flex flex-col gap-1.5 text-sm font-semibold text-os-ink" htmlFor={`${formId}-kind`}>
+              <label className="flex flex-col gap-1.5 text-sm font-semibold text-alphi-ink" htmlFor={`${formId}-kind`}>
                 Tipo
                 <select id={`${formId}-kind`} className={fieldClass} value={kind} onChange={(event) => setKind(event.target.value as AgendaItemKind)}>
                   {agendaItemKind.map((option) => (
@@ -233,16 +239,16 @@ export function AgendaBoard({ day, today, week, counts, cards, studies, canEdit 
                   ))}
                 </select>
               </label>
-              <label className="flex flex-col gap-1.5 text-sm font-semibold text-os-ink" htmlFor={`${formId}-day`}>
+              <label className="flex flex-col gap-1.5 text-sm font-semibold text-alphi-ink" htmlFor={`${formId}-day`}>
                 Día
                 <input id={`${formId}-day`} type="date" className={fieldClass} value={newDay} onChange={(event) => setNewDay(event.target.value)} />
               </label>
               <div className="grid grid-cols-2 gap-3">
-                <label className="flex flex-col gap-1.5 text-sm font-semibold text-os-ink" htmlFor={`${formId}-time`}>
+                <label className="flex flex-col gap-1.5 text-sm font-semibold text-alphi-ink" htmlFor={`${formId}-time`}>
                   Hora
                   <input id={`${formId}-time`} type="time" className={fieldClass} value={time} onChange={(event) => setTime(event.target.value)} />
                 </label>
-                <label className="flex flex-col gap-1.5 text-sm font-semibold text-os-ink" htmlFor={`${formId}-duration`}>
+                <label className="flex flex-col gap-1.5 text-sm font-semibold text-alphi-ink" htmlFor={`${formId}-duration`}>
                   Duración
                   <select id={`${formId}-duration`} className={fieldClass} value={duration} onChange={(event) => setDuration(Number(event.target.value))}>
                     {[15, 30, 45, 60, 90, 120, 180, 240].map((minutes) => (
@@ -254,22 +260,22 @@ export function AgendaBoard({ day, today, week, counts, cards, studies, canEdit 
                 </label>
               </div>
             </div>
-            <label className="flex flex-col gap-1.5 text-sm font-semibold text-os-ink" htmlFor={`${formId}-notes`}>
+            <label className="flex flex-col gap-1.5 text-sm font-semibold text-alphi-ink" htmlFor={`${formId}-notes`}>
               Notas (opcional)
               <textarea id={`${formId}-notes`} className={`${fieldClass} min-h-20 py-2`} value={notes} maxLength={500} onChange={(event) => setNotes(event.target.value)} />
-              <span className="text-xs font-normal text-os-subtle">Se guardan cifradas. En el nombre del turno no pongas datos del paciente.</span>
+              <span className="text-xs font-normal text-alphi-inkmuted">Se guardan cifradas. En el nombre del turno no pongas datos del paciente.</span>
             </label>
             {formError ? (
-              <p role="alert" className="rounded-xl bg-[#FBE3E7] px-4 py-3 text-sm text-[#8C1D3A]">
+              <p role="alert" className="b-alert b-alert-danger px-4 py-3 text-sm">
                 {formError}
               </p>
             ) : null}
             <div className="flex flex-wrap items-center justify-end gap-2">
-              {formProblem ? <p className="mr-auto text-sm text-os-subtle">{formProblem}</p> : null}
-              <button type="button" className={`min-h-11 rounded-lg px-4 text-sm font-semibold text-os-subtle hover:text-os-ink ${focusRing}`} onClick={() => setOpen(false)}>
+              {formProblem ? <p className="mr-auto text-sm text-alphi-inkmuted">{formProblem}</p> : null}
+              <button type="button" className={`min-h-11 rounded-lg px-4 text-sm font-semibold text-alphi-inkmuted hover:text-alphi-ink ${focusRing}`} onClick={() => setOpen(false)}>
                 Cancelar
               </button>
-              <button type="submit" disabled={saving || formProblem !== null || subjectLoad === 'loading'} className={`inline-flex min-h-11 items-center rounded-lg bg-os-accent px-5 text-sm font-semibold text-white hover:bg-os-accentdim disabled:opacity-50 ${focusRing}`}>
+              <button type="submit" disabled={saving || formProblem !== null || subjectLoad === 'loading'} className={`b-btn b-btn-m b-btn-primary ${focusRing} disabled:opacity-50`}>
                 {saving ? 'Guardando…' : 'Guardar turno'}
               </button>
             </div>
@@ -277,28 +283,28 @@ export function AgendaBoard({ day, today, week, counts, cards, studies, canEdit 
         ) : null}
 
         {error ? (
-          <p role="alert" className="mb-3 rounded-xl bg-[#FBE3E7] px-4 py-3 text-sm text-[#8C1D3A]">
+          <p role="alert" className="b-alert b-alert-danger mb-3 px-4 py-3 text-sm">
             {error}
           </p>
         ) : null}
 
         {cards.length === 0 ? (
-          <p className="rounded-xl bg-os-ground px-4 py-6 text-center text-sm text-os-subtle">
+          <p className="rounded-xl bg-alphi-band px-4 py-6 text-center text-sm text-alphi-inkmuted">
             No hay turnos para este día.{canEdit && studies.length === 0 ? ' Para agendar hace falta un estudio activo.' : ''}
           </p>
         ) : (
           <ol className="flex flex-col gap-2">
             {cards.map((card) => (
-              <li key={card.id} className={`rounded-xl border border-alphi-border p-3 ${card.status === 'cancelled' ? 'bg-os-ground opacity-80' : 'bg-white'}`}>
+              <li key={card.id} className={`rounded-xl border border-alphi-line p-3 ${card.status === 'cancelled' ? 'bg-alphi-band opacity-80' : 'bg-alphi-surface'}`}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="flex min-w-0 items-start gap-3">
-                    <p className="w-14 shrink-0 text-lg font-bold tabular-nums text-os-ink">{card.time}</p>
+                    <p className="w-14 shrink-0 text-lg font-bold tabular-nums text-alphi-ink">{card.time}</p>
                     <div className="min-w-0">
-                      <p className={`font-semibold text-os-ink ${card.status === 'cancelled' ? 'line-through' : ''}`}>{card.title}</p>
-                      <p className="text-sm text-os-subtle">
+                      <p className={`font-semibold text-alphi-ink ${card.status === 'cancelled' ? 'line-through' : ''}`}>{card.title}</p>
+                      <p className="text-sm text-alphi-inkmuted">
                         {[card.subjectCode, card.studyLabel, KIND_LABELS[card.kind], card.durationMinutes < 60 ? `${card.durationMinutes} min` : `${card.durationMinutes / 60} h`].filter(Boolean).join(' · ')}
                       </p>
-                      {card.notes ? <p className="mt-1 whitespace-pre-wrap text-sm text-os-ink">{card.notes}</p> : null}
+                      {card.notes ? <p className="mt-1 whitespace-pre-wrap text-sm text-alphi-ink">{card.notes}</p> : null}
                     </div>
                   </div>
                   <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_CLASS[card.status]}`}>{STATUS_LABELS[card.status]}</span>
@@ -306,24 +312,24 @@ export function AgendaBoard({ day, today, week, counts, cards, studies, canEdit 
 
                 {canEdit ? (
                   moving?.id === card.id ? (
-                    <div className="mt-3 flex flex-wrap items-end gap-2 border-t border-alphi-border pt-3">
-                      <label className="flex flex-col gap-1 text-xs font-semibold text-os-subtle">
+                    <div className="mt-3 flex flex-wrap items-end gap-2 border-t border-alphi-linesoft pt-3">
+                      <label className="flex flex-col gap-1 text-xs font-semibold text-alphi-inkmuted">
                         Nuevo día
                         <input type="date" className={fieldClass} value={moving.day} onChange={(event) => setMoving({ ...moving, day: event.target.value })} />
                       </label>
-                      <label className="flex flex-col gap-1 text-xs font-semibold text-os-subtle">
+                      <label className="flex flex-col gap-1 text-xs font-semibold text-alphi-inkmuted">
                         Nueva hora
                         <input type="time" className={fieldClass} value={moving.time} onChange={(event) => setMoving({ ...moving, time: event.target.value })} />
                       </label>
                       <button type="button" disabled={pending !== null || !isDayKey(moving.day) || !isTimeOfDay(moving.time)} className={ghostButton} onClick={() => void patch(card, { day: moving.day, time: moving.time })}>
                         Guardar
                       </button>
-                      <button type="button" className={`min-h-11 rounded-lg px-3 text-sm font-semibold text-os-subtle hover:text-os-ink ${focusRing}`} onClick={() => setMoving(null)}>
+                      <button type="button" className={`min-h-11 rounded-lg px-3 text-sm font-semibold text-alphi-inkmuted hover:text-alphi-ink ${focusRing}`} onClick={() => setMoving(null)}>
                         Cancelar
                       </button>
                     </div>
                   ) : (
-                    <div className="mt-3 flex flex-wrap gap-2 border-t border-alphi-border pt-3">
+                    <div className="mt-3 flex flex-wrap gap-2 border-t border-alphi-linesoft pt-3">
                       {card.status === 'scheduled' ? (
                         <>
                           <button type="button" disabled={pending !== null} className={ghostButton} onClick={() => void patch(card, { status: 'done' })}>
@@ -335,7 +341,7 @@ export function AgendaBoard({ day, today, week, counts, cards, studies, canEdit 
                           <button type="button" disabled={pending !== null} className={ghostButton} onClick={() => setMoving({ id: card.id, day: card.day, time: card.time })}>
                             Reprogramar
                           </button>
-                          <button type="button" disabled={pending !== null} className={`min-h-11 rounded-lg px-3 text-sm font-semibold text-[#8C1D3A] hover:bg-[#FBE3E7] disabled:opacity-50 ${focusRing}`} onClick={() => void patch(card, { status: 'cancelled' })}>
+                          <button type="button" disabled={pending !== null} className={`min-h-11 rounded-lg px-3 text-sm font-semibold text-alphi-danger hover:bg-alphi-dangersoft disabled:opacity-50 ${focusRing}`} onClick={() => void patch(card, { status: 'cancelled' })}>
                             Cancelar turno
                           </button>
                         </>

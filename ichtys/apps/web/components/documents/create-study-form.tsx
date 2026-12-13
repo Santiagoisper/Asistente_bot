@@ -52,18 +52,18 @@ export function CreateStudyForm() {
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="alphi-btn-primary">
+      <button type="button" onClick={() => setOpen(true)} className="b-btn b-btn-primary">
         + Nuevo estudio
       </button>
     )
   }
 
   return (
-    <form onSubmit={handleSubmit} className="alphi-card space-y-3 p-4">
-      <h2 className="text-sm font-semibold text-alphi-navy">Nuevo estudio</h2>
+    <form onSubmit={handleSubmit} className="b-card space-y-3 p-4">
+      <h2 className="text-sm font-semibold text-alphi-ink">Nuevo estudio</h2>
 
       <div className="space-y-1">
-        <label htmlFor="study-name" className="alphi-label">
+        <label htmlFor="study-name" className="text-b-label text-alphi-ink">
           Nombre *
         </label>
         <input
@@ -73,12 +73,12 @@ export function CreateStudyForm() {
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Ej: Estudio de tirzepatida fase 3"
-          className="alphi-input"
+          className="min-h-11 w-full rounded-lg border border-alphi-line bg-alphi-surface px-3 text-sm text-alphi-ink focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus"
         />
       </div>
 
       <div className="space-y-1">
-        <label htmlFor="protocol-number" className="alphi-label">
+        <label htmlFor="protocol-number" className="text-b-label text-alphi-ink">
           Número de protocolo (opcional)
         </label>
         <input
@@ -87,21 +87,21 @@ export function CreateStudyForm() {
           value={protocolNumber}
           onChange={(e) => setProtocolNumber(e.target.value)}
           placeholder="Ej: J1I-MC-GZBP"
-          className="alphi-input"
+          className="min-h-11 w-full rounded-lg border border-alphi-line bg-alphi-surface px-3 text-sm text-alphi-ink focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus"
         />
       </div>
 
-      {error && <p className="text-xs text-alphi-rose">{error}</p>}
+      {error && <p className="text-xs text-alphi-danger" role="alert">{error}</p>}
 
       <div className="flex gap-2">
         <button
           type="submit"
           disabled={loading || !name.trim()}
-          className="alphi-btn-primary disabled:cursor-not-allowed disabled:opacity-40"
+          className="b-btn b-btn-primary disabled:cursor-not-allowed disabled:opacity-40"
         >
           {loading ? 'Creando...' : 'Crear y subir documentos'}
         </button>
-        <button type="button" onClick={() => setOpen(false)} className="alphi-btn-secondary">
+        <button type="button" onClick={() => setOpen(false)} className="b-btn b-btn-secondary">
           Cancelar
         </button>
       </div>
