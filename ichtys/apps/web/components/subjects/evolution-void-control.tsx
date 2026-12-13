@@ -118,7 +118,7 @@ function VoidForm(props: Props) {
           maxLength={NOTE_MAX}
           rows={2}
           disabled={props.busy}
-          className="w-full rounded-lg border border-alphi-line bg-white px-3 py-2 text-sm"
+          className="w-full rounded-lg border border-alphi-line bg-alphi-surface px-3 py-2 text-sm"
         />
         <span className="block text-xs text-alphi-inkmuted">Queda guardado, cifrado, junto a la declaración.</span>
       </label>

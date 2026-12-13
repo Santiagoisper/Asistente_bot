@@ -55,8 +55,8 @@ export function ConsultaConectada({ studyId, subjectId, consultaId }: { studyId:
     }
   }, [base])
 
-  if (fallo) return <p role="alert" className="text-sm text-alphi-rose">{fallo}</p>
-  if (!lectura) return <p className="text-sm text-alphi-muted">Abriendo la consulta…</p>
+  if (fallo) return <p role="alert" className="text-sm text-alphi-danger">{fallo}</p>
+  if (!lectura) return <p className="text-sm text-alphi-inkmuted">Abriendo la consulta…</p>
 
   async function onGuardar(frases: Frase[]) {
     const res = await fetch(`${base}/revisiones`, {
@@ -79,9 +79,9 @@ export function ConsultaConectada({ studyId, subjectId, consultaId }: { studyId:
 
   return (
     <div className="flex flex-col gap-3">
-      {lectura.aprobada && <p role="status" className="rounded-lg border border-alphi-border bg-alphi-slate px-3 py-2 text-sm">Esta nota ya fue aprobada. No se puede editar.</p>}
+      {lectura.aprobada && <p role="status" className="rounded-lg border border-alphi-line bg-alphi-band px-3 py-2 text-sm">Esta nota ya fue aprobada. No se puede editar.</p>}
       {!lectura.aprobada && !lectura.esAutor && (
-        <p role="status" className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+        <p role="status" className="rounded-lg border border-alphi-warning/40 bg-alphi-warningsoft px-3 py-2 text-sm text-alphi-warning">
           Puede revisar y editar la nota, pero solo quien hizo la consulta puede aprobarla.
         </p>
       )}
