@@ -123,7 +123,7 @@ export default function SubjectsClient({ studyId }: SubjectsClientProps) {
             value={newCode}
             onChange={(e) => setNewCode(e.target.value.toUpperCase())}
             placeholder="GZBO-001"
-            className="rounded-lg border border-alphi-line bg-white px-3 py-2 font-mono text-sm text-alphi-ink focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus"
+            className="rounded-lg border border-alphi-line bg-alphi-surface px-3 py-2 font-mono text-sm text-alphi-ink focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus"
             maxLength={32}
           />
         </div>
@@ -153,7 +153,7 @@ export default function SubjectsClient({ studyId }: SubjectsClientProps) {
                 <th />
               </tr>
             </thead>
-            <tbody className="divide-y divide-alphi-linesoft bg-white">
+            <tbody className="divide-y divide-alphi-linesoft bg-alphi-surface">
               {subjects.map((s) => (
                 <tr key={s.id} className="hover:bg-alphi-band">
                   <td className="px-4 py-3 font-mono font-semibold text-alphi-ink">{s.subjectCode}</td>

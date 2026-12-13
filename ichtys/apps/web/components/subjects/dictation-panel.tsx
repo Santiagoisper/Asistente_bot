@@ -643,11 +643,11 @@ export function DictationPanel({ subjectCode, studyId, subjectId, onDraft, onDis
                     if (!confirmed) setAsking('phone')
                     else void startPhoneSession()
                   }}
-                  className="alphi-btn-secondary disabled:opacity-40"
+                  className="b-btn b-btn-s b-btn-secondary disabled:opacity-40"
                 >
                   Usar teléfono
                 </button>
-                <label className={`alphi-btn-secondary cursor-pointer ${busy ? 'pointer-events-none opacity-40' : ''}`}>
+                <label className={`b-btn b-btn-s b-btn-secondary cursor-pointer ${busy ? 'pointer-events-none opacity-40' : ''}`}>
                   Subir un audio
                   <input
                     ref={fileInputRef}
@@ -701,28 +701,28 @@ export function DictationPanel({ subjectCode, studyId, subjectId, onDraft, onDis
           ) : null}
 
           {busy || active ? (
-            <p className="text-xs text-alphi-muted" role="status">
+            <p className="text-xs text-alphi-inkmuted" role="status">
               {phase === 'preparing' && 'Preparando el audio…'}
               {phase === 'model' && `Cargando el modelo en este equipo (${modelPercent} %). La primera vez tarda.`}
               {phase === 'transcribing' && `Transcribiendo en este equipo… ${progress.total > 0 ? `(${progress.done + 1} de ${progress.total})` : ''}`}
               {active && 'Podés dictar de corrido o nombrar los apartados. Si te equivocás, decí «corrijo» y el dato bueno.'}
             </p>
           ) : null}
-          {limitNotice ? <p className="text-sm font-medium text-alphi-amber" role="status">{limitNotice}</p> : null}
-          {message ? <p className="text-sm font-medium text-alphi-rose" role="alert">{message}</p> : null}
+          {limitNotice ? <p className="text-sm font-medium text-alphi-warning" role="status">{limitNotice}</p> : null}
+          {message ? <p className="text-sm font-medium text-alphi-danger" role="alert">{message}</p> : null}
 
           {phase === 'ready' && draft ? (
-            <div className="space-y-3 rounded-lg border border-alphi-border bg-white p-3">
-              <p className="text-sm font-semibold text-alphi-navy">
+            <div className="space-y-3 rounded-lg border border-alphi-line bg-alphi-surface p-3">
+              <p className="text-sm font-semibold text-alphi-ink">
                 El dictado está abajo, en «Evolución clínica». Revisalo, corregí lo que haga falta y tocá «Guardar evolución».
               </p>
               {previewUrl ? (
                 <div className="flex flex-wrap items-center gap-3">
-                  <span className="text-xs font-semibold text-alphi-muted">Tu grabación</span>
+                  <span className="text-xs font-semibold text-alphi-inkmuted">Tu grabación</span>
                   <audio controls src={previewUrl} className="h-9 max-w-full" />
                 </div>
               ) : null}
-              <p className="text-xs text-alphi-muted">
+              <p className="text-xs text-alphi-inkmuted">
                 {takesNotice({ takes, tooLarge, retentionDays: DICTATION_AUDIO_RETENTION_DAYS })}
               </p>
               {draft.weakSegments.length > 0 ? (
@@ -736,7 +736,7 @@ export function DictationPanel({ subjectCode, studyId, subjectId, onDraft, onDis
                 </div>
               ) : null}
               {draft.repetitions.length > 0 ? (
-                <div role="alert" className="rounded-sm border border-alphi-rose bg-red-50 px-3 py-2 text-xs text-red-900">
+                <div role="alert" className="rounded-sm border border-alphi-danger/40 bg-alphi-dangersoft px-3 py-2 text-xs text-alphi-danger">
                   <p className="font-semibold">El transcriptor se trabó y repitió una frase. Dejé una sola vez; en ese tramo puede faltar lo que dijiste. Escuchá la grabación y completalo:</p>
                   <ul className="mt-1 list-disc space-y-1 pl-5">
                     {draft.repetitions.map((repetition, index) => (
@@ -748,7 +748,7 @@ export function DictationPanel({ subjectCode, studyId, subjectId, onDraft, onDis
                 </div>
               ) : null}
               {draft.vitalsElsewhere.length > 0 ? (
-                <div role="alert" className="rounded-sm border border-alphi-rose bg-red-50 px-3 py-2 text-xs text-red-900">
+                <div role="alert" className="rounded-sm border border-alphi-danger/40 bg-alphi-dangersoft px-3 py-2 text-xs text-alphi-danger">
                   <p className="font-semibold">
                     Hay cifras de presión o de frecuencia cardíaca fuera de «Signos vitales», en: {draft.vitalsElsewhere.map(titleOf).join(', ')}.
                   </p>
@@ -756,7 +756,7 @@ export function DictationPanel({ subjectCode, studyId, subjectId, onDraft, onDis
                 </div>
               ) : null}
               {draft.unknownMedications.length > 0 ? (
-                <div role="alert" className="rounded-sm border border-alphi-amber bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                <div role="alert" className="rounded-sm border border-alphi-warning/40 bg-alphi-warningsoft px-3 py-2 text-xs text-alphi-warning">
                   <p className="font-semibold">No reconozco estos nombres de medicamento. Revisá cómo están escritos:</p>
                   <ul className="mt-1 list-disc space-y-1 pl-5">
                     {draft.unknownMedications.map((medication) => (
@@ -780,7 +780,7 @@ export function DictationPanel({ subjectCode, studyId, subjectId, onDraft, onDis
                 </div>
               ) : null}
               {draft.doseWarnings.length > 0 ? (
-                <div role="alert" className="rounded-sm border border-alphi-amber bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                <div role="alert" className="rounded-sm border border-alphi-warning/40 bg-alphi-warningsoft px-3 py-2 text-xs text-alphi-warning">
                   <p className="font-semibold">Estas dosis se ven fuera de lo habitual. Revisá que el número esté bien escrito:</p>
                   <ul className="mt-1 list-disc space-y-1 pl-5">
                     {draft.doseWarnings.map((warning) => (
@@ -793,7 +793,7 @@ export function DictationPanel({ subjectCode, studyId, subjectId, onDraft, onDis
                 </div>
               ) : null}
               {draft.brandMentions.length > 0 ? (
-                <div className="rounded-sm border border-alphi-border bg-alphi-slate px-3 py-2 text-xs text-alphi-navy">
+                <div className="rounded-sm border border-alphi-line bg-alphi-band px-3 py-2 text-xs text-alphi-ink">
                   <p className="font-semibold">Nombres comerciales que dictaste:</p>
                   <ul className="mt-1 list-disc space-y-1 pl-5">
                     {draft.brandMentions.map((brand) => (
@@ -818,14 +818,14 @@ export function DictationPanel({ subjectCode, studyId, subjectId, onDraft, onDis
                 </div>
               ) : null}
               {draft.missing.length > 0 ? (
-                <p className={`text-xs ${draft.layout === 'blocks' ? 'font-semibold text-alphi-amber' : 'text-alphi-muted'}`}>
+                <p className={`text-xs ${draft.layout === 'blocks' ? 'font-semibold text-alphi-warning' : 'text-alphi-inkmuted'}`}>
                   {draft.layout === 'blocks'
                     ? 'No escuché estos apartados (en el texto figuran como «No mencionado»). Si los dictaste, pueden haber quedado dentro del anterior: '
                     : 'Dictaste de corrido: el texto respeta lo que dijiste. No escuché estos apartados, por si alguno corresponde: '}
                   {draft.missing.map(titleOf).join(', ')}.
                 </p>
               ) : null}
-              <button type="button" onClick={discard} className="alphi-btn-secondary">
+              <button type="button" onClick={discard} className="b-btn b-btn-s b-btn-secondary">
                 Descartar todo y empezar de nuevo
               </button>
             </div>

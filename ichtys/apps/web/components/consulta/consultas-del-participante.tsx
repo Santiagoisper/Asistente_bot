@@ -58,35 +58,35 @@ export function ConsultasDelParticipante({ studyId, subjectId, timeZone }: { stu
   if (estado.tipo === 'oculto') return null
 
   return (
-    <section aria-labelledby="consultas-titulo" className="mt-8 rounded-lg border border-alphi-border p-4">
+    <section aria-labelledby="consultas-titulo" className="mt-8 rounded-lg border border-alphi-line p-4">
       <div className="flex items-center justify-between gap-3">
         <h2 id="consultas-titulo" className="text-base font-semibold">
           Consulta asistida (prototipo)
         </h2>
-        <button type="button" onClick={() => void crear()} disabled={creando} className="rounded-md border px-3 py-1.5 text-sm disabled:opacity-50">
+        <button type="button" onClick={() => void crear()} disabled={creando} className="b-btn b-btn-s b-btn-secondary">
           {creando ? 'Creando…' : 'Crear consulta de prueba'}
         </button>
       </div>
-      <p className="mt-1 text-sm text-alphi-muted">
+      <p className="mt-1 text-sm text-alphi-inkmuted">
         La consulta de prueba es una conversación inventada: no hay audio de nadie. Sirve para probar cómo se revisa y se aprueba la nota.
       </p>
       {avisoCrear && (
-        <p role="alert" className="mt-2 text-sm text-alphi-rose">
+        <p role="alert" className="mt-2 text-sm text-alphi-danger">
           {avisoCrear}
         </p>
       )}
       {estado.tipo === 'cargando' && <p className="mt-3 text-sm">Cargando…</p>}
       {estado.tipo === 'error' && (
-        <p role="alert" className="mt-3 text-sm text-alphi-rose">
+        <p role="alert" className="mt-3 text-sm text-alphi-danger">
           {estado.mensaje}
         </p>
       )}
       {estado.tipo === 'ok' && estado.consultas.length === 0 && <p className="mt-3 text-sm">Todavía no hay consultas.</p>}
       {estado.tipo === 'ok' && estado.consultas.length > 0 && (
-        <ul className="mt-3 divide-y">
+        <ul className="mt-3 divide-alphi-linesoft divide-y">
           {estado.consultas.map((c) => (
             <li key={c.id} className="flex items-center justify-between gap-3 py-2 text-sm">
-              <a className="underline" href={`/studies/${studyId}/subjects/${subjectId}/consultas/${c.id}`}>
+              <a className="b-link" href={`/studies/${studyId}/subjects/${subjectId}/consultas/${c.id}`}>
                 Consulta del {formatDateTime(c.createdAt, timeZone)}
               </a>
               <span>{c.aprobada ? 'Aprobada' : 'Pendiente de aprobar'}{c.esAutor ? '' : ' · de otra persona'}</span>

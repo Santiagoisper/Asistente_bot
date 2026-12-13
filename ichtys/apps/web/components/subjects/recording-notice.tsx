@@ -25,9 +25,9 @@ export function RecordingNotice({ subjectCode, retentionDays, action, onAccept, 
   const ready = hasSubjectCode(subjectCode)
   const code = subjectCode.trim()
   return (
-    <div className="space-y-2 rounded-lg border border-alphi-border bg-alphi-slate p-3 text-sm" role="group" aria-label="Antes de grabar">
+    <div className="space-y-2 rounded-lg border border-alphi-line bg-alphi-band p-3 text-sm" role="group" aria-label="Antes de grabar">
       {ready ? (
-        <p className="font-semibold text-alphi-navy">
+        <p className="font-semibold text-alphi-ink">
           {action === 'record'
             ? 'Vas a grabar en el sujeto '
             : action === 'phone'
@@ -36,7 +36,7 @@ export function RecordingNotice({ subjectCode, retentionDays, action, onAccept, 
           <span className="font-mono">{code}</span>. Si no es el sujeto de esta consulta, no sigas.
         </p>
       ) : (
-        <p className="font-semibold text-alphi-navy">Esperá a que cargue el sujeto antes de grabar.</p>
+        <p className="font-semibold text-alphi-ink">Esperá a que cargue el sujeto antes de grabar.</p>
       )}
       <p>
         Se graba <strong>tu dictado</strong> para armar un borrador. El audio se transcribe en este equipo. Si guardás la
@@ -44,12 +44,12 @@ export function RecordingNotice({ subjectCode, retentionDays, action, onAccept, 
         descartás el dictado, no se guarda nada. Grabar a un paciente exige su consentimiento.
       </p>
       <div className="flex flex-wrap gap-3">
-        <button type="button" onClick={onAccept} disabled={!ready} className="alphi-btn-primary disabled:opacity-40">
+        <button type="button" onClick={onAccept} disabled={!ready} className="b-btn b-btn-s b-btn-primary">
           {ready
             ? `Es ${code}, ${action === 'record' ? 'empezar a grabar' : action === 'phone' ? 'mostrar el código QR' : 'elegir el audio'}`
             : 'Cargando el sujeto…'}
         </button>
-        <button type="button" onClick={onCancel} className="alphi-btn-secondary">
+        <button type="button" onClick={onCancel} className="b-btn b-btn-s b-btn-secondary">
           No es este sujeto
         </button>
       </div>

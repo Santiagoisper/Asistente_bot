@@ -30,7 +30,7 @@ interface Props {
   onCancel: () => void
 }
 
-const BOX = 'mt-0.5 h-4 w-4 shrink-0 accent-os-accent'
+const BOX = 'mt-0.5 h-4 w-4 shrink-0 accent-alphi-accent'
 const ROW = 'flex items-start gap-2 text-sm text-alphi-ink'
 
 /**
@@ -71,7 +71,7 @@ export function VoidedOriginReviewForm(props: Props) {
   }
 
   return (
-    <form onSubmit={submit} className="mt-3 space-y-3 rounded-lg border border-alphi-line bg-white p-3">
+    <form onSubmit={submit} className="mt-3 space-y-3 rounded-lg border border-alphi-line bg-alphi-surface p-3">
       <p className="text-sm text-alphi-ink">
         Vas a revisar el perfil de <strong>{props.subjectCode}</strong> por {props.evolutionLabel}, que se registró por error en este sujeto. Marcá lo que
         vino de esa evolución. Alphi no marca nada por vos.

@@ -664,7 +664,7 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
         />
 
         <div>
-          <label htmlFor="content" className="alphi-label mb-1 block">
+          <label htmlFor="content" className="text-b-label mb-1 block">
             Evolución clínica
           </label>
           <textarea
@@ -673,7 +673,7 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
             onChange={(e) => setContent(e.target.value)}
             rows={Math.min(22, Math.max(8, content.split('\n').length + 2))}
             placeholder="Escribila acá o dictala con el micrófono de arriba: lo dictado aparece en este cuadro para que lo revises antes de guardar."
-            className="w-full rounded-lg border border-alphi-line bg-white px-3 py-2 text-sm leading-relaxed"
+            className="w-full rounded-lg border border-alphi-line bg-alphi-surface px-3 py-2 text-sm leading-relaxed"
           />
           {dictationSource ? (
             <p className="mt-1 text-xs font-medium text-alphi-warning">Texto generado a partir de un dictado. Comparalo con lo que dijiste antes de guardar.</p>
@@ -682,14 +682,14 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
 
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <label htmlFor="visitLabel" className="alphi-label mb-1 block">
+            <label htmlFor="visitLabel" className="text-b-label mb-1 block">
               ¿Qué visita es? (opcional)
             </label>
             <select
               id="visitLabel"
               value={visitLabel}
               onChange={(e) => setVisitLabel(e.target.value)}
-              className="w-64 max-w-full rounded-lg border border-alphi-line bg-white px-3 py-2 text-sm"
+              className="w-64 max-w-full rounded-lg border border-alphi-line bg-alphi-surface px-3 py-2 text-sm"
             >
               <option value="">Sin indicar</option>
               {visitChoices.map((option) => (
@@ -703,7 +703,7 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
               Sirve para encontrarla después: aparece junto a la fecha en el historial. No forma parte del texto clínico.
             </p>
           </div>
-          <button type="submit" disabled={saving || !content.trim()} className="alphi-btn-primary px-6 py-3 text-base">
+          <button type="submit" disabled={saving || !content.trim()} className="b-btn b-btn-s b-btn-primary px-6 py-3 text-base">
             {saving ? 'Guardando…' : 'Guardar evolución'}
           </button>
         </div>
@@ -719,7 +719,7 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
 
       <form
         onSubmit={handleLabExtract}
-        className="space-y-3 rounded-lg border border-alphi-line bg-white p-4"
+        className="space-y-3 rounded-lg border border-alphi-line bg-alphi-surface p-4"
       >
         <h3 className="text-b-section uppercase tracking-wide text-alphi-inkmuted">
           Labs OCR (requiere confirmación)
@@ -738,7 +738,7 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
         <button
           type="submit"
           disabled={labBusy || !labOcrText.trim() || Boolean(pendingLabs?.requiresHumanReview)}
-          className="alphi-btn-secondary text-sm"
+          className="b-btn b-btn-s b-btn-secondary text-sm"
         >
           {labBusy ? 'Extrayendo…' : 'Extraer labs (pendiente revisión)'}
         </button>
@@ -760,7 +760,7 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
               type="button"
               onClick={() => void handleLabConfirm()}
               disabled={labBusy}
-              className="alphi-btn-primary text-sm"
+              className="b-btn b-btn-s b-btn-primary text-sm"
             >
               Confirmar y aplicar al perfil
             </button>
@@ -803,7 +803,7 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
                     const value = event.target.value
                     setMedicationEdits((prev) => ({ ...prev, [proposal.evolutionId]: { ...prev[proposal.evolutionId], [med.name]: value } }))
                   }}
-                  className="rounded-sm border border-alphi-warning bg-white px-1 py-0.5 text-sm"
+                  className="rounded-sm border border-alphi-warning bg-alphi-surface px-1 py-0.5 text-sm"
                 />
                 {med.dose ? ` ${med.dose}` : ''}
                 {med.frequency ? ` ${med.frequency}` : ''}
@@ -818,7 +818,7 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
               type="button"
               onClick={() => void handleProposal(proposal.evolutionId, 'confirm')}
               disabled={proposalBusy}
-              className="alphi-btn-primary text-sm"
+              className="b-btn b-btn-s b-btn-primary text-sm"
             >
               Aceptar y sumar al perfil
             </button>
@@ -859,7 +859,7 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
       )}
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="rounded-lg border border-alphi-line bg-white p-4">
+        <section className="rounded-lg border border-alphi-line bg-alphi-surface p-4">
           <h3 className="mb-3 text-b-section uppercase tracking-wide text-alphi-inkmuted">
             Perfil extraído
           </h3>
@@ -894,7 +894,7 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
                       <button
                         key={evolutionId}
                         type="button"
-                        className="alphi-btn-secondary text-sm"
+                        className="b-btn b-btn-s b-btn-secondary text-sm"
                         disabled={reviewBusy}
                         onClick={() => {
                           setReviewError(null)
@@ -921,7 +921,7 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
           </p>
         </section>
 
-        <section className="rounded-lg border border-alphi-line bg-white p-4">
+        <section className="rounded-lg border border-alphi-line bg-alphi-surface p-4">
           <h3 className="mb-3 text-b-section uppercase tracking-wide text-alphi-inkmuted">
             Screening (orientativo)
           </h3>
@@ -954,7 +954,7 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
               </p>
             ) : null}
             {newerDraft ? (
-              <p role="note" data-testid="borrador-mas-nuevo" className="mb-3 rounded-sm border border-alphi-line bg-white px-3 py-2 text-xs text-alphi-inkmuted">
+              <p role="note" data-testid="borrador-mas-nuevo" className="mb-3 rounded-sm border border-alphi-line bg-alphi-surface px-3 py-2 text-xs text-alphi-inkmuted">
                 {newerDraft}{' '}
                 <a href={`/studies/${studyId}/spec`} className="font-semibold underline">Ver el protocolo extraído</a>
               </p>
@@ -995,7 +995,7 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
         ) : (
           <ul className="space-y-4">
             {evolutions.map((evo) => (
-              <li key={evo.id} className="rounded-lg border border-alphi-line bg-white p-4">
+              <li key={evo.id} className="rounded-lg border border-alphi-line bg-alphi-surface p-4">
                 <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-alphi-inkmuted">
                   <time dateTime={evo.createdAt}>
                     {formatDateTime(evo.createdAt, timeZone)}

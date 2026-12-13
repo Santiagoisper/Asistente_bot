@@ -87,10 +87,10 @@ export function EvolutionAudio({ studyId, subjectId, audio, several = false }: {
   const label = audioLabel({ take: audio.take, several })
   if (audio.withdrawn) {
     return (
-      <p className="mt-3 border-t border-alphi-border pt-2 text-xs text-alphi-muted">
+      <p className="mt-3 border-t border-alphi-line pt-2 text-xs text-alphi-inkmuted">
         {label}. La grabación ({recordingClock(audio.durationSec)}) se retiró de este sujeto y pasó a las grabaciones sin sujeto. Quien la grabó y
         quien coordina el estudio la encuentran en{' '}
-        <a href="/grabaciones-sin-sujeto" className="font-semibold text-alphi-navy underline underline-offset-2">
+        <a href="/grabaciones-sin-sujeto" className="font-semibold text-alphi-ink underline underline-offset-2">
           Grabaciones sin sujeto
         </a>
         .
@@ -98,11 +98,11 @@ export function EvolutionAudio({ studyId, subjectId, audio, several = false }: {
     )
   }
   if (!audio.available || state === 'expired') {
-    return <p className="mt-3 border-t border-alphi-border pt-2 text-xs text-alphi-muted">{label}. La grabación ({recordingClock(audio.durationSec)}) se borró al vencer el plazo de conservación ({expires}).</p>
+    return <p className="mt-3 border-t border-alphi-line pt-2 text-xs text-alphi-inkmuted">{label}. La grabación ({recordingClock(audio.durationSec)}) se borró al vencer el plazo de conservación ({expires}).</p>
   }
 
   return (
-    <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-alphi-border pt-2 text-xs text-alphi-muted">
+    <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-alphi-line pt-2 text-xs text-alphi-inkmuted">
       <span>
         {label} · grabación de {recordingClock(audio.durationSec)} · se borra el {expires}
       </span>
@@ -110,13 +110,13 @@ export function EvolutionAudio({ studyId, subjectId, audio, several = false }: {
         // La grabación puede venir de otro equipo, en un formato que este no reproduce (D25).
         <audio controls src={url} onError={() => setState('unplayable')} className="h-8 max-w-full" />
       ) : (
-        <button type="button" onClick={() => void listen()} disabled={state === 'loading'} className="rounded-sm border border-alphi-border px-2 py-1 font-semibold text-alphi-navy disabled:opacity-50">
+        <button type="button" onClick={() => void listen()} disabled={state === 'loading'} className="rounded-sm border border-alphi-line px-2 py-1 font-semibold text-alphi-ink disabled:opacity-50">
           {state === 'loading' ? 'Cargando…' : 'Escuchar'}
         </button>
       )}
-      {state === 'error' ? <span role="alert" className="text-red-700">No se pudo cargar la grabación.</span> : null}
+      {state === 'error' ? <span role="alert" className="text-alphi-danger">No se pudo cargar la grabación.</span> : null}
       {state === 'unplayable' ? (
-        <span role="alert" className="text-red-700">Este equipo no puede reproducir esta grabación. Probá en otro navegador o en otro equipo: la grabación está guardada.</span>
+        <span role="alert" className="text-alphi-danger">Este equipo no puede reproducir esta grabación. Probá en otro navegador o en otro equipo: la grabación está guardada.</span>
       ) : null}
       {audio.hasSegments ? <DictatedSegments loadSegments={loadSegments} loadAudio={loadAudioForSegment} /> : null}
     </div>
@@ -152,7 +152,7 @@ export function EvolutionAudios({
       {audios.map((audio) => (
         <EvolutionAudio key={audio.take} studyId={studyId} subjectId={subjectId} audio={audio} several={audios.length > 1} />
       ))}
-      {notice ? <p className={audios.length === 0 ? 'mt-3 border-t border-alphi-border pt-2 text-xs text-alphi-muted' : 'mt-2 text-xs text-alphi-muted'}>{notice}</p> : null}
+      {notice ? <p className={audios.length === 0 ? 'mt-3 border-t border-alphi-line pt-2 text-xs text-alphi-inkmuted' : 'mt-2 text-xs text-alphi-inkmuted'}>{notice}</p> : null}
     </>
   )
 }

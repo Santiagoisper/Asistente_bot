@@ -16,13 +16,13 @@ export default async function ConsultaPage({ params }: ConsultaPageProps) {
     await validateSubjectAccess(subjectId, studyId, { require: 'clinical.author' })
   } catch (err) {
     if (err instanceof AccessError && (err.status === 404 || err.status === 403)) {
-      return <p className="text-sm text-alphi-rose">No tiene acceso a esta consulta.</p>
+      return <p className="text-sm text-alphi-danger">No tiene acceso a esta consulta.</p>
     }
     throw err
   }
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-bold text-alphi-navy">Revisión de la consulta</h1>
+      <h1 className="text-xl font-bold text-alphi-ink">Revisión de la consulta</h1>
       <ConsultaConectada studyId={studyId} subjectId={subjectId} consultaId={consultaId} />
     </div>
   )
