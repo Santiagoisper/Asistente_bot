@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic'
 export default function GrabacionesSinSujetoPage() {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-4">
-      <h1 className="text-2xl font-bold text-alphi-navy">Grabaciones sin sujeto</h1>
+      <h1 className="text-2xl font-bold text-alphi-ink">Grabaciones sin sujeto</h1>
       <UnassignedAudiosPanel variant="page" />
     </div>
   )

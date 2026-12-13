@@ -366,12 +366,12 @@ export function UploadZone({ studyId, onUploadComplete }: UploadZoneProps) {
   if (status === 'success') {
     return (
       <div className="alphi-card flex flex-col items-center gap-3 px-6 py-8 text-center">
-        <span className="text-5xl text-alphi-teal">&#8682;</span>
+        <span className="text-5xl text-alphi-accent">&#8682;</span>
         <div>
-          <p className="text-base font-bold text-alphi-navy">
+          <p className="text-base font-bold text-alphi-ink">
             {fullyProcessed ? 'Documento procesado' : 'Documento subido'}
           </p>
-          <p className="mt-0.5 text-sm text-alphi-muted">
+          <p className="mt-0.5 text-sm text-alphi-inkmuted">
             {fullyProcessed ? (
               <>
                 <strong>{fileName}</strong> quedó listo: indexado y con sus visitas y
@@ -384,7 +384,7 @@ export function UploadZone({ studyId, onUploadComplete }: UploadZoneProps) {
             )}
           </p>
           {!fullyProcessed && (
-            <p className="mt-1 text-xs text-alphi-muted">
+            <p className="mt-1 text-xs text-alphi-inkmuted">
               Puede tardar algunos minutos en protocolos largos. Segui el avance en la
               tabla de estado mas abajo.
             </p>
@@ -400,8 +400,8 @@ export function UploadZone({ studyId, onUploadComplete }: UploadZoneProps) {
   if (status === 'uploading' || status === 'processing') {
     return (
       <div className="alphi-card flex flex-col items-center gap-4 px-6 py-8 text-center">
-        <div className="flex items-center gap-2 text-sm text-alphi-muted">
-          <span className="inline-flex items-center gap-0.5 text-alphi-teal">
+        <div className="flex items-center gap-2 text-sm text-alphi-inkmuted">
+          <span className="inline-flex items-center gap-0.5 text-alphi-accent">
             <span className="alphi-typing-dot" />
             <span className="alphi-typing-dot" />
             <span className="alphi-typing-dot" />
@@ -412,20 +412,20 @@ export function UploadZone({ studyId, onUploadComplete }: UploadZoneProps) {
               : (stageLabel ?? 'Procesando e indexando...')}
           </span>
         </div>
-        <p className="font-mono text-sm text-alphi-navy">{fileName}</p>
+        <p className="font-mono text-sm text-alphi-ink">{fileName}</p>
         {status === 'uploading' && (
-          <div className="h-2 w-full max-w-xs overflow-hidden rounded-full bg-alphi-slate">
+          <div className="h-2 w-full max-w-xs overflow-hidden rounded-full bg-alphi-band">
             <div
-              className="h-full rounded-full bg-alphi-teal transition-all duration-200"
+              className="h-full rounded-full bg-alphi-accent transition-all duration-200"
               style={{ width: `${progress}%` }}
             />
           </div>
         )}
         {status === 'processing' && (
           <>
-            <div className="h-2 w-full max-w-xs overflow-hidden rounded-full bg-alphi-slate">
+            <div className="h-2 w-full max-w-xs overflow-hidden rounded-full bg-alphi-band">
               <div
-                className="h-full rounded-full bg-alphi-teal transition-all duration-300"
+                className="h-full rounded-full bg-alphi-accent transition-all duration-300"
                 style={{
                   width:
                     chunksTotal > 0 && stage === 'indexing'
@@ -435,7 +435,7 @@ export function UploadZone({ studyId, onUploadComplete }: UploadZoneProps) {
                 }}
               />
             </div>
-            <p className="text-xs text-alphi-muted" data-testid="upload-stage-detail">
+            <p className="text-xs text-alphi-inkmuted" data-testid="upload-stage-detail">
               {chunksTotal > 0 && stage === 'indexing'
                 ? `Fragmentos: ${chunksEmbedded} de ${chunksTotal}`
                 : stage === 'extracting'
@@ -446,7 +446,7 @@ export function UploadZone({ studyId, onUploadComplete }: UploadZoneProps) {
             </p>
           </>
         )}
-        <p className="max-w-xs text-xs text-alphi-muted">
+        <p className="max-w-xs text-xs text-alphi-inkmuted">
           Los protocolos largos pueden tardar 1-2 minutos dependiendo del numero de paginas.
         </p>
       </div>
@@ -458,10 +458,10 @@ export function UploadZone({ studyId, onUploadComplete }: UploadZoneProps) {
       <div className="alphi-card flex flex-col items-center gap-3 px-6 py-8 text-center">
         <span className="text-4xl">&#9888;</span>
         <div>
-          <p className="text-base font-bold text-alphi-rose">Error al subir el documento</p>
-          <p className="mt-0.5 text-sm text-alphi-muted">{fileName}</p>
+          <p className="text-base font-bold text-alphi-danger">Error al subir el documento</p>
+          <p className="mt-0.5 text-sm text-alphi-inkmuted">{fileName}</p>
           {errorMessage && (
-            <p className="mt-1 font-mono text-xs text-alphi-rose/70">{errorMessage}</p>
+            <p className="mt-1 font-mono text-xs text-alphi-danger">{errorMessage}</p>
           )}
         </div>
         <div className="flex gap-2">
@@ -494,17 +494,17 @@ export function UploadZone({ studyId, onUploadComplete }: UploadZoneProps) {
               className={[
                 'rounded-lg border px-3 py-2 text-left text-xs transition-all duration-100',
                 idx === selectedDocType
-                  ? 'border-alphi-teal/60 bg-alphi-teal/10 text-alphi-navy'
-                  : 'border-alphi-border bg-white text-alphi-muted hover:border-alphi-teal/40 hover:text-alphi-navy',
+                  ? 'border-alphi-accent/60 bg-alphi-accenttint text-alphi-ink'
+                  : 'border-alphi-linestrong bg-alphi-surface text-alphi-inkmuted hover:border-alphi-accent/40 hover:text-alphi-ink',
               ].join(' ')}
             >
               <span className="block font-semibold leading-tight">{dt.label}</span>
-              <span className="mt-0.5 block font-mono text-[10px] text-alphi-muted">{dt.ext}</span>
+              <span className="mt-0.5 block font-mono text-[10px] text-alphi-inkmuted">{dt.ext}</span>
             </button>
           ))}
         </div>
         {DOC_TYPES[selectedDocType] && (
-          <p className="mt-1.5 text-[11px] text-alphi-muted">
+          <p className="mt-1.5 text-[11px] text-alphi-inkmuted">
             {DOC_TYPES[selectedDocType]?.tip}
           </p>
         )}
@@ -522,16 +522,16 @@ export function UploadZone({ studyId, onUploadComplete }: UploadZoneProps) {
         className={[
           'flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed px-6 py-10 text-center transition-all duration-150',
           isDragging
-            ? 'border-alphi-teal bg-alphi-teal/5'
-            : 'border-alphi-border bg-white hover:border-alphi-teal/50 hover:bg-alphi-teal/5',
+            ? 'border-alphi-accent bg-alphi-accenttint'
+            : 'border-alphi-line bg-alphi-surface hover:border-alphi-accent/50 hover:bg-alphi-accenttint',
         ].join(' ')}
       >
         <span className="text-4xl">&#128196;</span>
         <div>
-          <p className="text-sm font-semibold text-alphi-navy">
+          <p className="text-sm font-semibold text-alphi-ink">
             {isDragging ? 'Soltar aqui' : 'Arrastra el documento o hace clic'}
           </p>
-          <p className="mt-0.5 text-xs text-alphi-muted">
+          <p className="mt-0.5 text-xs text-alphi-inkmuted">
             Formato: PDF (hasta 50 MB). Otros formatos: convertí a PDF por ahora.
           </p>
         </div>
@@ -547,9 +547,9 @@ export function UploadZone({ studyId, onUploadComplete }: UploadZoneProps) {
         />
       </div>
 
-      <div className="rounded-lg border border-alphi-amber/20 bg-alphi-amber/5 px-4 py-2.5">
-        <p className="text-[11px] leading-relaxed text-alphi-navy/70">
-          <strong className="text-alphi-amber">GCP - Privacidad:</strong>{' '}
+      <div className="rounded-lg border border-alphi-warning/30 bg-alphi-warningsoft px-4 py-2.5">
+        <p className="text-[11px] leading-relaxed text-alphi-ink/70">
+          <strong className="text-alphi-warning">GCP - Privacidad:</strong>{' '}
           No subas documentos con datos identificables de pacientes. Solo protocolos, manuales,
           SOPs y documentos de referencia sin PHI. Archivos aislados por estudio y organizacion.
         </p>

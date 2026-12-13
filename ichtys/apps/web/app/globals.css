@@ -191,44 +191,44 @@
 
 @utility alphi-card {
   /* Card base */
-  @apply bg-white rounded-xl border border-alphi-border shadow-alphi-card;
+  @apply bg-alphi-surface rounded-xl border border-alphi-line shadow-alphi-card;
 }
 
 @utility alphi-btn-primary {
   /* Primary button */
-  @apply inline-flex items-center gap-2 bg-alphi-navy text-white text-sm font-semibold
-           px-4 py-2 rounded-lg hover:bg-alphi-navydim active:scale-[0.98]
+  @apply inline-flex items-center gap-2 bg-alphi-ink text-alphi-onaccent text-sm font-semibold
+           px-4 py-2 rounded-lg hover:bg-alphi-inkmuted active:scale-[0.98]
            disabled:opacity-40 disabled:cursor-not-allowed
            transition-all duration-150;
 }
 
 @utility alphi-btn-secondary {
   /* Secondary button */
-  @apply inline-flex items-center gap-2 bg-white text-alphi-navy text-sm font-medium
-           px-4 py-2 rounded-lg border border-alphi-border
-           hover:bg-alphi-slate active:scale-[0.98]
+  @apply inline-flex items-center gap-2 bg-alphi-surface text-alphi-ink text-sm font-medium
+           px-4 py-2 rounded-lg border border-alphi-line
+           hover:bg-alphi-band active:scale-[0.98]
            disabled:opacity-40 disabled:cursor-not-allowed
            transition-all duration-150;
 }
 
 @utility alphi-btn-ghost {
   /* Ghost button */
-  @apply inline-flex items-center gap-1.5 text-alphi-muted text-sm font-medium
-           px-3 py-1.5 rounded-lg hover:bg-alphi-slate hover:text-alphi-navy
+  @apply inline-flex items-center gap-1.5 text-alphi-inkmuted text-sm font-medium
+           px-3 py-1.5 rounded-lg hover:bg-alphi-band hover:text-alphi-ink
            transition-all duration-150;
 }
 
 @utility alphi-input {
   /* Input */
-  @apply w-full bg-white border border-alphi-border rounded-lg px-3 py-2
-           text-sm text-alphi-navy placeholder:text-alphi-muted/60
-           outline-hidden focus:ring-2 focus:ring-alphi-teal/30 focus:border-alphi-teal
+  @apply w-full bg-alphi-surface border border-alphi-linestrong rounded-lg px-3 py-2
+           text-sm text-alphi-ink placeholder:text-alphi-inkmuted/60
+           outline-hidden focus:ring-2 focus:ring-alphi-focus/30 focus:border-alphi-focus
            transition-all duration-150;
 }
 
 @utility alphi-label {
   /* Section label */
-  @apply text-xs font-semibold uppercase tracking-widest text-alphi-muted;
+  @apply text-xs font-semibold uppercase tracking-widest text-alphi-inkmuted;
 }
 
 @utility alphi-pill {
@@ -291,8 +291,8 @@
 /* ─── Footnote superscript links ─────────────────────────────────────────── */
 .alphi-footnote {
   @apply inline-flex items-center justify-center w-4 h-4 rounded-sm
-         bg-alphi-teal/10 text-alphi-teal text-[10px] font-bold
-         cursor-pointer hover:bg-alphi-teal/20 transition-colors
+         bg-alphi-accenttint text-alphi-accent text-[10px] font-bold
+         cursor-pointer hover:bg-alphi-accent/20 transition-colors
          align-super leading-none ml-0.5;
 }
 

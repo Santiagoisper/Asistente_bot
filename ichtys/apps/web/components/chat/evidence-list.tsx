@@ -73,32 +73,32 @@ export function EvidenceCard({
       id={`evidence-${index - 1}`}
       className={[
         'rounded-xl border px-4 py-3 text-sm transition-all duration-200',
-        highlighted ? 'border-alphi-teal/60 bg-alphi-teal/5 shadow-alphi-card' : 'border-alphi-border bg-white',
+        highlighted ? 'border-alphi-accent/60 bg-alphi-accenttint shadow-alphi-card' : 'border-alphi-line bg-alphi-surface',
       ].join(' ')}
     >
       <div className="mb-1.5 flex items-start justify-between gap-2">
         <div className="flex items-center gap-2">
           {evidence.citationIndex !== null && evidence.citationIndex !== undefined && (
-            <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-alphi-navy text-[10px] font-bold text-white">
+            <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-alphi-ink text-[10px] font-bold text-alphi-onaccent">
               {evidence.citationIndex}
             </span>
           )}
-          <span className="truncate text-xs font-semibold text-alphi-navy">{evidence.documentName ?? 'Documento'}</span>
+          <span className="truncate text-xs font-semibold text-alphi-ink">{evidence.documentName ?? 'Documento'}</span>
         </div>
         {label && (
-          <span className="shrink-0 rounded-sm bg-alphi-slate px-1.5 py-0.5 font-mono text-[10px] text-alphi-muted">
+          <span className="shrink-0 rounded-sm bg-alphi-band px-1.5 py-0.5 font-mono text-[10px] text-alphi-inkmuted">
             {label}
           </span>
         )}
       </div>
 
-      {evidence.sectionTitle && <p className="mb-1 text-[11px] font-medium text-alphi-teal">{evidence.sectionTitle}</p>}
+      {evidence.sectionTitle && <p className="mb-1 text-[11px] font-medium text-alphi-accent">{evidence.sectionTitle}</p>}
 
       <div className="relative">
         <p
           id={`evidence-excerpt-${index}`}
           className={[
-            'text-[13px] leading-6 text-alphi-navy/80 italic',
+            'text-[13px] leading-6 text-alphi-ink/80 italic',
             isLong && !expanded ? 'max-h-24 overflow-hidden' : '',
           ].join(' ')}
           data-full-excerpt={evidence.excerpt}
@@ -109,7 +109,7 @@ export function EvidenceCard({
           <div
             className={[
               'pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-linear-to-t to-transparent',
-              highlighted ? 'from-[#0891b20d]' : 'from-white',
+              highlighted ? 'from-alphi-accent/5' : 'from-alphi-surface',
             ].join(' ')}
           />
         )}
@@ -120,7 +120,7 @@ export function EvidenceCard({
           onClick={() => setExpanded((v) => !v)}
           aria-expanded={expanded}
           aria-controls={`evidence-excerpt-${index}`}
-          className="mt-1 text-[11px] font-semibold text-alphi-teal hover:underline"
+          className="mt-1 text-[11px] font-semibold text-alphi-accent hover:underline"
         >
           {expanded ? 'Ver menos' : 'Ver cita completa'}
         </button>
@@ -175,7 +175,7 @@ function HighlightedPageText({ pageText, excerpt }: { pageText: string; excerpt:
   }, [pageText, excerpt])
 
   if (!pageText) {
-    return <p className="text-xs text-alphi-muted">No hay texto extraído disponible para esta página.</p>
+    return <p className="text-xs text-alphi-inkmuted">No hay texto extraído disponible para esta página.</p>
   }
 
   const regex = buildExcerptRegex(excerpt)
@@ -184,7 +184,7 @@ function HighlightedPageText({ pageText, excerpt }: { pageText: string; excerpt:
   if (!match) {
     // Sin match exacto: mostramos el texto completo sin resaltar (el pasaje
     // citado se ve igual arriba del visor).
-    return <p className="whitespace-pre-wrap text-[13px] leading-6 text-alphi-navy/80">{pageText}</p>
+    return <p className="whitespace-pre-wrap text-[13px] leading-6 text-alphi-ink/80">{pageText}</p>
   }
 
   const before = pageText.slice(0, match.index)
@@ -192,9 +192,9 @@ function HighlightedPageText({ pageText, excerpt }: { pageText: string; excerpt:
   const after = pageText.slice(match.index + match[0].length)
 
   return (
-    <p className="whitespace-pre-wrap text-[13px] leading-6 text-alphi-navy/80">
+    <p className="whitespace-pre-wrap text-[13px] leading-6 text-alphi-ink/80">
       {before}
-      <span ref={markRef} className="rounded-sm bg-alphi-amber/30 px-0.5 font-medium text-alphi-navy">
+      <span ref={markRef} className="rounded-sm bg-alphi-warningsoft px-0.5 font-medium text-alphi-ink">
         {hit}
       </span>
       {after}
@@ -273,7 +273,7 @@ export function EvidenceList({ evidences, highlightIndex }: { evidences: Evidenc
   return (
     <>
       <div className="mt-4 space-y-2" aria-label="Fuentes citadas">
-        <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-alphi-muted">Fuentes citadas</p>
+        <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-alphi-inkmuted">Fuentes citadas</p>
         {evidences.map((evidence, idx) => (
           <EvidenceCard
             key={`${evidence.chunkId}-${evidence.documentVersionId}-${evidence.citationIndex ?? idx}`}
@@ -286,19 +286,19 @@ export function EvidenceList({ evidences, highlightIndex }: { evidences: Evidenc
       </div>
 
       {viewerUrl ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-alphi-navy/70 p-4 backdrop-blur-xs">
-          <div className="animate-slide-up flex h-[90dvh] max-h-[90dvh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-white shadow-alphi-modal">
-            <div className="flex items-center justify-between border-b border-alphi-border px-5 py-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-alphi-ink/70 p-4 backdrop-blur-xs">
+          <div className="animate-slide-up flex h-[90dvh] max-h-[90dvh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-alphi-surface shadow-alphi-modal">
+            <div className="flex items-center justify-between border-b border-alphi-line px-5 py-3">
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold text-alphi-navy">
+                <p className="truncate text-sm font-bold text-alphi-ink">
                   {viewerTitle}
                   {viewerPage !== null && (
-                    <span className="ml-2 rounded-sm bg-alphi-slate px-1.5 py-0.5 font-mono text-[10px] text-alphi-muted">
+                    <span className="ml-2 rounded-sm bg-alphi-band px-1.5 py-0.5 font-mono text-[10px] text-alphi-inkmuted">
                       p. {viewerPage}
                     </span>
                   )}
                 </p>
-                <p className="mt-0.5 truncate text-xs text-alphi-muted">
+                <p className="mt-0.5 truncate text-xs text-alphi-inkmuted">
                   Pasaje citado resaltado sobre el texto de la página
                 </p>
               </div>
@@ -312,14 +312,14 @@ export function EvidenceList({ evidences, highlightIndex }: { evidences: Evidenc
               <iframe
                 title="Visor de evidencia ALPHI"
                 src={viewerUrl}
-                className="h-1/2 w-full border-b border-alphi-border lg:h-full lg:w-1/2 lg:border-b-0 lg:border-r"
+                className="h-1/2 w-full border-b border-alphi-line lg:h-full lg:w-1/2 lg:border-b-0 lg:border-r"
               />
-              <div className="h-1/2 w-full overflow-y-auto bg-alphi-slate/40 px-5 py-4 lg:h-full lg:w-1/2">
-                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-alphi-muted">
+              <div className="h-1/2 w-full overflow-y-auto bg-alphi-band/40 px-5 py-4 lg:h-full lg:w-1/2">
+                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-alphi-inkmuted">
                   Texto de la página {viewerPage}
                 </p>
                 {viewerLoading ? (
-                  <p className="text-xs text-alphi-muted">Cargando texto de la página...</p>
+                  <p className="text-xs text-alphi-inkmuted">Cargando texto de la página...</p>
                 ) : (
                   <HighlightedPageText pageText={viewerPageText} excerpt={viewerExcerpt} />
                 )}

@@ -359,8 +359,8 @@ export default function ChatClient({
       {protocolNumber && <span className="sr-only">Protocolo {protocolNumber}</span>}
 
       {/* Sidebar: conversation list */}
-      <aside className="hidden w-56 shrink-0 flex-col border-r border-alphi-border lg:flex">
-        <div className="flex items-center justify-between border-b border-alphi-border px-3 py-3">
+      <aside className="hidden w-56 shrink-0 flex-col border-r border-alphi-line lg:flex">
+        <div className="flex items-center justify-between border-b border-alphi-line px-3 py-3">
           <p className="alphi-label">Conversaciones</p>
           <button
             type="button"
@@ -375,10 +375,10 @@ export default function ChatClient({
           </button>
         </div>
         <div className="flex-1 overflow-y-auto py-1">
-          {isLoadingHistory && <p className="px-3 py-2 text-xs text-alphi-muted">Cargando historial...</p>}
-          {historyError && <p className="px-3 py-2 text-xs text-alphi-amber">{historyError}</p>}
+          {isLoadingHistory && <p className="px-3 py-2 text-xs text-alphi-inkmuted">Cargando historial...</p>}
+          {historyError && <p className="px-3 py-2 text-xs text-alphi-warning">{historyError}</p>}
           {!isLoadingHistory && conversations.length === 0 && (
-            <p className="px-3 py-4 text-center text-xs text-alphi-muted">Sin conversaciones previas</p>
+            <p className="px-3 py-4 text-center text-xs text-alphi-inkmuted">Sin conversaciones previas</p>
           )}
           {conversations.map((conv) => (
             <button
@@ -388,14 +388,14 @@ export default function ChatClient({
               className={[
                 'w-full border-l-2 px-3 py-2.5 text-left transition-all duration-100',
                 conv.conversationId === selectedConvId
-                  ? 'border-l-alphi-teal bg-alphi-teal/5 text-alphi-navy'
-                  : 'border-l-transparent text-alphi-muted hover:bg-alphi-slate hover:text-alphi-navy',
+                  ? 'border-l-alphi-accent bg-alphi-accenttint text-alphi-ink'
+                  : 'border-l-transparent text-alphi-inkmuted hover:bg-alphi-band hover:text-alphi-ink',
               ].join(' ')}
             >
               <span className="block truncate text-xs font-semibold">
                 {conv.title ?? 'Consulta sin titulo'}
               </span>
-              <span className="mt-0.5 block text-[10px] text-alphi-muted">
+              <span className="mt-0.5 block text-[10px] text-alphi-inkmuted">
                 {formatDate(conv.updatedAt)}
               </span>
             </button>
@@ -407,7 +407,7 @@ export default function ChatClient({
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4">
           {isLoadingMessages && (
-            <div className="flex items-center gap-2 text-sm text-alphi-muted">
+            <div className="flex items-center gap-2 text-sm text-alphi-inkmuted">
               <TypingDots />
               <span>Cargando mensajes...</span>
             </div>
@@ -441,7 +441,7 @@ export default function ChatClient({
           {isSending && !streamingTurnId && (
             <div className="flex items-start gap-3">
               <AlphiAvatar />
-              <div className="alphi-card flex items-center gap-1.5 px-4 py-3 text-alphi-muted">
+              <div className="alphi-card flex items-center gap-1.5 px-4 py-3 text-alphi-inkmuted">
                 <TypingDots />
                 <span className="ml-1 text-xs">Generando respuesta...</span>
               </div>
@@ -449,7 +449,7 @@ export default function ChatClient({
           )}
 
           {sendError && (
-            <div className="rounded-xl border border-alphi-rose/30 bg-alphi-rose/10 px-4 py-3 text-sm text-alphi-rose">
+            <div className="rounded-xl border border-alphi-danger/30 bg-alphi-dangersoft px-4 py-3 text-sm text-alphi-danger">
               {sendError}
             </div>
           )}
@@ -457,10 +457,10 @@ export default function ChatClient({
         </div>
 
         {/* Input area */}
-        <div className="border-t border-alphi-border bg-white px-4 py-3">
+        <div className="border-t border-alphi-line bg-alphi-surface px-4 py-3">
           <form onSubmit={handleSubmit}>
             <div className="mb-2 flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] font-medium text-alphi-muted shrink-0">Buscar en:</span>
+              <span className="text-[11px] font-medium text-alphi-inkmuted shrink-0">Buscar en:</span>
               {([
                 { value: 'all',                   label: 'Todos' },
                 { value: 'protocol',              label: 'Protocolo' },
@@ -476,8 +476,8 @@ export default function ChatClient({
                   className={[
                     'rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-all duration-100',
                     searchScope === opt.value
-                      ? 'border-alphi-teal/60 bg-alphi-teal/10 text-alphi-teal'
-                      : 'border-alphi-border bg-white text-alphi-muted hover:border-alphi-teal/30 hover:text-alphi-navy',
+                      ? 'border-alphi-accent/60 bg-alphi-accenttint text-alphi-accent'
+                      : 'border-alphi-linestrong bg-alphi-surface text-alphi-inkmuted hover:border-alphi-accent/40 hover:text-alphi-ink',
                   ].join(' ')}
                 >
                   {opt.label}
@@ -519,13 +519,13 @@ export default function ChatClient({
                   key={s}
                   type="button"
                   onClick={() => setQuestion(s)}
-                  className="inline-flex items-center gap-1 rounded-full border border-alphi-border bg-white px-3 py-1 text-[11px] font-medium text-alphi-muted transition-all duration-100 hover:border-alphi-teal/40 hover:bg-alphi-teal/5 hover:text-alphi-navy"
+                  className="inline-flex items-center gap-1 rounded-full border border-alphi-line bg-alphi-surface px-3 py-1 text-[11px] font-medium text-alphi-inkmuted transition-all duration-100 hover:border-alphi-accent/40 hover:bg-alphi-accenttint hover:text-alphi-ink"
                 >
                   {s}
                 </button>
               ))}
             </div>
-            <p className="mt-1.5 text-[10px] text-alphi-muted">
+            <p className="mt-1.5 text-[10px] text-alphi-inkmuted">
               ALPHI responde solo desde documentos cargados. Verificar siempre con el protocolo original.
             </p>
           </form>
@@ -565,7 +565,7 @@ function ChatMessage({
   if (turn.role === 'user') {
     return (
       <div className="flex justify-end">
-        <div className="max-w-[75%] rounded-2xl rounded-tr-md bg-alphi-navy px-4 py-3 text-white shadow-alphi-card">
+        <div className="max-w-[75%] rounded-2xl rounded-tr-md bg-alphi-ink px-4 py-3 text-alphi-onaccent shadow-alphi-card">
           <p className="whitespace-pre-wrap text-[15px] leading-7">{turn.content}</p>
         </div>
       </div>
@@ -581,7 +581,7 @@ function ChatMessage({
             <span className="alphi-label">ALPHI</span>
             {turn.confidence && !isStreaming && <ConfidenceBadge confidence={turn.confidence} />}
             {isStreaming && (
-              <span className="inline-flex items-center gap-1 text-[11px] text-alphi-teal">
+              <span className="inline-flex items-center gap-1 text-[11px] text-alphi-accent">
                 <TypingDots />
                 <span className="ml-0.5">{streamingStatusLabel(turn.streamingPhase)}</span>
               </span>
@@ -589,7 +589,7 @@ function ChatMessage({
           </div>
 
           {/* Answer text with streaming cursor */}
-          <div className="alphi-answer-text text-alphi-navy">
+          <div className="alphi-answer-text text-alphi-ink">
             {turn.content ? (
               <>
                 {isStreaming ? (
@@ -603,14 +603,14 @@ function ChatMessage({
                 )}
                 {isStreaming && (
                   <span
-                    className="ml-0.5 inline-block h-4 w-0.5 animate-pulse bg-alphi-teal align-middle"
+                    className="ml-0.5 inline-block h-4 w-0.5 animate-pulse bg-alphi-accent align-middle"
                     aria-hidden="true"
                   />
                 )}
               </>
             ) : (
               isStreaming && (
-                <span className="inline-flex items-center gap-1 text-alphi-muted text-xs">
+                <span className="inline-flex items-center gap-1 text-alphi-inkmuted text-xs">
                   <TypingDots />
                   <span className="ml-1">{streamingStatusLabel(turn.streamingPhase)}</span>
                 </span>
@@ -624,7 +624,7 @@ function ChatMessage({
           {!isStreaming &&
             turn.confidence === 'insufficient_evidence' &&
             (turn.terminologySuggestions?.length ?? 0) === 0 && (
-            <div className="mt-3 rounded-lg border border-alphi-amber/30 bg-alphi-amber/10 px-3 py-2 text-sm text-alphi-amber">
+            <div className="mt-3 rounded-lg border border-alphi-warning/30 bg-alphi-warningsoft px-3 py-2 text-sm text-alphi-warning">
               {(turn.retrievalCount ?? 0) === 0
                 ? 'No encontré fragmentos relevantes en los documentos indexados para esa pregunta.'
                 : 'Fragmentos encontrados pero no alcanzaron el umbral de relevancia. Intenta una pregunta mas especifica.'}
@@ -681,14 +681,14 @@ function MedicalChip({ ann }: { ann: MedicalAnnotation }) {
         'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-medium',
         'transition-all duration-100 no-underline',
         isSnomed
-          ? 'border-alphi-teal/30 bg-alphi-teal/10 text-alphi-teal hover:border-alphi-teal/60 hover:bg-alphi-teal/20'
-          : 'border-alphi-sage/30 bg-alphi-sage/10 text-alphi-sage hover:border-alphi-sage/60 hover:bg-alphi-sage/20',
+          ? 'border-alphi-accent/30 bg-alphi-accenttint text-alphi-accent hover:border-alphi-accent/60 hover:bg-alphi-accenttint'
+          : 'border-alphi-inkmuted/30 bg-alphi-band text-alphi-inkmuted hover:border-alphi-inkmuted/60 hover:bg-alphi-band',
       ].join(' ')}
     >
       <span
         className={[
           'inline-block rounded-xs px-1 py-px text-[8px] font-bold uppercase tracking-wide',
-          isSnomed ? 'bg-alphi-teal/20 text-alphi-teal' : 'bg-alphi-sage/25 text-alphi-sage',
+          isSnomed ? 'bg-alphi-accent/20 text-alphi-accent' : 'bg-alphi-band text-alphi-inkmuted',
         ].join(' ')}
       >
         {isSnomed ? 'SCT' : 'LOINC'}
@@ -711,8 +711,8 @@ function MedicalAnnotationChips({ annotations }: { annotations: MedicalAnnotatio
   const overflow = deduped.length - MAX_CHIPS_VISIBLE
 
   return (
-    <div className="mt-3 border-t border-alphi-border/50 pt-2.5">
-      <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-alphi-muted">
+    <div className="mt-3 border-t border-alphi-line/50 pt-2.5">
+      <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-alphi-inkmuted">
         Terminología clínica
       </p>
       <div className="flex flex-wrap gap-1.5">
@@ -723,7 +723,7 @@ function MedicalAnnotationChips({ annotations }: { annotations: MedicalAnnotatio
           <button
             type="button"
             onClick={() => setExpanded(true)}
-            className="inline-flex items-center rounded-full border border-alphi-border px-2.5 py-0.5 text-[10px] font-medium text-alphi-muted transition-all hover:border-alphi-teal/40 hover:text-alphi-navy"
+            className="inline-flex items-center rounded-full border border-alphi-line px-2.5 py-0.5 text-[10px] font-medium text-alphi-inkmuted transition-all hover:border-alphi-accent/40 hover:text-alphi-ink"
           >
             +{overflow} más
           </button>
@@ -758,18 +758,18 @@ function TerminologyResultCard({
   )
 
   return (
-    <div className="mt-3 rounded-lg border border-alphi-teal/30 bg-alphi-teal/5 p-3">
+    <div className="mt-3 rounded-lg border border-alphi-accent/30 bg-alphi-accenttint p-3">
       <div className="mb-2 flex items-center gap-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-alphi-teal">
+        <p className="text-xs font-semibold uppercase tracking-wide text-alphi-accent">
           Codificación sugerida
         </p>
-        <span className="inline-flex items-center rounded-full border border-alphi-teal/40 bg-alphi-teal/10 px-2 py-0.5 text-[10px] font-medium text-alphi-teal">
+        <span className="inline-flex items-center rounded-full border border-alphi-accent/40 bg-alphi-accenttint px-2 py-0.5 text-[10px] font-medium text-alphi-accent">
           Sugerencia externa
         </span>
       </div>
 
       {!protocolMentionsFound && (
-        <p className="mb-2 text-sm text-alphi-muted">
+        <p className="mb-2 text-sm text-alphi-inkmuted">
           El protocolo no incluye códigos de terminología clínica para este concepto.
         </p>
       )}
@@ -780,11 +780,11 @@ function TerminologyResultCard({
           return (
             <li
               key={`${s.system}:${s.code}`}
-              className="flex items-center justify-between gap-3 rounded-md border border-alphi-border/60 bg-white px-3 py-2"
+              className="flex items-center justify-between gap-3 rounded-md border border-alphi-line/60 bg-alphi-surface px-3 py-2"
             >
               <div className="min-w-0">
-                <p className="truncate text-sm font-medium text-alphi-navy">{s.display}</p>
-                <p className="text-xs text-alphi-muted">{s.term}</p>
+                <p className="truncate text-sm font-medium text-alphi-ink">{s.display}</p>
+                <p className="text-xs text-alphi-inkmuted">{s.term}</p>
               </div>
               <a
                 href={suggestionUrl(s)}
@@ -794,8 +794,8 @@ function TerminologyResultCard({
                 className={[
                   'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium no-underline transition-all duration-100',
                   isSnomed
-                    ? 'border-alphi-teal/30 bg-alphi-teal/10 text-alphi-teal hover:border-alphi-teal/60 hover:bg-alphi-teal/20'
-                    : 'border-alphi-sage/30 bg-alphi-sage/10 text-alphi-sage hover:border-alphi-sage/60 hover:bg-alphi-sage/20',
+                    ? 'border-alphi-accent/30 bg-alphi-accenttint text-alphi-accent hover:border-alphi-accent/60 hover:bg-alphi-accenttint'
+                    : 'border-alphi-inkmuted/30 bg-alphi-band text-alphi-inkmuted hover:border-alphi-inkmuted/60 hover:bg-alphi-band',
                 ].join(' ')}
               >
                 <span className="text-[10px] font-bold uppercase tracking-wide">
@@ -808,7 +808,7 @@ function TerminologyResultCard({
         })}
       </ul>
 
-      <p className="mt-2 text-xs italic text-alphi-muted">{TERMINOLOGY_DISCLAIMER}</p>
+      <p className="mt-2 text-xs italic text-alphi-inkmuted">{TERMINOLOGY_DISCLAIMER}</p>
     </div>
   )
 }
@@ -829,16 +829,16 @@ function EmptyState({
       <AlphiLogo variant="icon" height={48} />
       {isWarmingUp ? (
         <>
-          <h2 className="mt-4 text-lg font-bold text-alphi-navy">Hola, soy ALPHI</h2>
-          <p className="mt-2 flex items-center justify-center gap-2 text-sm text-alphi-muted">
+          <h2 className="mt-4 text-lg font-bold text-alphi-ink">Hola, soy ALPHI</h2>
+          <p className="mt-2 flex items-center justify-center gap-2 text-sm text-alphi-inkmuted">
             <TypingDots />
             <span>Preparando el entorno del estudio…</span>
           </p>
         </>
       ) : (
         <>
-          <h2 className="mt-4 text-lg font-bold text-alphi-navy">Hola, soy ALPHI</h2>
-          <p className="mt-1 max-w-sm text-sm text-alphi-muted">
+          <h2 className="mt-4 text-lg font-bold text-alphi-ink">Hola, soy ALPHI</h2>
+          <p className="mt-1 max-w-sm text-sm text-alphi-inkmuted">
             {isAlphiReady ? 'Listo para consultar. ' : ''}
             Preguntá sobre <strong>{studyName}</strong>
             {protocolNumber ? ` (${protocolNumber})` : ''}.
@@ -855,8 +855,8 @@ function EmptyState({
           'Timeline de reporte de SAE/SUSAR',
           'Instrucciones de visita especifica',
         ].map((item) => (
-          <div key={item} className="flex items-center gap-2 rounded-lg border border-alphi-border bg-white px-3 py-2 text-left">
-            <span className="text-xs text-alphi-muted">{item}</span>
+          <div key={item} className="flex items-center gap-2 rounded-lg border border-alphi-line bg-alphi-surface px-3 py-2 text-left">
+            <span className="text-xs text-alphi-inkmuted">{item}</span>
           </div>
         ))}
       </div>
@@ -866,7 +866,7 @@ function EmptyState({
 
 function AlphiAvatar() {
   return (
-    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-alphi-navy shadow-alphi-card">
+    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-alphi-ink shadow-alphi-card">
       <AlphiLogo variant="icon" height={20} theme="white" />
     </div>
   )
@@ -874,7 +874,7 @@ function AlphiAvatar() {
 
 function TypingDots() {
   return (
-    <span className="inline-flex items-center gap-0.5 text-alphi-teal">
+    <span className="inline-flex items-center gap-0.5 text-alphi-accent">
       <span className="alphi-typing-dot" />
       <span className="alphi-typing-dot" />
       <span className="alphi-typing-dot" />
@@ -942,13 +942,13 @@ export function ChatTransientStatus({ isSending, sendError }: { isSending: boole
   return (
     <div>
       {isSending && (
-        <div className="flex items-center gap-2 text-sm text-alphi-muted">
+        <div className="flex items-center gap-2 text-sm text-alphi-inkmuted">
           <TypingDots />
           <span>Generando respuesta...</span>
         </div>
       )}
       {sendError && (
-        <p className="rounded-xl border border-alphi-rose/30 bg-alphi-rose/10 p-3 text-sm text-alphi-rose">{sendError}</p>
+        <p className="rounded-xl border border-alphi-danger/30 bg-alphi-dangersoft p-3 text-sm text-alphi-danger">{sendError}</p>
       )}
     </div>
   )
