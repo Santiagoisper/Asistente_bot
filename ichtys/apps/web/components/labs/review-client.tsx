@@ -23,8 +23,8 @@ import {
 import { initialSampleDateField, sampleDateDecision, sampleDateHelp, sampleDateMax } from '../../lib/labs/sample-date-field'
 
 const focusRing =
-  'focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent'
-const inputClass = `min-h-11 w-full min-w-0 rounded-lg border border-alphi-border bg-white px-2.5 text-sm text-os-ink ${focusRing}`
+  'focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus'
+const inputClass = `min-h-11 w-full min-w-0 rounded-lg border border-alphi-line bg-alphi-surface px-2.5 text-sm text-alphi-ink ${focusRing}`
 const pillBase = 'inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold'
 
 type Phase = ReviewPhase
@@ -42,12 +42,12 @@ interface Props {
 }
 
 function StatusPill({ row }: { row: ReviewRow }) {
-  if (rowProblem(row) === 'needs_decision') return <span className={`${pillBase} bg-[#FBE3E7] text-[#8C1D3A]`}>Decidir</span>
-  if (rowProblem(row) === 'reading_unset') return <span className={`${pillBase} bg-[#FFF1D6] text-[#6B4200]`}>Revisar</span>
-  if (row.reviewReason) return <span className={`${pillBase} bg-[#FFF1D6] text-[#6B4200]`}>Revisar</span>
-  if (row.sourceLine === null) return <span className={`${pillBase} bg-[#E2F0F4] text-[#0A4455]`}>Cargado a mano</span>
-  if (row.isNewField) return <span className={`${pillBase} bg-[#ECE6F7] text-[#4A2F87]`}>Campo nuevo</span>
-  return <span className={`${pillBase} bg-os-tint text-os-accentdim`}>Leído</span>
+  if (rowProblem(row) === 'needs_decision') return <span className={`${pillBase} bg-alphi-dangersoft text-alphi-danger`}>Decidir</span>
+  if (rowProblem(row) === 'reading_unset') return <span className={`${pillBase} bg-alphi-warningsoft text-alphi-warning`}>Revisar</span>
+  if (row.reviewReason) return <span className={`${pillBase} bg-alphi-warningsoft text-alphi-warning`}>Revisar</span>
+  if (row.sourceLine === null) return <span className={`${pillBase} bg-alphi-band text-alphi-inkmuted`}>Cargado a mano</span>
+  if (row.isNewField) return <span className={`${pillBase} bg-alphi-accenttint text-alphi-accent`}>Campo nuevo</span>
+  return <span className={`${pillBase} bg-alphi-disabledbg text-alphi-disabled`}>Leído</span>
 }
 
 const READER_NAMES: Record<string, string> = { reglas: 'reglas', anthropic: 'Claude', openai: 'OpenAI', google: 'Gemini' }
@@ -219,39 +219,39 @@ export function LabReviewClient({ studyId, subjectId, reportId, subjectCode, stu
     <div ref={topRef} tabIndex={-1} className="mx-auto flex max-w-7xl scroll-mt-24 flex-col gap-5 outline-hidden">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-sm text-os-subtle">
+          <p className="text-sm text-alphi-inkmuted">
             <Link href="/laboratorios" className="underline">
               Laboratorios
             </Link>{' '}
             › Revisar estudio
           </p>
-          <h1 className="mt-1 text-2xl font-bold text-os-ink">Revisar y confirmar</h1>
-          <p className="mt-1 text-sm text-os-subtle">
+          <h1 className="mt-1 text-2xl font-bold text-alphi-ink">Revisar y confirmar</h1>
+          <p className="mt-1 text-sm text-alphi-inkmuted">
             {subjectCode} · {studyLabel}
           </p>
         </div>
         <div className="flex flex-wrap gap-2 text-xs font-semibold">
-          <span className={`${pillBase} bg-os-tint text-os-accentdim`}>{rows.length} {rows.length === 1 ? 'campo' : 'campos'}</span>
-          {pendingDecisions > 0 ? <span className={`${pillBase} bg-[#FFF1D6] text-[#6B4200]`}>{pendingDecisions} para revisar</span> : null}
+          <span className={`${pillBase} bg-alphi-accenttint text-alphi-accent`}>{rows.length} {rows.length === 1 ? 'campo' : 'campos'}</span>
+          {pendingDecisions > 0 ? <span className={`${pillBase} bg-alphi-warningsoft text-alphi-warning`}>{pendingDecisions} para revisar</span> : null}
           {rows.some((row) => row.isNewField) ? (
-            <span className={`${pillBase} bg-[#ECE6F7] text-[#4A2F87]`}>{rows.filter((row) => row.isNewField).length} campos nuevos</span>
+            <span className={`${pillBase} bg-alphi-accenttint text-alphi-accent`}>{rows.filter((row) => row.isNewField).length} campos nuevos</span>
           ) : null}
         </div>
       </div>
 
       {phase === 'editing' || phase === 'saving' ? (
-        <p className={`rounded-2xl px-5 py-3 text-sm ${summary.warn ? 'bg-[#FFF1D6] text-[#6B4200]' : 'bg-os-tint text-os-accentdim'}`}>{summary.text}</p>
+        <p className={`rounded-2xl px-5 py-3 text-sm ${summary.warn ? 'bg-alphi-warningsoft text-alphi-warning' : 'bg-alphi-accenttint text-alphi-accent'}`}>{summary.text}</p>
       ) : null}
 
       {phase === 'confirmed' ? (
-        <div role="status" className="rounded-2xl bg-os-tint px-5 py-4 text-sm text-os-accentdim">
+        <div role="status" className="rounded-2xl bg-alphi-accenttint px-5 py-4 text-sm text-alphi-accent">
           <p className="font-semibold">{delivery.label}</p>
           <p className="mt-0.5">{delivery.detail}</p>
           <p className="mt-0.5" data-testid="fecha-muestra-guardada">
             Fecha de la muestra: {savedSampleDate ? savedSampleDate.split('-').reverse().join('/') : 'desconocida'}.
           </p>
           {profileWarning ? (
-            <p className="mt-1 text-[#6B4200]">El estudio quedó confirmado, pero no se pudo actualizar el perfil de screening del sujeto. Avisá a soporte.</p>
+            <p className="mt-1 text-alphi-warning">El estudio quedó confirmado, pero no se pudo actualizar el perfil de screening del sujeto. Avisá a soporte.</p>
           ) : null}
           <p className="mt-2 flex flex-wrap gap-4 font-semibold">
             <Link href="/laboratorios" className="underline">Volver a Laboratorios</Link>
@@ -259,13 +259,13 @@ export function LabReviewClient({ studyId, subjectId, reportId, subjectCode, stu
             <Link href="/laboratorios/cargar" className="underline">Cargar otro estudio</Link>
           </p>
           {delivery.canExport ? (
-            <div className="mt-4 border-t border-os-accent/20 pt-3">
+            <div className="mt-4 border-t border-alphi-accent/20 pt-3">
               <p>Para llevarlo a otro sistema a mano:</p>
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   disabled={downloading}
-                  className={`inline-flex min-h-11 items-center gap-2 rounded-lg border-[1.5px] border-os-accent bg-white px-4 text-sm font-semibold text-os-accentdim hover:bg-os-tint disabled:opacity-50 ${focusRing}`}
+                  className={`inline-flex min-h-11 items-center gap-2 rounded-lg border-[1.5px] border-alphi-accent bg-alphi-surface px-4 text-sm font-semibold text-alphi-accent hover:bg-alphi-accenttint disabled:opacity-50 ${focusRing}`}
                   onClick={() => void downloadCsv()}
                 >
                   <Download aria-hidden="true" className="h-4 w-4" />
@@ -273,14 +273,14 @@ export function LabReviewClient({ studyId, subjectId, reportId, subjectCode, stu
                 </button>
                 <button
                   type="button"
-                  className={`inline-flex min-h-11 items-center gap-2 rounded-lg border-[1.5px] border-os-accent bg-white px-4 text-sm font-semibold text-os-accentdim hover:bg-os-tint ${focusRing}`}
+                  className={`inline-flex min-h-11 items-center gap-2 rounded-lg border-[1.5px] border-alphi-accent bg-alphi-surface px-4 text-sm font-semibold text-alphi-accent hover:bg-alphi-accenttint ${focusRing}`}
                   onClick={() => void copyValues()}
                 >
                   <Copy aria-hidden="true" className="h-4 w-4" />
                   Copiar valores
                 </button>
               </div>
-              <p aria-live="polite" className={`mt-2 min-h-5 ${exportNote?.failed ? 'font-semibold text-[#8C1D3A]' : ''}`}>
+              <p aria-live="polite" className={`mt-2 min-h-5 ${exportNote?.failed ? 'font-semibold text-alphi-danger' : ''}`}>
                 {exportNote?.text ?? ''}
               </p>
             </div>
@@ -288,33 +288,33 @@ export function LabReviewClient({ studyId, subjectId, reportId, subjectCode, stu
         </div>
       ) : null}
       {phase === 'rejected' ? (
-        <p role="status" className="rounded-2xl bg-[#EEF2F6] px-5 py-4 text-sm font-semibold text-[#334155]">
+        <p role="status" className="rounded-2xl bg-alphi-band px-5 py-4 text-sm font-semibold text-alphi-inkmuted">
           Estudio rechazado. No se guardó ningún valor en Alphi.{' '}
           <Link href="/laboratorios" className="underline">Volver a Laboratorios</Link>
         </p>
       ) : null}
       {phase === 'conflict' ? (
-        <p role="alert" className="rounded-2xl bg-[#FFF1D6] px-5 py-4 text-sm font-semibold text-[#6B4200]">
+        <p role="alert" className="rounded-2xl bg-alphi-warningsoft px-5 py-4 text-sm font-semibold text-alphi-warning">
           Este estudio ya fue revisado por otra persona. Recargá la página para ver cómo quedó.
         </p>
       ) : null}
 
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <section className="rounded-2xl border border-alphi-border bg-white p-4 shadow-alphi-card" aria-labelledby="informe-original">
+        <section className="rounded-2xl border border-alphi-line bg-alphi-surface p-4 shadow-b-card" aria-labelledby="informe-original">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h2 id="informe-original" className="text-base font-semibold text-os-ink">{fromImage ? 'Imagen y transcripción' : 'Texto del informe'}</h2>
-            <span className="text-xs text-os-subtle">
+            <h2 id="informe-original" className="text-base font-semibold text-alphi-ink">{fromImage ? 'Imagen y transcripción' : 'Texto del informe'}</h2>
+            <span className="text-xs text-alphi-inkmuted">
               {fromImage ? 'La imagen es la fuente; la transcripción es lo que leyó el programa' : 'Tal cual figura; el encabezado con datos personales se omitió'}
             </span>
           </div>
           {imagePages > 0 && (phase === 'editing' || phase === 'saving' || evidenceKept) ? (
-            <div className="mb-3 flex max-h-[60vh] flex-col gap-3 overflow-auto rounded-xl bg-os-ground p-2">
+            <div className="mb-3 flex max-h-[60vh] flex-col gap-3 overflow-auto rounded-xl bg-alphi-band p-2">
               {Array.from({ length: imagePages }, (_, index) => index + 1).map((page) => (
                 <figure key={page} className="flex flex-col gap-1">
-                  <img src={`${base}/image/${page}`} alt={`Hoja ${page} del informe, recortada`} className="w-full rounded-lg border border-alphi-border bg-white" />
-                  <figcaption className="flex items-center justify-between text-xs text-os-subtle">
+                  <img src={`${base}/image/${page}`} alt={`Hoja ${page} del informe, recortada`} className="w-full rounded-lg border border-alphi-line bg-alphi-surface" />
+                  <figcaption className="flex items-center justify-between text-xs text-alphi-inkmuted">
                     <span>Hoja {page} de {imagePages}</span>
-                    <a href={`${base}/image/${page}`} target="_blank" rel="noreferrer" className={`inline-flex items-center gap-1 font-semibold text-os-accentdim underline ${focusRing}`}>
+                    <a href={`${base}/image/${page}`} target="_blank" rel="noreferrer" className={`inline-flex items-center gap-1 font-semibold text-alphi-accent underline ${focusRing}`}>
                       <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
                       Abrir en grande
                     </a>
@@ -323,15 +323,15 @@ export function LabReviewClient({ studyId, subjectId, reportId, subjectCode, stu
               ))}
             </div>
           ) : null}
-          <ol className="max-h-[70vh] overflow-auto rounded-xl bg-os-ground p-3 font-mono text-[13px] leading-6 text-[#1E293B]">
+          <ol className="max-h-[70vh] overflow-auto rounded-xl bg-alphi-band p-3 font-mono text-[13px] leading-6 text-alphi-ink">
             {lines.map((line, index) => (
               <li
                 key={index}
                 className={`whitespace-pre-wrap rounded px-2 ${
                   focusedLine === index
-                    ? 'bg-[#FFF1D6] outline-solid outline-2 outline-[#B7791F]'
+                    ? 'bg-alphi-warningsoft outline-solid outline-2 outline-alphi-warning'
                     : unparsed.has(index)
-                      ? 'border-l-4 border-[#B7791F] bg-white'
+                      ? 'border-l-4 border-alphi-warning bg-alphi-surface'
                       : ''
                 }`}
               >
@@ -340,15 +340,15 @@ export function LabReviewClient({ studyId, subjectId, reportId, subjectCode, stu
             ))}
           </ol>
           {content.unparsedLines.length > 0 ? (
-            <p className="mt-2 text-sm text-[#6B4200]">
+            <p className="mt-2 text-sm text-alphi-warning">
               {content.unparsedLines.length} {content.unparsedLines.length === 1 ? 'renglón con números no se interpretó' : 'renglones con números no se interpretaron'} (borde
               ámbar). Si alguno es un resultado, agregalo con “Agregar campo”.
             </p>
           ) : null}
         </section>
 
-        <section className="min-w-0 rounded-2xl border border-alphi-border bg-white p-4 shadow-alphi-card" aria-labelledby="campos-leidos">
-          <h2 id="campos-leidos" className="mb-3 text-base font-semibold text-os-ink">Campos</h2>
+        <section className="min-w-0 rounded-2xl border border-alphi-line bg-alphi-surface p-4 shadow-b-card" aria-labelledby="campos-leidos">
+          <h2 id="campos-leidos" className="mb-3 text-base font-semibold text-alphi-ink">Campos</h2>
           <ul className="flex flex-col gap-3">
             {rows.map((row) => {
               const choices = readingChoices(row.printedValue)
@@ -357,25 +357,25 @@ export function LabReviewClient({ studyId, subjectId, reportId, subjectCode, stu
                 <li
                   key={row.key}
                   className={`rounded-xl border p-3 ${
-                    problem === 'needs_decision' ? 'border-[#A6314F] bg-[#FFF5F7]' : problem === 'reading_unset' || row.reviewReason ? 'border-[#B7791F] bg-[#FFF9EC]' : 'border-alphi-border'
+                    problem === 'needs_decision' ? 'border-alphi-danger bg-alphi-dangersoft' : problem === 'reading_unset' || row.reviewReason ? 'border-alphi-warning bg-alphi-warningsoft' : 'border-alphi-line'
                   }`}
                   onFocusCapture={() => setFocusedLine(row.sourceLine)}
                   onMouseEnter={() => setFocusedLine(row.sourceLine)}
                 >
                   <div className="grid gap-2 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.4fr)]">
-                    <label className="flex flex-col gap-1 text-xs font-semibold text-os-subtle">
+                    <label className="flex flex-col gap-1 text-xs font-semibold text-alphi-inkmuted">
                       Analito
                       <input className={inputClass} value={row.analyte} disabled={!editable} maxLength={120} onChange={(event) => update(row.key, (current) => ({ ...current, analyte: event.target.value }))} />
                     </label>
-                    <label className="flex flex-col gap-1 text-xs font-semibold text-os-subtle">
+                    <label className="flex flex-col gap-1 text-xs font-semibold text-alphi-inkmuted">
                       Valor impreso
                       <input className={inputClass} value={row.printedValue} disabled={!editable} maxLength={60} onChange={(event) => update(row.key, (current) => withPrintedValue(current, event.target.value, lines))} />
                     </label>
-                    <label className="flex flex-col gap-1 text-xs font-semibold text-os-subtle">
+                    <label className="flex flex-col gap-1 text-xs font-semibold text-alphi-inkmuted">
                       Unidad
                       <input className={inputClass} value={row.unit} disabled={!editable} maxLength={20} onChange={(event) => update(row.key, (current) => ({ ...current, unit: event.target.value }))} />
                     </label>
-                    <label className="flex flex-col gap-1 text-xs font-semibold text-os-subtle">
+                    <label className="flex flex-col gap-1 text-xs font-semibold text-alphi-inkmuted">
                       Rango de referencia
                       <input className={inputClass} value={row.referenceRange} disabled={!editable} maxLength={120} onChange={(event) => update(row.key, (current) => ({ ...current, referenceRange: event.target.value }))} />
                     </label>
@@ -383,29 +383,29 @@ export function LabReviewClient({ studyId, subjectId, reportId, subjectCode, stu
 
                   {row.needsDecision ? (
                     <fieldset className="mt-3">
-                      <legend className="text-sm font-semibold text-[#8C1D3A]">{row.reviewReason ?? 'Las lecturas no coinciden: compará con el informe.'}</legend>
+                      <legend className="text-sm font-semibold text-alphi-danger">{row.reviewReason ?? 'Las lecturas no coinciden: compará con el informe.'}</legend>
                       <div className="mt-2 flex flex-wrap gap-2">
                         {[row.printedValue, ...(row.alternative ? [row.alternative] : [])].map((option) => (
                           <button
                             key={option}
                             type="button"
                             disabled={!editable}
-                            className={`inline-flex min-h-11 items-center rounded-lg border-[1.5px] border-os-accent bg-white px-4 text-sm font-semibold text-os-accentdim hover:bg-os-tint ${focusRing}`}
+                            className={`inline-flex min-h-11 items-center rounded-lg border-[1.5px] border-alphi-accent bg-alphi-surface px-4 text-sm font-semibold text-alphi-accent hover:bg-alphi-accenttint ${focusRing}`}
                             onClick={() => update(row.key, (current) => decideValue(current, option, lines))}
                           >
                             {row.alternative ? `Es ${option.trim()}` : `Lo comparé: es ${option.trim()}`}
                           </button>
                         ))}
                       </div>
-                      <p className="mt-2 text-xs text-os-subtle">Si no es ninguno, corregí el valor a mano.</p>
+                      <p className="mt-2 text-xs text-alphi-inkmuted">Si no es ninguno, corregí el valor a mano.</p>
                     </fieldset>
                   ) : row.reviewReason && choices.length === 0 ? (
-                    <p className="mt-3 text-sm text-[#6B4200]">{row.reviewReason}</p>
+                    <p className="mt-3 text-sm text-alphi-warning">{row.reviewReason}</p>
                   ) : null}
 
                   {!row.needsDecision && choices.length > 0 ? (
                     <fieldset className="mt-3">
-                      <legend className="text-sm font-semibold text-[#6B4200]">“{row.printedValue.trim()}” se puede leer de dos formas. ¿Cuál es?</legend>
+                      <legend className="text-sm font-semibold text-alphi-warning">“{row.printedValue.trim()}” se puede leer de dos formas. ¿Cuál es?</legend>
                       <div className="mt-2 flex flex-wrap gap-2">
                         {choices.map((choice) => (
                           <button
@@ -414,7 +414,7 @@ export function LabReviewClient({ studyId, subjectId, reportId, subjectCode, stu
                             disabled={!editable}
                             aria-pressed={row.reading === choice}
                             className={`inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-semibold ${focusRing} ${
-                              row.reading === choice ? 'bg-os-accent text-white' : 'border-[1.5px] border-os-accent bg-white text-os-accentdim'
+                              row.reading === choice ? 'bg-alphi-accent text-alphi-onaccent' : 'border-[1.5px] border-alphi-accent bg-alphi-surface text-alphi-accent'
                             }`}
                             onClick={() => update(row.key, (current) => ({ ...current, reading: choice }))}
                           >
@@ -428,13 +428,13 @@ export function LabReviewClient({ studyId, subjectId, reportId, subjectCode, stu
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <StatusPill row={row} />
-                      {row.isNewField && row.sourceLine !== null && newFieldNote(phase) ? <span className="text-xs text-os-subtle">{newFieldNote(phase)}</span> : null}
-                      {problem === 'missing_analyte' || problem === 'missing_value' ? <span className="text-xs text-[#8C1D3A]">Completá el analito y el valor.</span> : null}
+                      {row.isNewField && row.sourceLine !== null && newFieldNote(phase) ? <span className="text-xs text-alphi-inkmuted">{newFieldNote(phase)}</span> : null}
+                      {problem === 'missing_analyte' || problem === 'missing_value' ? <span className="text-xs text-alphi-danger">Completá el analito y el valor.</span> : null}
                     </div>
                     {editable ? (
                       <button
                         type="button"
-                        className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-[#8C1D3A] hover:bg-[#FBE3E7] ${focusRing}`}
+                        className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-alphi-danger hover:bg-alphi-dangersoft ${focusRing}`}
                         onClick={() => setRows((current) => current.filter((entry) => entry.key !== row.key))}
                       >
                         <Trash2 aria-hidden="true" className="h-4 w-4" />
@@ -450,7 +450,7 @@ export function LabReviewClient({ studyId, subjectId, reportId, subjectCode, stu
           {editable ? (
             <button
               type="button"
-              className={`mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg border-[1.5px] border-dashed border-os-accent px-4 text-sm font-semibold text-os-accentdim hover:bg-os-tint ${focusRing}`}
+              className={`mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg border-[1.5px] border-dashed border-alphi-accent px-4 text-sm font-semibold text-alphi-accent hover:bg-alphi-accenttint ${focusRing}`}
               onClick={() => setRows((current) => [...current, emptyManualRow()])}
             >
               <Plus aria-hidden="true" className="h-4 w-4" />
@@ -459,30 +459,30 @@ export function LabReviewClient({ studyId, subjectId, reportId, subjectCode, stu
           ) : null}
 
           {error ? (
-            <p role="alert" className="mt-3 rounded-xl bg-[#FBE3E7] px-4 py-3 text-sm text-[#8C1D3A]">
+            <p role="alert" className="mt-3 rounded-xl bg-alphi-dangersoft px-4 py-3 text-sm text-alphi-danger">
               {error}
             </p>
           ) : null}
 
           {editable || phase === 'saving' ? (
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-alphi-border pt-4">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-alphi-line pt-4">
               {confirmingReject ? (
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-semibold text-[#8C1D3A]">¿Rechazar el estudio? No se guarda ningún valor.</span>
-                  <button type="button" disabled={phase === 'saving'} className={`inline-flex min-h-11 items-center rounded-lg bg-[#A6314F] px-4 text-sm font-semibold text-white disabled:opacity-50 ${focusRing}`} onClick={() => void send('reject')}>
+                  <span className="text-sm font-semibold text-alphi-danger">¿Rechazar el estudio? No se guarda ningún valor.</span>
+                  <button type="button" disabled={phase === 'saving'} className={`inline-flex min-h-11 items-center rounded-lg bg-alphi-danger px-4 text-sm font-semibold text-alphi-onaccent disabled:opacity-50 ${focusRing}`} onClick={() => void send('reject')}>
                     Sí, rechazar
                   </button>
-                  <button type="button" className={`inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-semibold text-os-ink ${focusRing}`} onClick={() => setConfirmingReject(false)}>
+                  <button type="button" className={`inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-semibold text-alphi-ink ${focusRing}`} onClick={() => setConfirmingReject(false)}>
                     Cancelar
                   </button>
                 </div>
               ) : (
-                <button type="button" disabled={phase === 'saving'} className={`inline-flex min-h-11 items-center rounded-lg border-[1.5px] border-[#A6314F] bg-white px-4 text-sm font-semibold text-[#8C1D3A] disabled:opacity-50 ${focusRing}`} onClick={() => setConfirmingReject(true)}>
+                <button type="button" disabled={phase === 'saving'} className={`inline-flex min-h-11 items-center rounded-lg border-[1.5px] border-alphi-danger bg-alphi-surface px-4 text-sm font-semibold text-alphi-danger disabled:opacity-50 ${focusRing}`} onClick={() => setConfirmingReject(true)}>
                   Rechazar estudio
                 </button>
               )}
               <div className="flex flex-col items-end gap-2">
-                <div className="flex max-w-sm flex-col items-end gap-1 text-sm text-os-ink">
+                <div className="flex max-w-sm flex-col items-end gap-1 text-sm text-alphi-ink">
                   <label className="flex items-center gap-2">
                     <span className="font-semibold">Fecha de la muestra</span>
                     <input
@@ -492,27 +492,27 @@ export function LabReviewClient({ studyId, subjectId, reportId, subjectCode, stu
                       disabled={phase === 'saving' || sampleDate.unknown}
                       aria-describedby="fecha-muestra-ayuda"
                       aria-invalid={!dateDecision.ok && dateDecision.reason === 'invalid'}
-                      className={`min-h-11 rounded-lg border border-alphi-border bg-white px-2 text-sm text-os-ink disabled:opacity-50 ${focusRing}`}
+                      className={`min-h-11 rounded-lg border border-alphi-line bg-alphi-surface px-2 text-sm text-alphi-ink disabled:opacity-50 ${focusRing}`}
                       onChange={(event) => setSampleDate((current) => ({ ...current, value: event.target.value }))}
                     />
                   </label>
                   <label className="flex cursor-pointer items-start gap-2">
                     <input
                       type="checkbox"
-                      className={`mt-0.5 h-5 w-5 shrink-0 accent-os-accent ${focusRing}`}
+                      className={`mt-0.5 h-5 w-5 shrink-0 accent-alphi-accent ${focusRing}`}
                       checked={sampleDate.unknown}
                       disabled={phase === 'saving'}
                       onChange={(event) => setSampleDate((current) => ({ ...current, unknown: event.target.checked }))}
                     />
                     <span>El informe no trae la fecha de la muestra.</span>
                   </label>
-                  <p id="fecha-muestra-ayuda" className="text-right text-xs text-os-subtle">
+                  <p id="fecha-muestra-ayuda" className="text-right text-xs text-alphi-inkmuted">
                     {sampleDateHelp(sampleDate)}
                   </p>
                 </div>
                 {fromImage ? (
-                  <label className="flex max-w-sm cursor-pointer items-start gap-2 text-sm text-os-ink">
-                    <input type="checkbox" className={`mt-0.5 h-5 w-5 shrink-0 accent-os-accent ${focusRing}`} checked={compared} disabled={phase === 'saving'} onChange={(event) => setCompared(event.target.checked)} />
+                  <label className="flex max-w-sm cursor-pointer items-start gap-2 text-sm text-alphi-ink">
+                    <input type="checkbox" className={`mt-0.5 h-5 w-5 shrink-0 accent-alphi-accent ${focusRing}`} checked={compared} disabled={phase === 'saving'} onChange={(event) => setCompared(event.target.checked)} />
                     <span>Comparé cada valor con la imagen del informe.</span>
                   </label>
                 ) : null}
@@ -520,12 +520,12 @@ export function LabReviewClient({ studyId, subjectId, reportId, subjectCode, stu
                   type="button"
                   disabled={!canConfirm || phase === 'saving'}
                   aria-describedby="confirmar-ayuda"
-                  className={`inline-flex min-h-11 items-center rounded-lg bg-os-accent px-5 text-sm font-semibold text-white hover:bg-os-accentdim disabled:opacity-50 ${focusRing}`}
+                  className={`inline-flex min-h-11 items-center rounded-lg bg-alphi-accent px-5 text-sm font-semibold text-alphi-onaccent hover:bg-alphi-accenthover disabled:opacity-50 ${focusRing}`}
                   onClick={() => void send('confirm')}
                 >
                   {phase === 'saving' ? 'Guardando…' : `Confirmar ${rows.length} ${rows.length === 1 ? 'valor' : 'valores'}`}
                 </button>
-                <p id="confirmar-ayuda" className="text-xs text-os-subtle">
+                <p id="confirmar-ayuda" className="text-xs text-alphi-inkmuted">
                   {pendingDecisions > 0
                     ? `Falta decidir ${pendingDecisions === 1 ? 'un valor' : `${pendingDecisions} valores`}.`
                     : fromImage && !compared && payload !== null

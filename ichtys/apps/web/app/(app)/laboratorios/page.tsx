@@ -82,7 +82,7 @@ export default async function LaboratoriosPage() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[560px] border-collapse text-sm">
               <thead>
-                <tr className="text-left text-xs text-os-subtle">
+                <tr className="text-left text-xs text-alphi-inkmuted">
                   <th scope="col" className="px-3 py-2 font-semibold">Sujeto</th>
                   <th scope="col" className="px-3 py-2 font-semibold">Estudio</th>
                   <th scope="col" className="px-3 py-2 font-semibold">Campos</th>
@@ -92,15 +92,15 @@ export default async function LaboratoriosPage() {
               </thead>
               <tbody>
                 {reports.map((report) => (
-                  <tr key={report.reportId} className="border-t border-alphi-border">
-                    <td className="px-3 py-3 font-semibold text-os-ink">{report.subjectCode}</td>
-                    <td className="px-3 py-3 text-os-ink">{report.studyLabel}</td>
-                    <td className="px-3 py-3 text-os-subtle">{report.rowCount}</td>
-                    <td className="px-3 py-3 text-os-subtle">{sinceLabel(report.since, now)}</td>
+                  <tr key={report.reportId} className="border-t border-alphi-line">
+                    <td className="px-3 py-3 font-semibold text-alphi-ink">{report.subjectCode}</td>
+                    <td className="px-3 py-3 text-alphi-ink">{report.studyLabel}</td>
+                    <td className="px-3 py-3 text-alphi-inkmuted">{report.rowCount}</td>
+                    <td className="px-3 py-3 text-alphi-inkmuted">{sinceLabel(report.since, now)}</td>
                     <td className="px-3 py-3 text-right">
                       <Link
                         href={`/studies/${report.studyId}/subjects/${report.subjectId}/labs/${report.reportId}`}
-                        className="inline-flex min-h-11 items-center rounded-lg bg-os-accent px-4 text-sm font-semibold text-white hover:bg-os-accentdim focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent"
+                        className="inline-flex min-h-11 items-center rounded-lg bg-alphi-accent px-4 text-sm font-semibold text-alphi-onaccent hover:bg-alphi-accenthover focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus"
                       >
                         Revisar
                       </Link>
@@ -118,12 +118,12 @@ export default async function LaboratoriosPage() {
         subtitle={rows.length === 0 ? undefined : `${rows.length} ${rows.length === 1 ? 'sujeto' : 'sujetos'} con revisión abierta. No se muestran valores en esta lista.`}
       >
         {rows.length === 0 ? (
-          <p className="text-sm text-os-subtle">No hay revisiones abiertas en las fichas de sujetos.</p>
+          <p className="text-sm text-alphi-inkmuted">No hay revisiones abiertas en las fichas de sujetos.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[520px] border-collapse text-sm">
               <thead>
-                <tr className="text-left text-xs text-os-subtle">
+                <tr className="text-left text-xs text-alphi-inkmuted">
                   <th scope="col" className="px-3 py-2 font-semibold">Sujeto</th>
                   <th scope="col" className="px-3 py-2 font-semibold">Estudio</th>
                   <th scope="col" className="px-3 py-2 font-semibold">Espera</th>
@@ -132,14 +132,14 @@ export default async function LaboratoriosPage() {
               </thead>
               <tbody>
                 {rows.map((row) => (
-                  <tr key={row.subjectId} className="border-t border-alphi-border">
-                    <td className="px-3 py-3 font-semibold text-os-ink">{row.subjectCode}</td>
-                    <td className="px-3 py-3 text-os-ink">{row.studyLabel}</td>
-                    <td className="px-3 py-3 text-os-subtle">{sinceLabel(row.since, now)}</td>
+                  <tr key={row.subjectId} className="border-t border-alphi-line">
+                    <td className="px-3 py-3 font-semibold text-alphi-ink">{row.subjectCode}</td>
+                    <td className="px-3 py-3 text-alphi-ink">{row.studyLabel}</td>
+                    <td className="px-3 py-3 text-alphi-inkmuted">{sinceLabel(row.since, now)}</td>
                     <td className="px-3 py-3 text-right">
                       <Link
                         href={`/studies/${row.studyId}/subjects/${row.subjectId}`}
-                        className="inline-flex min-h-11 items-center rounded-lg border-[1.5px] border-os-accent px-4 text-sm font-semibold text-os-accentdim hover:bg-os-tint focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-os-accent"
+                        className="inline-flex min-h-11 items-center rounded-lg border-[1.5px] border-alphi-accent px-4 text-sm font-semibold text-alphi-accent hover:bg-alphi-accenttint focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus"
                       >
                         Revisar
                       </Link>
