@@ -16,6 +16,12 @@ const isPublicRoute = createRouteMatcher([
   '/roi',
   // Cron jobs autentican con CRON_SECRET en el handler, no con Clerk.
   '/api/cron(.*)',
+  // El enlace del teléfono por QR (D26, docs/decisions/telefono-como-microfono-y-consentimiento.md):
+  // el paciente NO tiene cuenta; el token del QR es su única llave y lo autentica cada
+  // handler (busca su hash con bloqueo de fila; ver lib/phone-links/service.ts).
+  '/api/phone-links(.*)',
+  // La pantalla del teléfono que abre el QR (ruta pública /m/[token]).
+  '/m(.*)',
 ])
 
 export default clerkMiddleware(async (auth, req) => {
