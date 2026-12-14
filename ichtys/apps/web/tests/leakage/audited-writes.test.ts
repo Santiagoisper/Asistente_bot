@@ -69,6 +69,7 @@ const MIGRATED = [
   'app/api/studies/[id]/spec/[specId]/route.ts',
   'app/api/studies/[id]/delegations/route.ts',
   'app/api/studies/[id]/delegations/[delegationId]/route.ts',
+  'app/api/studies/[id]/subjects/[subjectId]/attributes/route.ts',
 ] as const
 
 /** Ruta y verbo → por qué sigue pendiente. Hoy no queda ninguna. */

@@ -260,6 +260,13 @@
       "when": 1797379200000,
       "tag": "0036_agenda_assigned_user",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1797465600000,
+      "tag": "0037_subject_attributes",
+      "breakpoints": true
     }
   ]
 }

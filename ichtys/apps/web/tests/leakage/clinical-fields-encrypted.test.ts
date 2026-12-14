@@ -105,6 +105,7 @@ const PLAIN: Record<string, string> = {
   'subject_visits.visit_order': 'posición de la visita en el cronograma, solo para mostrar (0034)',
   'subject_visits.occurred_on': 'día en que se hizo la visita; el mismo dato que ya lleva el turno de la agenda (0034)',
   'subject_visits.recorded_by': 'identificador de quien lo registró (0034)',
+  'subject_attributes.recorded_by': 'identificador de quien cargó el dato, no dato del sujeto (0037)',
 }
 
 /** Lo único que no hace falta anotar: identificadores, fechas con hora y sí/no. */
@@ -129,7 +130,7 @@ const plainColumns = watched.flatMap((table) =>
 describe('leakage — datos de salud cifrados campo por campo (R5)', () => {
   it('mira las tablas con contenido de un sujeto', () => {
     expect(watched.map((table) => table.name).sort()).toEqual(
-      ['agenda_items', 'clinical_evolutions', 'consulta_aprobaciones', 'consulta_evoluciones', 'consulta_revisiones', 'consultas', 'conversations', 'dictation_audios', 'evolution_voids', 'lab_report_images', 'lab_reports', 'messages', 'patient_profiles', 'phone_link_payloads', 'phone_links', 'screening_assessments', 'subject_consents', 'subject_visits', 'subjects', 'unassigned_dictation_audios'].sort(),
+      ['agenda_items', 'clinical_evolutions', 'consulta_aprobaciones', 'consulta_evoluciones', 'consulta_revisiones', 'consultas', 'conversations', 'dictation_audios', 'evolution_voids', 'lab_report_images', 'lab_reports', 'messages', 'patient_profiles', 'phone_link_payloads', 'phone_links', 'screening_assessments', 'subject_attributes', 'subject_consents', 'subject_visits', 'subjects', 'unassigned_dictation_audios'].sort(),
     )
   })
 
