@@ -95,6 +95,8 @@ const PLAIN: Record<string, string> = {
   'agenda_items.status': 'estado del turno, de una lista cerrada',
   'agenda_items.created_by': 'identificador de quien lo agendó',
   'agenda_items.updated_by': 'identificador de quien lo cambió',
+  'agenda_items.assigned_user_id': 'identificador de Clerk del médico que atiende el turno, no dato del sujeto (0036)',
+  'agenda_items.assigned_override_reason': 'motivo de asignar sin delegación vigente, de una lista cerrada (0036)',
   'subject_consents.consent_text_version': 'rótulo de la versión del texto leído, no dato del sujeto (diseño v2)',
   'subject_consents.consent_text_sha256': 'huella sha256 del texto guardado; no permite reconstruirlo (0033)',
   'subject_consents.payload_sha256': 'huella sha256 del paquete cifrado del sobre de transporte; no permite reconstruirlo (0033)',

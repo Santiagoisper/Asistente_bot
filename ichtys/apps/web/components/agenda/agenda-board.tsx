@@ -8,6 +8,8 @@ import { agendaItemKind, type AgendaItemKind, type AgendaItemStatus } from '@ich
 import { KIND_LABELS, STATUS_LABELS, TITLE_SUGGESTIONS } from '../../lib/agenda/agenda-schema'
 import { addDays, dayLabel, isDayKey, isTimeOfDay, shortDayLabel } from '../../lib/agenda/agenda-time'
 import { VisitPicker } from './visit-picker'
+import { agendaOverrideReason } from '@ichtys/db/enums'
+import { assigneeLine, hasVisitDelegation, needsOverrideReason, OVERRIDE_REASON_TEXTS, type DelegationLite } from '../../lib/agenda/assignment'
 import { agendaError, daySummary, subjectOptions, subjectPlaceholder, type AgendaCard, type SubjectLoad } from '../../lib/agenda/agenda-view'
 
 interface StudyChoice {
@@ -15,7 +17,16 @@ interface StudyChoice {
   label: string
 }
 
+interface Doctor {
+  id: string
+  name: string
+}
+
 interface Props {
+  /** Personas de la organización que pueden atender un turno. Vacío: el turno se agenda sin médico. */
+  doctors?: Doctor[]
+  /** Delegaciones vigentes o futuras por estudio; deciden qué médicos aparecen primero y cuándo hay que dar un motivo. */
+  delegations?: Record<string, DelegationLite[]>
   day: string
   today: string
   week: string[]
@@ -39,7 +50,7 @@ const STATUS_CLASS: Record<AgendaItemStatus, string> = {
 }
 
 /** Agenda del sitio: la semana arriba, los turnos del día y el alta de un turno. */
-export function AgendaBoard({ day, today, week, counts, cards, studies, canEdit }: Props) {
+export function AgendaBoard({ doctors = [], delegations = {}, day, today, week, counts, cards, studies, canEdit }: Props) {
   const router = useRouter()
   const formId = useId()
   const [pending, setPending] = useState<string | null>(null)
@@ -61,6 +72,8 @@ export function AgendaBoard({ day, today, week, counts, cards, studies, canEdit 
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
   const [visitRepeated, setVisitRepeated] = useState(false)
+  const [doctorId, setDoctorId] = useState('')
+  const [reason, setReason] = useState('')
 
   useEffect(() => setNewDay(day), [day])
 
@@ -107,7 +120,13 @@ export function AgendaBoard({ day, today, week, counts, cards, studies, canEdit 
     }
   }
 
-  const formProblem = visitRepeated ? 'Esa visita ya se hizo: elegí la que sigue.' : !studyId ? 'Elegí el estudio.' : title.trim().length < 2 ? 'Escribí el nombre del turno.' : !isDayKey(newDay) ? 'Elegí el día.' : !isTimeOfDay(time) ? 'Elegí la hora.' : null
+  const studyDelegations = delegations[studyId] ?? []
+  const withDelegation = kind === 'visit' ? doctors.filter((doctor) => hasVisitDelegation(studyDelegations, doctor.id, newDay)) : doctors
+  const withoutDelegation = kind === 'visit' ? doctors.filter((doctor) => !withDelegation.includes(doctor)) : []
+  const mustGiveReason = needsOverrideReason(kind, studyDelegations, doctorId || null, newDay)
+  const doctorName = (id: string | null) => (id === null ? null : (doctors.find((doctor) => doctor.id === id)?.name ?? 'Persona que ya no está'))
+
+  const formProblem = mustGiveReason && !reason ? 'Elegí el motivo de asignar a alguien sin delegación.' : visitRepeated ? 'Esa visita ya se hizo: elegí la que sigue.' : !studyId ? 'Elegí el estudio.' : title.trim().length < 2 ? 'Escribí el nombre del turno.' : !isDayKey(newDay) ? 'Elegí el día.' : !isTimeOfDay(time) ? 'Elegí la hora.' : null
 
   async function create(event: FormEvent) {
     event.preventDefault()
@@ -118,7 +137,7 @@ export function AgendaBoard({ day, today, week, counts, cards, studies, canEdit 
       const response = await fetch(`/api/studies/${studyId}/agenda`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ subjectId: subjectId || null, title: title.trim(), kind, day: newDay, time, durationMinutes: duration, notes: notes.trim() || null }),
+        body: JSON.stringify({ subjectId: subjectId || null, title: title.trim(), kind, day: newDay, time, durationMinutes: duration, notes: notes.trim() || null, assignedUserId: doctorId || null, overrideReason: mustGiveReason ? reason : null }),
       })
       if (response.status !== 201) {
         const payload: unknown = await response.json().catch(() => null)
@@ -127,6 +146,8 @@ export function AgendaBoard({ day, today, week, counts, cards, studies, canEdit 
       }
       setTitle('')
       setNotes('')
+      setDoctorId('')
+      setReason('')
       setOpen(false)
       if (newDay === day) router.refresh()
       else router.push(`/agenda?dia=${newDay}`)
@@ -262,6 +283,58 @@ export function AgendaBoard({ day, today, week, counts, cards, studies, canEdit 
                 </label>
               </div>
             </div>
+            {doctors.length > 0 ? (
+              <div className="flex flex-col gap-3">
+                <label className="flex flex-col gap-1.5 text-sm font-semibold text-alphi-ink" htmlFor={`${formId}-doctor`}>
+                  Médico (opcional)
+                  <select
+                    id={`${formId}-doctor`}
+                    className={fieldClass}
+                    value={doctorId}
+                    onChange={(event) => {
+                      setDoctorId(event.target.value)
+                      setReason('')
+                    }}
+                  >
+                    <option value="">Sin asignar</option>
+                    {withDelegation.length > 0 ? (
+                      <optgroup label={kind === 'visit' ? 'Con delegación vigente para visitas' : 'Equipo'}>
+                        {withDelegation.map((doctor) => (
+                          <option key={doctor.id} value={doctor.id}>
+                            {doctor.name}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ) : null}
+                    {withoutDelegation.length > 0 ? (
+                      <optgroup label="Sin delegación vigente">
+                        {withoutDelegation.map((doctor) => (
+                          <option key={doctor.id} value={doctor.id}>
+                            {doctor.name}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ) : null}
+                  </select>
+                </label>
+                {mustGiveReason ? (
+                  <div role="alert" className="b-alert b-alert-warning flex flex-col gap-2 px-4 py-3 text-sm">
+                    <p>Esta persona no tiene delegación vigente para visitas en este estudio el día elegido. Podés agendarla igual, pero tiene que quedar el motivo.</p>
+                    <label className="flex flex-col gap-1.5 font-semibold text-alphi-ink" htmlFor={`${formId}-reason`}>
+                      Motivo
+                      <select id={`${formId}-reason`} className={fieldClass} value={reason} onChange={(event) => setReason(event.target.value)}>
+                        <option value="">Elegí el motivo</option>
+                        {agendaOverrideReason.map((option) => (
+                          <option key={option} value={option}>
+                            {OVERRIDE_REASON_TEXTS[option]}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
             {kind === 'visit' && subjectId ? <VisitPicker studyId={studyId} subjectId={subjectId} title={title} onPick={setTitle} onRepeated={setVisitRepeated} /> : null}
             <label className="flex flex-col gap-1.5 text-sm font-semibold text-alphi-ink" htmlFor={`${formId}-notes`}>
               Notas (opcional)
@@ -307,6 +380,7 @@ export function AgendaBoard({ day, today, week, counts, cards, studies, canEdit 
                       <p className="text-sm text-alphi-inkmuted">
                         {[card.subjectCode, card.studyLabel, KIND_LABELS[card.kind], card.durationMinutes < 60 ? `${card.durationMinutes} min` : `${card.durationMinutes / 60} h`].filter(Boolean).join(' · ')}
                       </p>
+                      {assigneeLine(doctorName(card.assignedUserId), card.assignedOverrideReason) ? <p className="text-sm text-alphi-inkmuted">{assigneeLine(doctorName(card.assignedUserId), card.assignedOverrideReason)}</p> : null}
                       {card.notes ? <p className="mt-1 whitespace-pre-wrap text-sm text-alphi-ink">{card.notes}</p> : null}
                     </div>
                   </div>

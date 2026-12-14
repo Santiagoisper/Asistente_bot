@@ -221,6 +221,10 @@ export type AgendaItemKind = (typeof agendaItemKind)[number]
 export const agendaItemStatus = ['scheduled', 'done', 'cancelled', 'no_show'] as const
 export type AgendaItemStatus = (typeof agendaItemStatus)[number]
 
+/** Por qué un turno se asigna a alguien sin delegación vigente para visitas (0036). Lista cerrada: sin texto libre. */
+export const agendaOverrideReason = ['sin_delegacion_cargada', 'urgencia', 'cobertura_temporal'] as const
+export type AgendaOverrideReason = (typeof agendaOverrideReason)[number]
+
 /** Módulo del OS (Queries, Viáticos, Operación) o conector a un sistema de destino. */
 export const integrationCategory = ['module', 'connector'] as const
 export type IntegrationCategory = (typeof integrationCategory)[number]

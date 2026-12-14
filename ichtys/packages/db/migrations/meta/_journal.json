@@ -253,6 +253,13 @@
       "when": 1797292800000,
       "tag": "0035_study_delegations",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797379200000,
+      "tag": "0036_agenda_assigned_user",
+      "breakpoints": true
     }
   ]
 }

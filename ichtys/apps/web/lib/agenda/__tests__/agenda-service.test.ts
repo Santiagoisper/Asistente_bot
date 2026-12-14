@@ -95,6 +95,26 @@ describe('agenda — alta de un turno', () => {
   })
 })
 
+describe('agenda — médico del turno', () => {
+  it('guarda el médico y el motivo si lo hay', async () => {
+    await createAgendaItem({ ...scope, input: { ...input, assignedUserId: 'user_doc', overrideReason: 'urgencia' } })
+    expect(store.items[0]).toMatchObject({ assignedUserId: 'user_doc', assignedOverrideReason: 'urgencia' })
+  })
+
+  it('sin médico, un motivo suelto no se guarda', async () => {
+    await createAgendaItem({ ...scope, input: { ...input, assignedUserId: null, overrideReason: 'urgencia' } })
+    expect(store.items[0]).toMatchObject({ assignedUserId: null, assignedOverrideReason: null })
+    await createAgendaItem({ ...scope, input })
+    expect(store.items[1]).toMatchObject({ assignedUserId: null, assignedOverrideReason: null })
+  })
+
+  it('el listado devuelve el médico y el motivo', async () => {
+    store.items = [{ id: 'i1', organizationId: 'org-1', studyId: 'study-1', subjectId: null, title: null, titleEncrypted: null, kind: 'visit', startsAt: new Date('2026-11-16T12:30:00.000Z'), durationMinutes: 30, status: 'scheduled', notesEncrypted: null, assignedUserId: 'user_doc', assignedOverrideReason: 'cobertura_temporal' }]
+    const [entry] = await listAgenda({ orgId: 'org-1', scope: { kind: 'all' } as never, from: new Date('2026-11-16T00:00:00Z'), to: new Date('2026-11-17T00:00:00Z'), includeSubjects: true })
+    expect(entry).toMatchObject({ assignedUserId: 'user_doc', assignedOverrideReason: 'cobertura_temporal' })
+  })
+})
+
 describe('agenda — cambio de un turno', () => {
   it('cambia el estado y deja quién y cuándo', async () => {
     const updated = await updateAgendaItem({ ...scope, itemId: 'item-1', patch: { status: 'done' } })

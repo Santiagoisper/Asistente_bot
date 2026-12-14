@@ -11,13 +11,16 @@ const mocks = vi.hoisted(() => {
       super(code)
     }
   }
-  return { AccessError: MockAccessError, AgendaError: MockAgendaError, validatePhiStudyAccess: vi.fn(), writeAuditLog: vi.fn(), tx: { transaction: 'tx' }, createAgendaItem: vi.fn(), updateAgendaItem: vi.fn() }
+  return { AccessError: MockAccessError, AgendaError: MockAgendaError, validatePhiStudyAccess: vi.fn(), writeAuditLog: vi.fn(), tx: { transaction: 'tx' }, createAgendaItem: vi.fn(), updateAgendaItem: vi.fn(), clerkAuth: vi.fn(), findOrgMember: vi.fn(), listDelegations: vi.fn() }
 })
 
 vi.mock('@ichtys/auth', () => ({
   validatePhiStudyAccess: mocks.validatePhiStudyAccess,
   handleApiError: (err: unknown) => (err instanceof mocks.AccessError ? new Response('denied', { status: err.status }) : new Response('error', { status: 500 })),
 }))
+vi.mock('@clerk/nextjs/server', () => ({ auth: mocks.clerkAuth }))
+vi.mock('../../../../../../lib/access/org-members', () => ({ findOrgMember: mocks.findOrgMember }))
+vi.mock('../../../../../../lib/access/delegation-service', () => ({ listDelegations: mocks.listDelegations }))
 vi.mock('../../../../../../lib/chat/persistence', () => ({ writeAuditLog: mocks.writeAuditLog }))
 // La escritura y su auditoría van juntas (R3). Acá se simula el envoltorio: corre
 // la escritura con la transacción y, solo si salió bien, asienta la auditoría.
@@ -51,6 +54,9 @@ beforeEach(() => {
   mocks.validatePhiStudyAccess.mockResolvedValue({ userId: 'user_1', orgId: 'org-1', study: { id: STUDY } })
   mocks.createAgendaItem.mockResolvedValue({ id: ITEM })
   mocks.updateAgendaItem.mockResolvedValue({ id: ITEM, status: 'done' })
+  mocks.clerkAuth.mockResolvedValue({ orgId: 'org_clerk_1' })
+  mocks.findOrgMember.mockResolvedValue({ userId: 'user_doc', name: 'Dra. Ana', identifier: null, role: 'viewer' })
+  mocks.listDelegations.mockResolvedValue([])
 })
 afterEach(() => {
   if (savedEnv.vercel === undefined) delete process.env.VERCEL_ENV
@@ -96,6 +102,70 @@ describe('POST agenda — agendar un turno', () => {
     expect(res.status).toBe(400)
     expect(await res.json()).toEqual({ error: 'subject_mismatch' })
     expect(mocks.writeAuditLog).not.toHaveBeenCalled()
+  })
+})
+
+describe('POST agenda — médico del turno', () => {
+  const doc = { ...body, assignedUserId: 'user_doc' }
+  const delegation = { userId: 'user_doc', tasks: ['visitas'], validFrom: '2026-01-01', validUntil: null }
+
+  it('sin médico no consulta a la organización ni las delegaciones', async () => {
+    expect((await create(request('POST', body), ctx)).status).toBe(201)
+    expect(mocks.findOrgMember).not.toHaveBeenCalled()
+    expect(mocks.listDelegations).not.toHaveBeenCalled()
+    expect(mocks.createAgendaItem).toHaveBeenCalledWith(expect.objectContaining({ input: expect.objectContaining({ assignedUserId: null, overrideReason: null }) }))
+  })
+
+  it('un médico que no es de la organización: 404 not_a_member y no se crea nada', async () => {
+    mocks.findOrgMember.mockResolvedValue(null)
+    const res = await create(request('POST', doc), ctx)
+    expect(res.status).toBe(404)
+    expect(await res.json()).toEqual({ error: 'not_a_member' })
+    expect(mocks.findOrgMember).toHaveBeenCalledWith('org_clerk_1', 'user_doc')
+    expect(mocks.createAgendaItem).not.toHaveBeenCalled()
+  })
+
+  it('sin delegación vigente para visitas pide el motivo: 409 y no se crea nada', async () => {
+    const res = await create(request('POST', doc), ctx)
+    expect(res.status).toBe(409)
+    expect(await res.json()).toEqual({ error: 'needs_override_reason' })
+    expect(mocks.listDelegations).toHaveBeenCalledWith({ orgId: 'org-1', studyId: STUDY }, '2026-11-16')
+    expect(mocks.createAgendaItem).not.toHaveBeenCalled()
+  })
+
+  it('sin delegación pero con motivo: se crea con el motivo y queda en la auditoría', async () => {
+    const res = await create(request('POST', { ...doc, overrideReason: 'urgencia' }), ctx)
+    expect(res.status).toBe(201)
+    expect(mocks.createAgendaItem).toHaveBeenCalledWith(expect.objectContaining({ input: expect.objectContaining({ assignedUserId: 'user_doc', overrideReason: 'urgencia' }) }))
+    expect(JSON.stringify(mocks.writeAuditLog.mock.calls[0]?.[0])).toContain('urgencia')
+  })
+
+  it('con delegación vigente ese día no hace falta motivo y uno mandado de más se descarta', async () => {
+    mocks.listDelegations.mockResolvedValue([delegation])
+    const res = await create(request('POST', { ...doc, overrideReason: 'urgencia' }), ctx)
+    expect(res.status).toBe(201)
+    expect(mocks.createAgendaItem).toHaveBeenCalledWith(expect.objectContaining({ input: expect.objectContaining({ assignedUserId: 'user_doc', overrideReason: null }) }))
+  })
+
+  it('la delegación se mide el día del turno, no hoy', async () => {
+    mocks.listDelegations.mockResolvedValue([{ ...delegation, validUntil: '2026-11-15' }])
+    expect((await create(request('POST', doc), ctx)).status).toBe(409)
+  })
+
+  it('un llamado o una extracción no piden delegación', async () => {
+    const res = await create(request('POST', { ...doc, kind: 'call', subjectId: null }), ctx)
+    expect(res.status).toBe(201)
+  })
+
+  it('un motivo fuera de la lista cerrada: 400', async () => {
+    expect((await create(request('POST', { ...doc, overrideReason: 'porque sí' }), ctx)).status).toBe(400)
+    expect(mocks.createAgendaItem).not.toHaveBeenCalled()
+  })
+
+  it('sin organización en la sesión: 401', async () => {
+    mocks.clerkAuth.mockResolvedValue({ orgId: null })
+    expect((await create(request('POST', doc), ctx)).status).toBe(401)
+    expect(mocks.createAgendaItem).not.toHaveBeenCalled()
   })
 })
 

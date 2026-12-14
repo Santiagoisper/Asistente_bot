@@ -1,5 +1,6 @@
 import { studyScopeFilter, type StudyScope } from '@ichtys/auth/study-scope'
 import { agendaItems, and, asc, db, eq, gte, inArray, lt, studies, subjects, type AgendaItemKind, type AgendaItemStatus } from '@ichtys/db'
+import type { AgendaOverrideReason } from '@ichtys/db/enums'
 import { decryptClinicalContent, encryptClinicalContent } from '../subjects/phi-fields'
 import type { CreateAgendaItemInput, UpdateAgendaItemInput } from './agenda-schema'
 import { dayRange, zonedToUtc } from './agenda-time'
@@ -33,6 +34,9 @@ export interface AgendaEntry {
   durationMinutes: number
   status: AgendaItemStatus
   notes: string | null
+  /** Médico que atiende el turno (identificador de Clerk); null si no tiene. */
+  assignedUserId: string | null
+  assignedOverrideReason: AgendaOverrideReason | null
 }
 
 /**
@@ -51,6 +55,8 @@ export async function createAgendaItem(params: { executor: DbExecutor; orgId: st
       .limit(1)
     if (!subject) throw new AgendaError('subject_mismatch')
   }
+  // Sin médico no hay motivo que guardar: la columna lo exige también en la base.
+  const assignedUserId = input.assignedUserId ?? null
   const [created] = await executor
     .insert(agendaItems)
     .values({
@@ -63,6 +69,8 @@ export async function createAgendaItem(params: { executor: DbExecutor; orgId: st
       startsAt: zonedToUtc(input.day, input.time, params.timeZone),
       durationMinutes: input.durationMinutes,
       notesEncrypted: input.notes === null ? null : encryptClinicalContent(input.notes),
+      assignedUserId,
+      assignedOverrideReason: assignedUserId === null ? null : (input.overrideReason ?? null),
       createdBy: params.userId,
     })
     .returning({ id: agendaItems.id })
@@ -162,6 +170,8 @@ export async function listAgenda(params: { orgId: string; scope: StudyScope; fro
     durationMinutes: row.durationMinutes,
     status: row.status,
     notes: params.includeSubjects ? safeNotes(row.notesEncrypted) : null,
+    assignedUserId: row.assignedUserId,
+    assignedOverrideReason: row.assignedOverrideReason,
   }))
 }
 

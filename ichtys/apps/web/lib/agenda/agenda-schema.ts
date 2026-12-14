@@ -1,4 +1,4 @@
-import { agendaItemKind, agendaItemStatus, type AgendaItemKind, type AgendaItemStatus } from '@ichtys/db/enums'
+import { agendaItemKind, agendaItemStatus, agendaOverrideReason, type AgendaItemKind, type AgendaItemStatus } from '@ichtys/db/enums'
 import { z } from 'zod'
 import { isDayKey, isTimeOfDay } from './agenda-time'
 
@@ -39,6 +39,10 @@ export const createAgendaItemSchema = z
     time,
     durationMinutes: duration,
     notes,
+    /** Médico que atiende el turno; opcional. Tiene que ser de la organización (lo comprueba la ruta). */
+    assignedUserId: z.string().trim().min(1).max(100).nullable().optional(),
+    /** Solo si se asigna a alguien sin delegación vigente para visitas (decisión D2). */
+    overrideReason: z.enum(agendaOverrideReason).nullable().optional(),
   })
   .strict()
 export type CreateAgendaItemInput = z.infer<typeof createAgendaItemSchema>
