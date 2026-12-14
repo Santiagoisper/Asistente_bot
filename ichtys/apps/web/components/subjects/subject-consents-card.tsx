@@ -81,7 +81,7 @@ function ConsentStrokeDrawing({ strokes, canvas }: { strokes: SubjectConsentView
     <canvas
       ref={ref}
       aria-label="Trazo registrado en la pantalla del teléfono"
-      className="h-auto w-[260px] max-w-full rounded border border-alphi-border bg-white pointer-events-none select-none"
+      className="h-auto w-[260px] max-w-full rounded border border-alphi-line bg-alphi-surface pointer-events-none select-none"
     />
   )
 }
@@ -93,26 +93,26 @@ function ConsentEntry({ consent, timeZone }: { consent: SubjectConsentView; time
   // La hora que vale es la del servidor; la del teléfono solo si difiere (diseño v2).
   const showsPhoneTime = Number.isFinite(recorded) && Number.isFinite(received) && Math.abs(received - recorded) >= 1000
   return (
-    <li className="space-y-2 rounded border border-alphi-border bg-white p-3">
+    <li className="space-y-2 rounded border border-alphi-line bg-alphi-surface p-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <span className="text-sm font-semibold text-slate-800">{formatDateTime(consent.receivedAt, timeZone)}</span>
-        <span className="text-xs text-alphi-muted">
+        <span className="text-sm font-semibold text-alphi-ink">{formatDateTime(consent.receivedAt, timeZone)}</span>
+        <span className="text-xs text-alphi-inkmuted">
           Versión {consent.version} · huella {consent.textSha256.slice(0, 12)}…
         </span>
       </div>
       {showsPhoneTime ? (
-        <p className="text-xs text-alphi-muted">Hora del teléfono al registrar: {formatDateTime(consent.recordedAt, timeZone)}</p>
+        <p className="text-xs text-alphi-inkmuted">Hora del teléfono al registrar: {formatDateTime(consent.recordedAt, timeZone)}</p>
       ) : null}
       <ConsentStrokeDrawing strokes={consent.strokes} canvas={consent.canvas} />
       <button
         type="button"
         onClick={() => setShowText((value) => !value)}
-        className="text-sm font-medium text-alphi-teal underline underline-offset-2"
+        className="text-sm font-medium text-alphi-accent underline underline-offset-2"
         aria-expanded={showText}
       >
         {showText ? 'Ocultar texto leído' : 'Ver texto leído'}
       </button>
-      {showText ? <p className="whitespace-pre-line rounded bg-alphi-slate/20 p-2 text-sm text-slate-700">{consent.text}</p> : null}
+      {showText ? <p className="whitespace-pre-line rounded bg-alphi-band p-2 text-sm text-alphi-ink">{consent.text}</p> : null}
     </li>
   )
 }
@@ -199,58 +199,58 @@ export function SubjectConsentsCard({ studyId, subjectId, timeZone }: SubjectCon
   }, [session, studyId, subjectId])
 
   return (
-    <section className="space-y-3 rounded-lg border border-alphi-border bg-white p-4" aria-label="Constancias de lectura y conformidad">
+    <section className="space-y-3 rounded-lg border border-alphi-line bg-alphi-surface p-4" aria-label="Constancias de lectura y conformidad">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="text-sm font-bold uppercase tracking-wide text-alphi-muted">Constancia de lectura y conformidad</h3>
+        <h3 className="text-b-section uppercase tracking-wide text-alphi-inkmuted">Constancia de lectura y conformidad</h3>
         {session?.phase === 'waiting' ? (
-          <button type="button" onClick={close} className="alphi-btn-secondary">
+          <button type="button" onClick={close} className="b-btn b-btn-s b-btn-secondary">
             Cerrar
           </button>
         ) : (
-          <button type="button" onClick={() => void start()} className="alphi-btn-secondary" disabled={session?.phase === 'creating'}>
+          <button type="button" onClick={() => void start()} className="b-btn b-btn-s b-btn-secondary" disabled={session?.phase === 'creating'}>
             {session?.phase === 'creating' ? 'Generando código…' : 'Consentimiento por teléfono'}
           </button>
         )}
       </div>
 
       {session?.phase === 'waiting' && session.link ? (
-        <div className="space-y-2 rounded border border-alphi-border bg-alphi-slate/20 p-3">
-          <p className="text-sm font-medium text-slate-700">
+        <div className="space-y-2 rounded border border-alphi-line bg-alphi-band p-3">
+          <p className="text-sm font-medium text-alphi-ink">
             Esperando el teléfono… vence en {formatCountdown(countdown)}
           </p>
           <PhoneQrCode value={session.link.qrUrl} size={180} label="Código QR para la constancia por teléfono" />
         </div>
       ) : null}
       {session?.phase === 'received' ? (
-        <div className="space-y-2 rounded border border-alphi-teal bg-alphi-slate/20 p-3">
-          <p className="text-sm font-semibold text-alphi-teal" role="status">
+        <div className="space-y-2 rounded border border-alphi-accent bg-alphi-band p-3">
+          <p className="text-sm font-semibold text-alphi-accent" role="status">
             Recibida. Ya queda guardada.
           </p>
-          <button type="button" onClick={() => setSession(null)} className="alphi-btn-secondary">
+          <button type="button" onClick={() => setSession(null)} className="b-btn b-btn-s b-btn-secondary">
             Listo
           </button>
         </div>
       ) : null}
       {session?.phase === 'error' ? (
-        <div className="space-y-2 rounded border border-alphi-border bg-alphi-slate/20 p-3">
-          <p className="text-sm font-medium text-alphi-rose" role="alert">{session.error}</p>
-          <button type="button" onClick={() => setSession(null)} className="alphi-btn-secondary">
+        <div className="space-y-2 rounded border border-alphi-line bg-alphi-band p-3">
+          <p className="text-sm font-medium text-alphi-danger" role="alert">{session.error}</p>
+          <button type="button" onClick={() => setSession(null)} className="b-btn b-btn-s b-btn-secondary">
             Cerrar
           </button>
         </div>
       ) : null}
       {session?.phase === 'expired' ? (
-        <div className="space-y-2 rounded border border-alphi-border bg-alphi-slate/20 p-3">
-          <p className="text-sm font-medium text-slate-700">El código venció sin recibir la constancia.</p>
-          <button type="button" onClick={() => setSession(null)} className="alphi-btn-secondary">
+        <div className="space-y-2 rounded border border-alphi-line bg-alphi-band p-3">
+          <p className="text-sm font-medium text-alphi-ink">El código venció sin recibir la constancia.</p>
+          <button type="button" onClick={() => setSession(null)} className="b-btn b-btn-s b-btn-secondary">
             Cerrar
           </button>
         </div>
       ) : null}
 
-      {listError ? <p className="text-sm text-alphi-rose" role="alert">{listError}</p> : null}
-      {consents === null && !listError ? <p className="text-sm text-alphi-muted">Cargando…</p> : null}
-      {consents !== null && consents.length === 0 ? <p className="text-sm text-alphi-muted">Sin constancia registrada.</p> : null}
+      {listError ? <p className="text-sm text-alphi-danger" role="alert">{listError}</p> : null}
+      {consents === null && !listError ? <p className="text-sm text-alphi-inkmuted">Cargando…</p> : null}
+      {consents !== null && consents.length === 0 ? <p className="text-sm text-alphi-inkmuted">Sin constancia registrada.</p> : null}
       {consents !== null && consents.length > 0 ? (
         <ul className="space-y-3">
           {consents.map((consent) => (
@@ -258,7 +258,7 @@ export function SubjectConsentsCard({ studyId, subjectId, timeZone }: SubjectCon
           ))}
         </ul>
       ) : null}
-      <p className="text-xs text-alphi-muted">{CONSENTS_LEGEND}</p>
+      <p className="text-xs text-alphi-inkmuted">{CONSENTS_LEGEND}</p>
     </section>
   )
 }
