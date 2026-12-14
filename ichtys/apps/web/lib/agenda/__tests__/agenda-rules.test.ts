@@ -4,7 +4,7 @@ import { agendaError, countByDay, daySummary, toAgendaCard, type AgendaCard } fr
 
 const SUBJECT = '22222222-2222-4222-8222-222222222222'
 const valid = { subjectId: SUBJECT, title: 'Visita 3', kind: 'visit', day: '2026-11-16', time: '09:30', durationMinutes: 30, notes: null }
-const card = (patch: Partial<AgendaCard>): AgendaCard => ({ id: 'a', studyId: 's', studyLabel: 'PROTO-2', subjectCode: '001-001', title: 'Visita 3', kind: 'visit', day: '2026-11-16', time: '09:30', durationMinutes: 30, status: 'scheduled', notes: null, ...patch })
+const card = (patch: Partial<AgendaCard>): AgendaCard => ({ id: 'a', studyId: 's', studyLabel: 'PROTO-2', subjectCode: '001-001', title: 'Visita 3', kind: 'visit', day: '2026-11-16', time: '09:30', durationMinutes: 30, status: 'scheduled', notes: null, assignedUserId: null, assignedOverrideReason: null, ...patch })
 
 describe('turno nuevo — qué se acepta', () => {
   it('acepta un turno con sujeto y uno sin sujeto', () => {
@@ -51,7 +51,7 @@ describe('cambio de un turno — qué se acepta', () => {
 
 describe('vista de la agenda', () => {
   it('muestra el turno en el día y la hora del sitio', () => {
-    const entry = { id: 'a', studyId: 's', studyLabel: 'PROTO-2', subjectId: 'x', subjectCode: '001-001', title: 'Visita 3', kind: 'visit' as const, startsAt: new Date('2026-11-17T02:30:00.000Z'), durationMinutes: 30, status: 'scheduled' as const, notes: null }
+    const entry = { id: 'a', studyId: 's', studyLabel: 'PROTO-2', subjectId: 'x', subjectCode: '001-001', title: 'Visita 3', kind: 'visit' as const, startsAt: new Date('2026-11-17T02:30:00.000Z'), durationMinutes: 30, status: 'scheduled' as const, notes: null, assignedUserId: null, assignedOverrideReason: null }
     expect(toAgendaCard(entry, 'America/Argentina/Buenos_Aires')).toMatchObject({ day: '2026-11-16', time: '23:30' })
   })
 

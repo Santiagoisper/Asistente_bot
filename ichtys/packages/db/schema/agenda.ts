@@ -1,5 +1,5 @@
 import { index, integer, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core'
-import { agendaItemKind, agendaItemStatus } from './enums'
+import { agendaItemKind, agendaItemStatus, agendaOverrideReason } from './enums'
 import { organizations } from './organizations'
 import { studies } from './studies'
 import { subjects } from './subjects'
@@ -30,6 +30,10 @@ export const agendaItems = pgTable(
     durationMinutes: integer('duration_minutes').notNull().default(30),
     status: text('status', { enum: agendaItemStatus }).notNull().default('scheduled'),
     notesEncrypted: text('notes_encrypted'),
+    /** Quién atiende el turno (identificador de Clerk). Null: turno sin médico asignado (0036). */
+    assignedUserId: text('assigned_user_id'),
+    /** Solo si se asignó a alguien sin delegación vigente para visitas: el motivo, de una lista cerrada. */
+    assignedOverrideReason: text('assigned_override_reason', { enum: agendaOverrideReason }),
     createdBy: text('created_by').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedBy: text('updated_by'),
@@ -38,6 +42,7 @@ export const agendaItems = pgTable(
   (table) => ({
     orgStartIdx: index('agenda_items_org_start_idx').on(table.organizationId, table.startsAt),
     subjectStartIdx: index('agenda_items_subject_start_idx').on(table.subjectId, table.startsAt),
+    assignedIdx: index('agenda_items_assigned_idx').on(table.organizationId, table.studyId, table.assignedUserId, table.startsAt),
   }),
 )
 

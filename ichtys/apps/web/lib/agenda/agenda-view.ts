@@ -1,5 +1,6 @@
-import type { AgendaItemKind, AgendaItemStatus } from '@ichtys/db/enums'
+import type { AgendaItemKind, AgendaItemStatus, AgendaOverrideReason } from '@ichtys/db/enums'
 import type { AgendaEntry } from './agenda-service'
+import { ASSIGNMENT_ERROR_TEXTS } from './assignment'
 import { dayKeyInZone, timeInZone } from './agenda-time'
 
 /** Turno listo para mostrar: sin fechas crudas, con la hora del sitio. */
@@ -15,6 +16,8 @@ export interface AgendaCard {
   durationMinutes: number
   status: AgendaItemStatus
   notes: string | null
+  assignedUserId: string | null
+  assignedOverrideReason: AgendaOverrideReason | null
 }
 
 export function toAgendaCard(entry: AgendaEntry, timeZone: string): AgendaCard {
@@ -30,6 +33,8 @@ export function toAgendaCard(entry: AgendaEntry, timeZone: string): AgendaCard {
     durationMinutes: entry.durationMinutes,
     status: entry.status,
     notes: entry.notes,
+    assignedUserId: entry.assignedUserId,
+    assignedOverrideReason: entry.assignedOverrideReason,
   }
 }
 
@@ -64,6 +69,7 @@ export function daySummary(cards: AgendaCard[]): string {
 /** Mensaje para una respuesta fallida al guardar un turno. */
 export function agendaError(status: number, code: unknown): string {
   if (code === 'subject_mismatch') return 'Ese sujeto no pertenece al estudio elegido.'
+  if (code === 'not_a_member' || code === 'needs_override_reason') return ASSIGNMENT_ERROR_TEXTS[code]
   if (status === 400) return 'Revisá el nombre del turno, el día y la hora.'
   if (status === 401 || status === 403) return 'Tu rol no puede agendar turnos en este estudio.'
   if (status === 404) return 'Ese turno ya no existe. Recargá la página.'

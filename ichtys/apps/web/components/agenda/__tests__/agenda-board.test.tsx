@@ -51,6 +51,8 @@ const card = (over: Partial<AgendaCard> = {}): AgendaCard => ({
   durationMinutes: 30,
   status: 'scheduled',
   notes: null,
+  assignedUserId: null,
+  assignedOverrideReason: null,
   ...over,
 })
 const week = ['2026-11-16', '2026-11-17', '2026-11-18', '2026-11-19', '2026-11-20', '2026-11-21', '2026-11-22']
@@ -155,3 +157,106 @@ describe('AgendaBoard', () => {
     expect(button('Reintentar') ?? [...container.querySelectorAll('button')].find((b) => /intent/i.test(b.textContent ?? ''))).toBeTruthy()
   })
 })
+
+describe('agenda — médico del turno', () => {
+  const doctors = [
+    { id: 'u-ana', name: 'Ana Gómez' },
+    { id: 'u-beto', name: 'Beto Ruiz' },
+  ]
+  const delegations = { 'st-1': [{ userId: 'u-ana', tasks: ['visitas' as const], validFrom: '2026-01-01', validUntil: null }] }
+  const open = async () => {
+    await click([...container.querySelectorAll('button')].find((b) => b.textContent?.includes('Agendar')))
+  }
+  const select = (suffix: string) => [...container.querySelectorAll<HTMLSelectElement>('form select')].find((el) => el.id.endsWith(suffix))
+  const fillTitle = async () => {
+    const title = [...container.querySelectorAll<HTMLInputElement>('form input')].find((i) => i.id.endsWith('-title'))!
+    await setValue(title, 'Visita 3')
+  }
+  const submit = async () => {
+    await act(async () => container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })))
+    await flush()
+  }
+  const okFetch = () =>
+    fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
+      if (url.endsWith('/subjects')) return json(200, [])
+      if (init?.method === 'POST') return json(201, { id: 'ag-new' })
+      return json(404, {})
+    })
+
+  it('sin personas cargadas no muestra el campo de médico', async () => {
+    okFetch()
+    await render()
+    await open()
+    expect(select('-doctor')).toBeUndefined()
+  })
+
+  it('separa a quien tiene delegación vigente para visitas de quien no', async () => {
+    okFetch()
+    await render({ doctors, delegations })
+    await open()
+    const groups = [...select('-doctor')!.querySelectorAll('optgroup')]
+    expect(groups.map((g) => g.label)).toEqual(['Con delegación vigente para visitas', 'Sin delegación vigente'])
+    expect([...groups[0]!.querySelectorAll('option')].map((o) => o.textContent)).toEqual(['Ana Gómez'])
+    expect([...groups[1]!.querySelectorAll('option')].map((o) => o.textContent)).toEqual(['Beto Ruiz'])
+  })
+
+  it('con delegación vigente no pide motivo y manda el médico', async () => {
+    okFetch()
+    await render({ doctors, delegations })
+    await open()
+    await fillTitle()
+    await setValue(select('-doctor')!, 'u-ana')
+    expect(select('-reason')).toBeUndefined()
+    await submit()
+    const post = fetchMock.mock.calls.find((c) => c[1]?.method === 'POST')!
+    expect(JSON.parse(post[1].body)).toMatchObject({ assignedUserId: 'u-ana', overrideReason: null })
+  })
+
+  it('sin delegación vigente avisa, pide el motivo y no deja guardar sin elegirlo', async () => {
+    okFetch()
+    await render({ doctors, delegations })
+    await open()
+    await fillTitle()
+    await setValue(select('-doctor')!, 'u-beto')
+    expect(text()).toContain('no tiene delegación vigente para visitas')
+    expect(text()).toContain('Elegí el motivo de asignar a alguien sin delegación.')
+    const save = button('Guardar turno') as HTMLButtonElement
+    expect(save.disabled).toBe(true)
+    await setValue(select('-reason')!, 'urgencia')
+    expect((button('Guardar turno') as HTMLButtonElement).disabled).toBe(false)
+    await submit()
+    const post = fetchMock.mock.calls.find((c) => c[1]?.method === 'POST')!
+    expect(JSON.parse(post[1].body)).toMatchObject({ assignedUserId: 'u-beto', overrideReason: 'urgencia' })
+  })
+
+  it('un llamado no pide delegación: cualquiera del equipo, sin motivo', async () => {
+    okFetch()
+    await render({ doctors, delegations })
+    await open()
+    await setValue(select('-kind')!, 'call')
+    await fillTitle()
+    await setValue(select('-doctor')!, 'u-beto')
+    expect(select('-reason')).toBeUndefined()
+    await submit()
+    const post = fetchMock.mock.calls.find((c) => c[1]?.method === 'POST')!
+    expect(JSON.parse(post[1].body)).toMatchObject({ assignedUserId: 'u-beto', overrideReason: null })
+  })
+
+  it('muestra el médico en el turno y, si se asignó sin delegación, el motivo', async () => {
+    await render({ doctors, cards: [card({ assignedUserId: 'u-ana' }), card({ id: 'ag-2', assignedUserId: 'u-beto', assignedOverrideReason: 'cobertura_temporal' }), card({ id: 'ag-3', assignedUserId: 'u-ya-no' })] })
+    expect(text()).toContain('Médico: Ana Gómez')
+    expect(text()).toContain('Médico: Beto Ruiz (sin delegación vigente: cobertura temporal de otra persona)')
+    expect(text()).toContain('Médico: Persona que ya no está')
+  })
+
+  it('si el servidor pide el motivo o la persona ya no está, lo explica', async () => {
+    fetchMock.mockImplementation(async (url: string, init?: RequestInit) => (url.endsWith('/subjects') ? json(200, []) : init?.method === 'POST' ? json(404, { error: 'not_a_member' }) : json(404, {})))
+    await render({ doctors, delegations })
+    await open()
+    await fillTitle()
+    await setValue(select('-doctor')!, 'u-ana')
+    await submit()
+    expect(text()).toContain('ya no pertenece a la organización')
+  })
+})
+
