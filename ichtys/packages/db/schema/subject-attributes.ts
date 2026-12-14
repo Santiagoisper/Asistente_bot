@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm'
 import { index, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core'
 import { organizations } from './organizations'
 import { studies } from './studies'
@@ -26,7 +27,7 @@ export const subjectAttributes = pgTable(
     /** Rama de procedimientos; lo carga la parte B2 cuando el protocolo define las ramas. Vacía hasta entonces. */
     armEncrypted: text('arm_encrypted'),
     recordedBy: text('recorded_by').notNull(),
-    recordedAt: timestamp('recorded_at', { withTimezone: true }).notNull().defaultNow(),
+    recordedAt: timestamp('recorded_at', { withTimezone: true }).notNull().default(sql`clock_timestamp()`),
   },
   (table) => ({
     orgStudySubjectIdx: index('subject_attributes_org_study_subject_idx').on(table.organizationId, table.studyId, table.subjectId, table.recordedAt),

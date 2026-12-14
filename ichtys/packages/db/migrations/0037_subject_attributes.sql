@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS "subject_attributes" (
 	"birth_month_encrypted" text,
 	"arm_encrypted" text,
 	"recorded_by" text NOT NULL,
-	"recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"recorded_at" timestamp with time zone DEFAULT clock_timestamp() NOT NULL,
 	CONSTRAINT "subject_attributes_not_empty_check" CHECK ("sex_encrypted" IS NOT NULL OR "birth_month_encrypted" IS NOT NULL OR "arm_encrypted" IS NOT NULL)
 );--> statement-breakpoint
 DO $$ BEGIN

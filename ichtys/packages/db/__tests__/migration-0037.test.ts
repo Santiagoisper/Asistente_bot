@@ -42,6 +42,9 @@ describe('migración 0037', () => {
   it('está en el diario de migraciones', () => {
     expect(read('migrations/meta/_journal.json')).toMatch(/"tag": "0037_subject_attributes"/)
   })
+  it('recorded_at toma la hora del INSERT (clock_timestamp), no la del inicio de la transacción', () => {
+    expect(code).toMatch(/"recorded_at" timestamp with time zone DEFAULT clock_timestamp\(\) NOT NULL/)
+  })
   it('R7: no usa el término vetado', () => {
     expect(`${sql}\n${read('rollback/0037_revert.sql')}`).not.toMatch(new RegExp('fir' + 'ma', 'i'))
   })
