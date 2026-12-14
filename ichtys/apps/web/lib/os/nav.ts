@@ -30,7 +30,7 @@ export const OS_NAV: NavItem[] = [
   { href: '/inicio', label: 'Inicio', icon: 'home', group: 'main' },
   { href: '/agenda', label: 'Agenda', icon: 'calendar', group: 'main' },
   { href: '/dictado', label: 'Dictado', icon: 'mic', group: 'main' },
-  { href: '/visitas', label: 'Visitas', icon: 'users', group: 'main', soon: true },
+  { href: '/visitas', label: 'Visitas', icon: 'users', group: 'main' },
   { href: '/studies', label: 'Protocolos', icon: 'book', group: 'main' },
   { href: '/laboratorios', label: 'Laboratorios', icon: 'flask', group: 'main' },
   { href: '/queries', label: 'Queries', icon: 'message', group: 'main' },
