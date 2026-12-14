@@ -6,10 +6,11 @@ import { ModuleCard } from '../../../components/os/module-card'
 import { UnassignedAudiosPanel } from '../../../components/dictation/unassigned-audios-panel'
 import { ProtocolIntelligence } from '../../../components/os/protocol-intelligence'
 import { ButtonLink, Card, EmptyState, LoadError, Pill, StatCard, cardClass } from '../../../components/os/ui'
-import { KIND_LABELS, STATUS_LABELS } from '../../../lib/agenda/agenda-schema'
-import { listAgendaDay } from '../../../lib/agenda/agenda-service'
-import { dayKeyInZone } from '../../../lib/agenda/agenda-time'
-import { daySummary, toAgendaCard } from '../../../lib/agenda/agenda-view'
+import { listAgenda, listAgendaDay } from '../../../lib/agenda/agenda-service'
+import { dayKeyInZone, dayRange } from '../../../lib/agenda/agenda-time'
+import { toAgendaCard } from '../../../lib/agenda/agenda-view'
+import { lastDayExclusive, parseTurnsView, type TurnsView } from '../../../lib/agenda/my-turns'
+import { MyTurns } from '../../../components/inicio/my-turns'
 import { isOsEnabled } from '../../../lib/flags'
 import { getFirstName, getOsContext, type OsContext } from '../../../lib/os/context'
 import { greetingFor, longDate, sinceLabel } from '../../../lib/os/greeting'
@@ -132,38 +133,19 @@ async function OpenQueriesStat({ ctx }: { ctx: OsContext }) {
 }
 
 /** Turnos de hoy en la hora del sitio. Los cancelados no se listan. */
-async function TodayAgenda({ ctx }: { ctx: OsContext }) {
-  return guarded('la jornada de hoy', async () => {
+async function MyTurnsCard({ ctx, view }: { ctx: OsContext; view: TurnsView }) {
+  return guarded('tus turnos', async () => {
     const timeZone = await loadOrgTimeZone(ctx.orgId)
     const today = dayKeyInZone(new Date(), timeZone)
-    const cards = (await listAgendaDay({ orgId: ctx.orgId, scope: ctx.studyScope, dayKey: today, timeZone, includeSubjects: ctx.canSeeSubjects }))
-      .map((entry) => toAgendaCard(entry, timeZone))
-      .filter((card) => card.status !== 'cancelled')
-    if (cards.length === 0) {
-      return <EmptyState title="No hay turnos para hoy" detail="Cuando agendes una visita para hoy, aparece acá con su hora, sujeto, estudio y estado." action={<ButtonLink href="/agenda" variant="solid">Agendar un turno</ButtonLink>} />
-    }
-    return (
-      <>
-        <p className="mb-2 text-b-help text-alphi-inkmuted">{daySummary(cards)}</p>
-        <ol className="flex flex-col">
-          {cards.slice(0, 8).map((card) => (
-            <li key={card.id}>
-              <Link href="/agenda" className="flex min-h-11 items-center justify-between gap-3 rounded-xl px-3 py-2 hover:bg-alphi-band focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-alphi-focus">
-                <span className="flex min-w-0 items-center gap-3">
-                  <span className="w-12 shrink-0 text-b-data tabular-nums text-alphi-ink">{card.time}</span>
-                  <span className="min-w-0">
-                    <span className="block truncate text-[15px] font-semibold text-alphi-ink">{card.title}</span>
-                    <span className="block truncate text-sm text-alphi-inkmuted">{[card.subjectCode, card.studyLabel, KIND_LABELS[card.kind]].filter(Boolean).join(' · ')}</span>
-                  </span>
-                </span>
-                <Pill tone={card.status === 'done' ? 'ok' : card.status === 'no_show' ? 'error' : 'info'}>{STATUS_LABELS[card.status]}</Pill>
-              </Link>
-            </li>
-          ))}
-        </ol>
-        {cards.length > 8 ? <p className="mt-2 text-sm text-alphi-inkmuted">Y {cards.length - 8} más en la agenda.</p> : null}
-      </>
-    )
+    const entries = await listAgenda({
+      orgId: ctx.orgId,
+      scope: ctx.studyScope,
+      from: dayRange(today, timeZone).start,
+      to: dayRange(lastDayExclusive(today), timeZone).start,
+      includeSubjects: ctx.canSeeSubjects,
+      assignedUserId: view === 'mine' ? ctx.userId : undefined,
+    })
+    return <MyTurns cards={entries.map((entry) => toAgendaCard(entry, timeZone))} view={view} today={today} />
   })
 }
 
@@ -375,9 +357,10 @@ async function SatelliteCard({
   ))
 }
 
-export default async function InicioPage() {
+export default async function InicioPage({ searchParams }: { searchParams?: Promise<{ turnos?: string }> }) {
   if (!isOsEnabled()) notFound()
   const ctx = await getOsContext()
+  const view = parseTurnsView((searchParams ? await searchParams : undefined)?.turnos)
 
   if (!ctx) {
     return (
@@ -420,13 +403,13 @@ export default async function InicioPage() {
 
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <Card
-          labelledBy="jornada-de-hoy"
-          title="Jornada de hoy"
-          subtitle="Turnos programados en el sitio."
+          labelledBy="mis-turnos"
+          title="Mis turnos"
+          subtitle="Hoy y los próximos días."
           action={<ButtonLink href="/agenda">Ver agenda</ButtonLink>}
         >
           <Suspense fallback={<Skeleton className="h-40" />}>
-            <TodayAgenda ctx={ctx} />
+            <MyTurnsCard ctx={ctx} view={view} />
           </Suspense>
         </Card>
         <Suspense fallback={<Skeleton className="h-64" />}>
