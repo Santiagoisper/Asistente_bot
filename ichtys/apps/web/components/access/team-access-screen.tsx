@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { MemberFunction } from '@ichtys/db'
 import { AccessHistoryPanel } from './access-history-panel'
+import { DelegationsPanel } from './delegations-panel'
 import { ModePanel } from './mode-panel'
 import { MONITOR_MEMBERSHIP_MAX_DAYS } from '../../lib/access/permissions'
 import {
@@ -227,6 +228,8 @@ export function TeamAccessScreen({ timeZone }: { timeZone: string }) {
           <p className="text-sm text-alphi-inkmuted">No hay integrantes en la organización.</p>
         ) : null}
       </div>
+
+      <DelegationsPanel studies={data.studies} people={data.people.map((person) => ({ userId: person.userId, name: person.name }))} />
 
       <AccessHistoryPanel people={data.people} studies={data.studies} refreshKey={historyKey} timeZone={timeZone} listTruncated={data.truncated} />
     </section>
