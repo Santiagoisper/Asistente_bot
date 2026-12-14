@@ -38,23 +38,24 @@ export function VisitPicker({ studyId, subjectId, title, onPick, onRepeated }: {
   if (visits.length === 0) return null
   return (
     <div className="flex flex-col gap-2 text-sm" aria-live="polite">
-      <span className="font-semibold text-alphi-ink">Visitas del protocolo</span>
-      <div className="flex flex-wrap gap-2">
-        {visits.map((v) => (
-          <button
-            key={v.name}
-            type="button"
-            disabled={v.state === 'done'}
-            onClick={() => onPick(v.name)}
-            className="b-btn b-btn-s b-btn-secondary disabled:opacity-50"
-          >
-            {v.name}
-            {v.suggested ? ' · le toca' : ''}
-            {v.state === 'done' ? ` · hecha${v.occurredOn ? ` el ${diaLegible(v.occurredOn)}` : ''}` : ''}
-            {v.state === 'skipped' ? ' · omitida' : ''}
-          </button>
-        ))}
-      </div>
+      <label className="flex flex-col gap-1">
+        <span className="font-semibold text-alphi-ink">Visita del protocolo</span>
+        <select
+          value={visits.some((v) => v.name === title) ? title : ''}
+          onChange={(e) => e.target.value && onPick(e.target.value)}
+          className="rounded border border-alphi-line bg-alphi-surface px-2 py-2"
+        >
+          <option value="">Elegí una visita…</option>
+          {visits.map((v) => (
+            <option key={v.name} value={v.name} disabled={v.state === 'done'}>
+              {v.name}
+              {v.suggested ? ' · le toca' : ''}
+              {v.state === 'done' ? ` · hecha${v.occurredOn ? ` el ${diaLegible(v.occurredOn)}` : ''}` : ''}
+              {v.state === 'skipped' ? ' · omitida' : ''}
+            </option>
+          ))}
+        </select>
+      </label>
       {repeated ? (
         <span role="alert" className="font-semibold text-alphi-danger">
           {repeated.name} ya se hizo{repeated.occurredOn ? ` el ${diaLegible(repeated.occurredOn)}` : ''} y no se repite. Elegí la que sigue.

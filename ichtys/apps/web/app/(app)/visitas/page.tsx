@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation'
 import { getLatestStudySpec, studySpecSchema } from '@ichtys/ingestion'
-import { Card, EmptyState, LoadError, PageHeader, Pill } from '../../../components/os/ui'
+import { EmptyState, LoadError, PageHeader, Pill } from '../../../components/os/ui'
 import { isOsEnabled } from '../../../lib/flags'
 import { getOsContext } from '../../../lib/os/context'
 import { listStudiesWithReadyDocs, type StudyOption } from '../../../lib/os/inicio-data'
@@ -81,43 +81,51 @@ export default async function VisitasPage({ searchParams }: { searchParams?: Pro
         ))}
       </nav>
 
-      <p role="note" className="rounded-xl border border-alphi-warning/40 bg-alphi-warningsoft px-4 py-3 text-sm text-alphi-warning">
-        Esta lista muestra todos los procedimientos de cada visita. Todavía no distingue por rama del estudio ni por
-        condiciones del paciente: antes de usarla con un paciente, confirmá con el protocolo cuáles le corresponden.
-      </p>
-      {rows !== null && rows.length > 0 && !approved ? (
-        <p role="note" className="rounded-xl border border-alphi-line bg-alphi-band px-4 py-3 text-sm text-alphi-inkmuted">
-          Este protocolo todavía no está aprobado: el cronograma puede cambiar. Se aprueba en Protocolos.
+      <details className="rounded-xl border border-alphi-warning/40 bg-alphi-warningsoft px-4 py-2 text-sm text-alphi-warning">
+        <summary className="cursor-pointer font-semibold">Antes de usar esta lista con un paciente</summary>
+        <p role="note" className="mt-2">
+          Esta lista muestra todos los procedimientos de cada visita. Todavía no distingue por rama del estudio ni por condiciones del paciente: confirmá con el
+          protocolo cuáles le corresponden.
         </p>
-      ) : null}
+        {rows !== null && rows.length > 0 && !approved ? <p className="mt-2">Este protocolo todavía no está aprobado: el cronograma puede cambiar. Se aprueba en Protocolos.</p> : null}
+      </details>
 
       {rows === null ? (
         <LoadError what="el cronograma" />
       ) : rows.length === 0 ? (
         <EmptyState title="Este protocolo todavía no tiene cronograma" detail="Cuando se extraigan las visitas del protocolo, aparecen acá." />
       ) : (
-        <ol className="flex flex-col gap-3">
-          {rows.map((row) => (
-            <li key={row.order}>
-              <Card
-                labelledBy={`visita-${row.order}`}
-                title={row.name}
-                subtitle={[row.label, row.day !== null ? `día ${row.day}` : null, row.window !== '—' ? `ventana ${row.window}` : 'sin ventana en el protocolo'].filter(Boolean).join(' · ')}
-                action={row.needsReview ? <Pill tone="warn">Revisar</Pill> : undefined}
-              >
-                {row.procedures.length === 0 ? (
-                  <p className="text-sm text-alphi-inkmuted">El protocolo no lista procedimientos para esta visita.</p>
-                ) : (
-                  <ul className="flex list-disc flex-col gap-1 pl-5 text-sm text-alphi-ink">
-                    {row.procedures.map((p, i) => (
-                      <li key={`${i}-${p}`}>{p}</li>
-                    ))}
-                  </ul>
-                )}
-                {row.sourcePages.length > 0 ? <p className="mt-3 text-b-help text-alphi-inkmuted">Fuente: {sourcePagesLabel(row.sourcePages)} del protocolo</p> : null}
-              </Card>
-            </li>
-          ))}
+        <ol className="flex flex-col gap-2">
+          {rows.map((row) => {
+            const detail = [row.label, row.day !== null ? `día ${row.day}` : null, row.window !== '—' ? `ventana ${row.window}` : 'sin ventana en el protocolo'].filter(Boolean).join(' · ')
+            return (
+              <li key={row.order}>
+                <details className="group rounded-xl border border-alphi-line bg-alphi-surface">
+                  <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 px-4 py-3">
+                    <span>
+                      <span className="font-semibold text-alphi-ink">{row.name}</span>
+                      <span className="block text-b-help text-alphi-inkmuted">
+                        {detail} · {row.procedures.length} {row.procedures.length === 1 ? 'procedimiento' : 'procedimientos'}
+                      </span>
+                    </span>
+                    {row.needsReview ? <Pill tone="warn">Revisar</Pill> : null}
+                  </summary>
+                  <div className="border-t border-alphi-line px-4 py-3">
+                    {row.procedures.length === 0 ? (
+                      <p className="text-sm text-alphi-inkmuted">El protocolo no lista procedimientos para esta visita.</p>
+                    ) : (
+                      <ul className="flex list-disc flex-col gap-1 pl-5 text-sm text-alphi-ink">
+                        {row.procedures.map((p, i) => (
+                          <li key={`${i}-${p}`}>{p}</li>
+                        ))}
+                      </ul>
+                    )}
+                    {row.sourcePages.length > 0 ? <p className="mt-3 text-b-help text-alphi-inkmuted">Fuente: {sourcePagesLabel(row.sourcePages)} del protocolo</p> : null}
+                  </div>
+                </details>
+              </li>
+            )
+          })}
         </ol>
       )}
     </div>
