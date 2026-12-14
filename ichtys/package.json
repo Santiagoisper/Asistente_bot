@@ -52,12 +52,12 @@
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
-    "@typescript-eslint/eslint-plugin": "^8.74.0",
-    "@typescript-eslint/parser": "^8.74.0",
+    "@typescript-eslint/eslint-plugin": "^8.75.0",
+    "@typescript-eslint/parser": "^8.75.0",
     "eslint": "^8.57.0",
-    "next": "^16.5.0",
+    "next": "^16.5.1",
     "prettier": "^3.10.2",
-    "turbo": "^2.11.13",
+    "turbo": "^2.11.14",
     "typescript": "^5.7.2"
   }
 }
