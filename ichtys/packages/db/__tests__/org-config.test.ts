@@ -1,7 +1,7 @@
 process.env.DATABASE_URL =
   process.env.DATABASE_URL ?? 'postgresql://test:test@localhost:5432/test?sslmode=disable'
 
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Patrón del paquete: mock de '../client' con builder encadenable (ver usage.test.ts).
 
@@ -31,6 +31,11 @@ import { getOrgRagConfig } from '../org-config'
 beforeEach(() => {
   fake.rows.length = 0
   vi.spyOn(console, 'warn').mockImplementation(() => {})
+})
+// vitest 4 encadena los spyOn de cada beforeEach si no se restauran: una llamada
+// real a console.warn contaría doble en el spy del test siguiente.
+afterEach(() => {
+  vi.restoreAllMocks()
 })
 
 describe('getOrgRagConfig — GLM salió del producto (E2E 2026-10-22)', () => {
