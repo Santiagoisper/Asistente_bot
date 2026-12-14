@@ -2,10 +2,26 @@
 
 import { useState, useCallback, useEffect } from 'react'
 import Link from 'next/link'
-import type { StudySpec, StudyEndpoint, StudyVisit } from '@ichtys/ingestion'
+// 'use client': importar SOLO del módulo hoja de ingestion (study-spec.ts,
+// depende de zod nada más). El barrel (pipeline.ts) arrastra parser.ts →
+// pdf-parse → 'fs' y rompe el bundle del navegador.
+import type { StudySpec, StudyEndpoint, StudyVisit, ProcedureRule } from '@ichtys/ingestion/study-spec'
+import {
+  MAX_SPEC_AGE_YEARS,
+  MAX_SPEC_PROCEDURE_ARMS,
+  MAX_SPEC_VISIT_LABEL_CHARS,
+  procedureSexValues,
+} from '@ichtys/ingestion/study-spec'
 import type { MedicalAnnotation } from '@ichtys/rag/medical-annotator'
 import type { AnnotatedCriterion } from '../../app/(app)/studies/[id]/spec/page'
 import { conditionsToText, parseConditions } from '../../lib/visitas/procedure-conditions'
+import {
+  describeProcedureRule,
+  emptyRuleFormDraft,
+  parseProcedureRules,
+  ruleDraftsFrom,
+  type RuleFormDraft,
+} from '../../lib/visitas/procedure-rule'
 import type { SpecDiff, CriterionDiff, EndpointDiff, VisitDiff } from '../../lib/spec-diff'
 import {
   VisitWindowFields,
@@ -607,6 +623,22 @@ function EndpointsTable({
 // VisitRow — with inline editing
 // ---------------------------------------------------------------------------
 
+/** Opciones de edad de los desplegables de la regla (0 a MAX_SPEC_AGE_YEARS). */
+const AGE_OPTIONS = Array.from({ length: MAX_SPEC_AGE_YEARS + 1 }, (_, i) => i)
+
+const RULE_SELECT_CLASS =
+  'w-full rounded-md border border-alphi-line bg-white px-2 py-1.5 text-xs text-alphi-ink focus:border-alphi-accent focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus'
+
+/** La regla del formulario, en palabras (best effort: el guardado revalida). */
+function describeDraftRule(r: RuleFormDraft): string {
+  return describeProcedureRule({
+    sex: r.sex.length > 0 ? (r.sex as ProcedureRule['sex']) : undefined,
+    minAgeYears: r.minAgeYears !== '' ? Number(r.minAgeYears) : undefined,
+    maxAgeYears: r.maxAgeYears !== '' ? Number(r.maxAgeYears) : undefined,
+    arms: r.arms.length > 0 ? r.arms : undefined,
+  })
+}
+
 type VisitDraft = {
   name: string
   label: string
@@ -615,6 +647,7 @@ type VisitDraft = {
   windowAfter: string
   procedures: string // CSV string; split on save
   conditions: string // «procedimiento = condición», una por línea
+  rules: RuleFormDraft[] // reglas estructuradas, de desplegables
 }
 
 function visitDraftFrom(visit: StudyVisit): VisitDraft {
@@ -627,6 +660,7 @@ function visitDraftFrom(visit: StudyVisit): VisitDraft {
     windowAfter: window.after,
     procedures: visit.procedures.join(', '),
     conditions: conditionsToText(visit.procedureConditions),
+    rules: ruleDraftsFrom(visit),
   }
 }
 
@@ -634,11 +668,14 @@ function VisitRow({
   visit,
   index,
   isDraft,
+  availableArms,
   onSave,
 }: {
   visit: StudyVisit
   index: number
   isDraft: boolean
+  /** Ramas declaradas en el spec: las únicas opciones del desplegable de rama. */
+  availableArms: readonly string[]
   onSave: (index: number, updated: Partial<StudyVisit>) => Promise<void>
 }) {
   const [hovered, setHovered]   = useState(false)
@@ -646,16 +683,44 @@ function VisitRow({
   const [draft, setDraft]       = useState<VisitDraft>(() => visitDraftFrom(visit))
   const [saving, setSaving]     = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
+  const [newRule, setNewRule]   = useState<RuleFormDraft>(emptyRuleFormDraft)
+  const [ruleError, setRuleError] = useState<string | null>(null)
+  const rulesByProcedure = new Map((visit.procedureRules ?? []).map((e) => [e.procedure, e.rule]))
 
   function handleEditStart() {
     setDraft(visitDraftFrom(visit))
     setSaveError(null)
+    setRuleError(null)
+    setNewRule(emptyRuleFormDraft())
     setEditing(true)
   }
 
   function handleCancel() {
     setSaveError(null)
     setEditing(false)
+  }
+
+  /** Agrega la regla en armado al draft local (se persiste con Guardar). */
+  function handleAddRule() {
+    if (!newRule.procedure) {
+      setRuleError('Elegí un procedimiento.')
+      return
+    }
+    if (draft.rules.some((r) => r.procedure === newRule.procedure)) {
+      setRuleError(`Ya hay una regla para «${newRule.procedure}».`)
+      return
+    }
+    if (newRule.sex.length === 0 && newRule.arms.length === 0 && newRule.minAgeYears === '' && newRule.maxAgeYears === '') {
+      setRuleError('La regla necesita al menos un campo: sexo, edad o rama.')
+      return
+    }
+    setDraft((d) => ({ ...d, rules: [...d.rules, newRule] }))
+    setNewRule(emptyRuleFormDraft())
+    setRuleError(null)
+  }
+
+  function handleRemoveRule(procedure: string) {
+    setDraft((d) => ({ ...d, rules: d.rules.filter((r) => r.procedure !== procedure) }))
   }
 
   async function handleSave() {
@@ -674,8 +739,14 @@ function VisitRow({
       setSaveError(parsedConditions.error)
       return
     }
+    const parsedRules = parseProcedureRules(draft.rules, procedures, availableArms)
+    if (!parsedRules.ok) {
+      setSaveError(parsedRules.error)
+      return
+    }
     const updated: Partial<StudyVisit> = {
       procedureConditions: parsedConditions.conditions.length > 0 ? parsedConditions.conditions : undefined,
+      procedureRules: parsedRules.procedureRules.length > 0 ? parsedRules.procedureRules : undefined,
       name: draft.name.trim(),
       label: draft.label.trim() || null,
       day: draft.day.trim() !== '' ? parseInt(draft.day, 10) : null,
@@ -771,6 +842,123 @@ function VisitRow({
                 className="w-full rounded-md border border-alphi-line bg-white px-3 py-2 text-sm leading-relaxed text-alphi-ink focus:border-alphi-accent focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus resize-y"
               />
             </div>
+            <div className="col-span-2">
+              <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-alphi-inkmuted">
+                Regla estructurada <span className="font-normal normal-case">(opcional — filtra por sexo, edad y rama; un dato sin cargar queda «a revisar», nunca se esconde)</span>
+              </p>
+              {draft.rules.length > 0 && (
+                <div className="mb-2 space-y-1">
+                  {draft.rules.map((r) => (
+                    <div
+                      key={r.procedure}
+                      className="flex items-center gap-2 rounded-md border border-alphi-line bg-white px-2 py-1 text-xs"
+                    >
+                      <span className="font-semibold text-alphi-ink">{r.procedure}</span>
+                      <span className="min-w-0 flex-1 text-alphi-inkmuted">{describeDraftRule(r)}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveRule(r.procedure)}
+                        disabled={saving}
+                        title="Quitar regla"
+                        className="shrink-0 rounded-sm px-1.5 py-0.5 text-alphi-inkmuted hover:bg-alphi-band hover:text-alphi-danger disabled:opacity-50"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
+                <select
+                  value={newRule.procedure}
+                  onChange={(e) => setNewRule((r) => ({ ...r, procedure: e.target.value }))}
+                  disabled={saving}
+                  className={RULE_SELECT_CLASS}
+                >
+                  <option value="">Procedimiento…</option>
+                  {visit.procedures.map((p) => (
+                    <option key={p} value={p} disabled={draft.rules.some((r) => r.procedure === p)}>
+                      {p}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  multiple
+                  size={3}
+                  value={newRule.sex}
+                  onChange={(e) =>
+                    setNewRule((r) => ({ ...r, sex: Array.from(e.target.selectedOptions, (o) => o.value) }))
+                  }
+                  disabled={saving}
+                  title="Sexos a los que corresponde (ninguno seleccionado = cualquier sexo)"
+                  className={RULE_SELECT_CLASS}
+                >
+                  {procedureSexValues.map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  value={newRule.minAgeYears}
+                  onChange={(e) => setNewRule((r) => ({ ...r, minAgeYears: e.target.value }))}
+                  disabled={saving}
+                  title="Edad mínima en años a la fecha de la visita"
+                  className={RULE_SELECT_CLASS}
+                >
+                  <option value="">Edad mín.</option>
+                  {AGE_OPTIONS.map((a) => (
+                    <option key={a} value={String(a)}>
+                      ≥ {a} años
+                    </option>
+                  ))}
+                </select>
+                <select
+                  value={newRule.maxAgeYears}
+                  onChange={(e) => setNewRule((r) => ({ ...r, maxAgeYears: e.target.value }))}
+                  disabled={saving}
+                  title="Edad máxima en años a la fecha de la visita"
+                  className={RULE_SELECT_CLASS}
+                >
+                  <option value="">Edad máx.</option>
+                  {AGE_OPTIONS.map((a) => (
+                    <option key={a} value={String(a)}>
+                      ≤ {a} años
+                    </option>
+                  ))}
+                </select>
+                <select
+                  multiple
+                  size={3}
+                  value={newRule.arms}
+                  onChange={(e) =>
+                    setNewRule((r) => ({ ...r, arms: Array.from(e.target.selectedOptions, (o) => o.value) }))
+                  }
+                  disabled={saving || availableArms.length === 0}
+                  title={
+                    availableArms.length === 0
+                      ? 'Declará primero las ramas del protocolo arriba de la tabla'
+                      : 'Ramas a las que corresponde (ninguna seleccionada = cualquier rama)'
+                  }
+                  className={RULE_SELECT_CLASS}
+                >
+                  {availableArms.map((a) => (
+                    <option key={a} value={a}>
+                      {a}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              {ruleError && <p className="mt-1 text-xs text-alphi-danger">{ruleError}</p>}
+              <button
+                type="button"
+                onClick={handleAddRule}
+                disabled={saving || visit.procedures.length === 0}
+                className="mt-1.5 inline-flex items-center gap-1 rounded-md border border-alphi-line bg-white px-2.5 py-1 text-xs font-semibold text-alphi-inkmuted hover:bg-alphi-band disabled:cursor-not-allowed disabled:opacity-50 transition-colors"
+              >
+                + Agregar regla
+              </button>
+            </div>
           </div>
           {saveError && <p className="mt-2 text-xs text-alphi-danger">{saveError}</p>}
           <div className="mt-3 flex items-center gap-2">
@@ -829,11 +1017,22 @@ function VisitRow({
       <td className="px-4 py-3 align-top">
         {visit.procedures.length > 0 ? (
           <div className="flex flex-wrap gap-1">
-            {visit.procedures.map((p, j) => (
-              <span key={j} className="inline-block rounded-sm bg-alphi-band px-1.5 py-0.5 text-[11px] text-alphi-inkmuted wrap-break-word">
-                {p}
-              </span>
-            ))}
+            {visit.procedures.map((p, j) => {
+              const rule = rulesByProcedure.get(p)
+              return (
+                <span
+                  key={j}
+                  title={rule ? `Regla: ${describeProcedureRule(rule)}` : undefined}
+                  className={[
+                    'inline-block rounded-sm px-1.5 py-0.5 text-[11px] wrap-break-word',
+                    rule ? 'border border-alphi-accent/40 bg-alphi-accenttint text-alphi-accent' : 'bg-alphi-band text-alphi-inkmuted',
+                  ].join(' ')}
+                >
+                  {p}
+                  {rule ? ' ⚖' : ''}
+                </span>
+              )
+            })}
           </div>
         ) : (
           <span className="text-alphi-inkmuted">—</span>
@@ -843,14 +1042,143 @@ function VisitRow({
   )
 }
 
+/**
+ * Ramas de procedimientos declaradas en el protocolo (lista cerrada, D-P3).
+ * La declaración es transcripción del protocolo por la persona que revisa
+ * (como corregir el nombre de una visita); las REGLAS y los datos del sujeto
+ * solo eligen de esta lista, sin texto libre.
+ */
+function ArmsEditor({
+  arms,
+  isDraft,
+  onSaveArms,
+}: {
+  arms: readonly string[]
+  isDraft: boolean
+  onSaveArms: (arms: string[] | undefined) => Promise<void>
+}) {
+  const [value, setValue] = useState('')
+  const [busy, setBusy]     = useState(false)
+  const [error, setError]   = useState<string | null>(null)
+
+  async function add() {
+    const label = value.trim()
+    if (!label) return
+    if (label.length > MAX_SPEC_VISIT_LABEL_CHARS) {
+      setError(`Hasta ${MAX_SPEC_VISIT_LABEL_CHARS} caracteres.`)
+      return
+    }
+    if (arms.some((a) => a.toLowerCase() === label.toLowerCase())) {
+      setError('Esa rama ya está declarada.')
+      return
+    }
+    if (arms.length >= MAX_SPEC_PROCEDURE_ARMS) {
+      setError(`Hasta ${MAX_SPEC_PROCEDURE_ARMS} ramas por protocolo.`)
+      return
+    }
+    setBusy(true)
+    setError(null)
+    try {
+      await onSaveArms([...arms, label])
+      setValue('')
+    } catch (err) {
+      setError(err instanceof Error && err.message ? err.message : 'Error al guardar. Intentá de nuevo.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function remove(arm: string) {
+    setBusy(true)
+    setError(null)
+    try {
+      await onSaveArms(arms.length > 1 ? arms.filter((a) => a !== arm) : undefined)
+    } catch (err) {
+      setError(err instanceof Error && err.message ? err.message : 'Error al guardar. Intentá de nuevo.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="rounded-lg border border-alphi-line bg-white px-4 py-3">
+      <p className="mb-1 text-xs font-semibold text-alphi-ink">Ramas de procedimientos</p>
+      <p className="mb-2 text-[11px] leading-relaxed text-alphi-inkmuted">
+        Lista cerrada del protocolo: solo ramas que cambian qué procedimientos se hacen — nunca la
+        asignación de tratamiento de un estudio ciego. De aquí salen las opciones de las reglas por
+        procedimiento.
+      </p>
+      <div className="flex flex-wrap items-center gap-1.5">
+        {arms.length === 0 && (
+          <span className="text-[11px] text-alphi-inkmuted">
+            Sin ramas declaradas{isDraft ? ' — declaralas si el protocolo las define.' : '.'}
+          </span>
+        )}
+        {arms.map((a) => (
+          <span
+            key={a}
+            className="inline-flex items-center gap-1 rounded-sm border border-alphi-line bg-alphi-band px-1.5 py-0.5 text-[11px] text-alphi-ink"
+          >
+            {a}
+            {isDraft && (
+              <button
+                type="button"
+                onClick={() => void remove(a)}
+                disabled={busy}
+                title="Quitar rama"
+                className="rounded-sm px-0.5 text-alphi-inkmuted hover:text-alphi-danger disabled:opacity-50"
+              >
+                ✕
+              </button>
+            )}
+          </span>
+        ))}
+      </div>
+      {isDraft && (
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <input
+            type="text"
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault()
+                void add()
+              }
+            }}
+            disabled={busy}
+            maxLength={MAX_SPEC_VISIT_LABEL_CHARS}
+            placeholder="Rama del protocolo (ej. con farmacocinética)"
+            className="w-full max-w-xs rounded-md border border-alphi-line bg-white px-2.5 py-1 text-xs text-alphi-ink focus:border-alphi-accent focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus"
+          />
+          <button
+            type="button"
+            onClick={() => void add()}
+            disabled={busy || !value.trim()}
+            className="inline-flex items-center gap-1 rounded-md border border-alphi-line bg-white px-2.5 py-1 text-xs font-semibold text-alphi-inkmuted hover:bg-alphi-band disabled:cursor-not-allowed disabled:opacity-50 transition-colors"
+          >
+            {busy ? 'Guardando…' : '+ Agregar'}
+          </button>
+        </div>
+      )}
+      {error && <p className="mt-1 text-xs text-alphi-danger">{error}</p>}
+    </div>
+  )
+}
+
 function VisitsTable({
   visits,
+  arms,
   isDraft,
   onSaveVisit,
+  onSaveArms,
 }: {
   visits: StudyVisit[]
+  /** Ramas declaradas en el spec (spec.arms). */
+  arms: readonly string[]
   isDraft: boolean
   onSaveVisit: (index: number, updated: Partial<StudyVisit>) => Promise<void>
+  onSaveArms: (arms: string[] | undefined) => Promise<void>
 }) {
   if (visits.length === 0) {
     return (
@@ -861,36 +1189,42 @@ function VisitsTable({
   }
 
   return (
-    <div className="max-h-[70vh] overflow-x-auto overflow-y-auto rounded-lg border border-alphi-line">
-      <table className="w-full min-w-[720px] table-fixed text-sm">
-        <colgroup>
-          <col className="w-[22%]" />
-          <col className="w-[14%]" />
-          <col className="w-[10%]" />
-          <col className="w-[12%]" />
-          <col className="w-[42%]" />
-        </colgroup>
-        <thead className="sticky top-0 z-10">
-          <tr className="border-b border-alphi-line bg-alphi-band text-left">
-            <th className="px-4 py-2.5 text-xs font-semibold text-alphi-inkmuted uppercase tracking-wide">Visita</th>
-            <th className="px-4 py-2.5 text-xs font-semibold text-alphi-inkmuted uppercase tracking-wide">Etiqueta</th>
-            <th className="px-4 py-2.5 text-xs font-semibold text-alphi-inkmuted uppercase tracking-wide">Día</th>
-            <th className="px-4 py-2.5 text-xs font-semibold text-alphi-inkmuted uppercase tracking-wide">Ventana (días)</th>
-            <th className="px-4 py-2.5 text-xs font-semibold text-alphi-inkmuted uppercase tracking-wide">Procedimientos</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-alphi-linesoft bg-white">
-          {visits.map((v, i) => (
-            <VisitRow
-              key={i}
-              visit={v}
-              index={i}
-              isDraft={isDraft}
-              onSave={onSaveVisit}
-            />
-          ))}
-        </tbody>
-      </table>
+    <div className="space-y-3">
+      {(arms.length > 0 || isDraft) && (
+        <ArmsEditor arms={arms} isDraft={isDraft} onSaveArms={onSaveArms} />
+      )}
+      <div className="max-h-[70vh] overflow-x-auto overflow-y-auto rounded-lg border border-alphi-line">
+        <table className="w-full min-w-[720px] table-fixed text-sm">
+          <colgroup>
+            <col className="w-[22%]" />
+            <col className="w-[14%]" />
+            <col className="w-[10%]" />
+            <col className="w-[12%]" />
+            <col className="w-[42%]" />
+          </colgroup>
+          <thead className="sticky top-0 z-10">
+            <tr className="border-b border-alphi-line bg-alphi-band text-left">
+              <th className="px-4 py-2.5 text-xs font-semibold text-alphi-inkmuted uppercase tracking-wide">Visita</th>
+              <th className="px-4 py-2.5 text-xs font-semibold text-alphi-inkmuted uppercase tracking-wide">Etiqueta</th>
+              <th className="px-4 py-2.5 text-xs font-semibold text-alphi-inkmuted uppercase tracking-wide">Día</th>
+              <th className="px-4 py-2.5 text-xs font-semibold text-alphi-inkmuted uppercase tracking-wide">Ventana (días)</th>
+              <th className="px-4 py-2.5 text-xs font-semibold text-alphi-inkmuted uppercase tracking-wide">Procedimientos</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-alphi-linesoft bg-white">
+            {visits.map((v, i) => (
+              <VisitRow
+                key={i}
+                visit={v}
+                index={i}
+                isDraft={isDraft}
+                availableArms={arms}
+                onSave={onSaveVisit}
+              />
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   )
 }
@@ -1476,6 +1810,38 @@ export default function SpecReview({
     [localSpec, studyId, specId],
   )
 
+  /**
+   * Persists the declared procedure arms. Quitar una rama que reglas usan
+   * dejaría el spec inválido (el schema lo rechaza en el servidor): se exige
+   * limpiar esas reglas primero, con el mensaje que las nombra.
+   */
+  const saveArms = useCallback(
+    async (arms: string[] | undefined) => {
+      if (arms !== undefined) {
+        const removed = (localSpec.arms ?? []).filter((a) => !arms.includes(a))
+        for (const arm of removed) {
+          const usedBy = localSpec.visits.flatMap((v) =>
+            (v.procedureRules ?? [])
+              .filter((e) => (e.rule.arms ?? []).includes(arm))
+              .map((e) => `${v.name} · ${e.procedure}`),
+          )
+          if (usedBy.length > 0) {
+            throw new Error(
+              `La rama «${arm}» la usan reglas de: ${usedBy.join(', ')}. Quitá esas reglas primero.`,
+            )
+          }
+        }
+      }
+      const updatedSpec: StudySpec = {
+        ...localSpec,
+        arms: arms !== undefined && arms.length > 0 ? arms : undefined,
+      }
+      await patchSpec(updatedSpec)
+      setLocalSpec(updatedSpec)
+    },
+    [localSpec, studyId, specId],
+  )
+
   const totalCriteria = localInclusion.length + localExclusion.length
   const totalCodes = new Set([
     ...localInclusion.flatMap((c) => c.annotations.map((a) => a.code)),
@@ -1687,8 +2053,10 @@ export default function SpecReview({
         {activeTab === 'visits' && (
           <VisitsTable
             visits={localSpec.visits}
+            arms={localSpec.arms ?? []}
             isDraft={isDraft}
             onSaveVisit={saveVisit}
+            onSaveArms={saveArms}
           />
         )}
 

@@ -135,3 +135,49 @@ describe('T10 diff de la ventana normalizada', () => {
     expect(diff.visits.find((row) => row.key === 'Día 21')?.diffType).toBe('unchanged')
   })
 })
+
+describe('diff de condiciones, reglas y ramas (B2: nada invisible al banner de enmienda)', () => {
+  it('un cambio que solo toca la condición escrita marca la visita como modified', () => {
+    const oldVisit = visit({
+      name: 'Día 21',
+      procedureConditions: [{ procedure: 'ECG', condition: 'solo mujeres' }],
+    })
+    const newVisit = visit({
+      name: 'Día 21',
+      procedureConditions: [{ procedure: 'ECG', condition: 'solo varones' }],
+    })
+    const diff = diffSpecs(specWithVisits([oldVisit]), specWithVisits([newVisit]))
+    expect(diff.visits.find((row) => row.key === 'Día 21')?.diffType).toBe('modified')
+  })
+
+  it('un cambio que solo toca la regla estructurada marca la visita como modified', () => {
+    const oldVisit = visit({
+      name: 'Día 21',
+      procedureRules: [{ procedure: 'ECG', rule: { sex: ['femenino'] } }],
+    })
+    const newVisit = visit({
+      name: 'Día 21',
+      procedureRules: [{ procedure: 'ECG', rule: { sex: ['masculino'] } }],
+    })
+    const diff = diffSpecs(specWithVisits([oldVisit]), specWithVisits([newVisit]))
+    expect(diff.visits.find((row) => row.key === 'Día 21')?.diffType).toBe('modified')
+  })
+
+  it('quitar la regla entera también es un cambio', () => {
+    const oldVisit = visit({
+      name: 'Día 21',
+      procedureRules: [{ procedure: 'ECG', rule: { minAgeYears: 18 } }],
+    })
+    const newVisit = visit({ name: 'Día 21' })
+    const diff = diffSpecs(specWithVisits([oldVisit]), specWithVisits([newVisit]))
+    expect(diff.visits.find((row) => row.key === 'Día 21')?.diffType).toBe('modified')
+  })
+
+  it('un cambio solo en las ramas declaradas activa hasChanges sin tocar visitas', () => {
+    const withArms = { ...specWithVisits([visit({ name: 'Día 21' })]), arms: ['A', 'B'] } as StudySpec
+    const withoutArms = specWithVisits([visit({ name: 'Día 21' })])
+    expect(diffSpecs(withArms, withoutArms).hasChanges).toBe(true)
+    expect(diffSpecs(withoutArms, withArms).hasChanges).toBe(true)
+    expect(diffSpecs(withArms, { ...withArms, arms: ['B', 'A'] } as StudySpec).hasChanges).toBe(false)
+  })
+})

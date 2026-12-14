@@ -671,3 +671,12 @@ export {
 export { reextractStudySpec, getProtocolDocumentVersionId } from './reextract-spec'
 export { studySpecSchema } from './study-spec'
 export type { StudySpec, EligibilityCriterion, StudyEndpoint, StudyVisit } from './study-spec'
+// Regla estructurada por procedimiento (B2 de Visitas): constantes, schema y tipos.
+export {
+  MAX_SPEC_AGE_YEARS,
+  MAX_SPEC_PROCEDURE_ARMS,
+  MAX_SPEC_VISIT_LABEL_CHARS,
+  procedureRuleSchema,
+  procedureSexValues,
+} from './study-spec'
+export type { ProcedureRule, ProcedureSexValue } from './study-spec'

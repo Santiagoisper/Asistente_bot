@@ -289,11 +289,20 @@ function diffVisits(
     } else {
       const oldWindow = normalizeVisitWindow(o)
       const newWindow = normalizeVisitWindow(n)
+      // Las condiciones escritas y las reglas estructuradas también cuentan
+      // como cambio: sin esto, una edición que solo toca una regla quedaba
+      // «unchanged» y el banner de enmienda no se activaba.
+      const conditionsChanged =
+        JSON.stringify(o.procedureConditions ?? null) !== JSON.stringify(n.procedureConditions ?? null)
+      const rulesChanged =
+        JSON.stringify(o.procedureRules ?? null) !== JSON.stringify(n.procedureRules ?? null)
       const propsChanged =
         o.label !== n.label ||
         o.day !== n.day ||
         oldWindow.before !== newWindow.before ||
-        oldWindow.after !== newWindow.after
+        oldWindow.after !== newWindow.after ||
+        conditionsChanged ||
+        rulesChanged
 
       const procDiffs = diffProcedures(o.procedures, n.procedures)
       const procsChanged = procDiffs.some((p) => p.diffType !== 'unchanged')
@@ -331,7 +340,14 @@ export function diffSpecs(oldSpec: StudySpec, newSpec: StudySpec): SpecDiff {
     modified: allDiffs.filter((d) => d.diffType === 'modified').length,
   }
 
-  const hasChanges = summary.added + summary.removed + summary.modified > 0
+  // Las ramas declaradas viven a nivel spec, fuera de las secciones que el
+  // diff desglosa: cuentan para hasChanges (el banner de enmienda), sin fila
+  // propia en el detalle. El orden de declaración es cosmético: se compara
+  // como conjunto.
+  const armsKey = (arms: string[] | undefined): string => JSON.stringify([...(arms ?? [])].sort())
+  const armsChanged = armsKey(oldSpec.arms) !== armsKey(newSpec.arms)
+
+  const hasChanges = summary.added + summary.removed + summary.modified > 0 || armsChanged
 
   return { inclusionCriteria, exclusionCriteria, endpoints, visits, hasChanges, summary }
 }
