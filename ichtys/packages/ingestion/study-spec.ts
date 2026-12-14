@@ -52,6 +52,10 @@ export const MAX_SPEC_PROCEDURE_CHARS = 500
 export const MAX_SPEC_WARNING_CHARS = 1_000
 /** Identificador de la guía SoA fuente (visitsSource). */
 export const MAX_SPEC_SOURCE_ID_CHARS = 100
+/** Ramas de procedimientos máximas declaradas en un spec (lista cerrada, D-P3). */
+export const MAX_SPEC_PROCEDURE_ARMS = 20
+/** Edad máxima en años admitida por una regla de procedimiento. */
+export const MAX_SPEC_AGE_YEARS = 120
 
 const provenanceFields = {
   /** Páginas del documento fuente que respaldan este item (1-based). */
@@ -82,6 +86,52 @@ export const studyEndpointSchema = z.object({
   ...provenanceFields,
 })
 export type StudyEndpoint = z.infer<typeof studyEndpointSchema>
+
+/**
+ * Valores de sexo de la lista cerrada del doc de decisiones
+ * (datos-paciente-filtro-procedimientos.md §1): femenino, masculino, otro.
+ * «Sin dato» no es un valor: es la ausencia, y una regla que usa sexo con el
+ * dato ausente manda a revisar (nunca «no corresponde»).
+ */
+export const procedureSexValues = ['femenino', 'masculino', 'otro'] as const
+export type ProcedureSexValue = (typeof procedureSexValues)[number]
+
+/**
+ * Regla estructurada opcional de un procedimiento (parte B2 de Visitas, doc
+ * de decisiones §4). La escribe y aprueba una persona con desplegables, junto
+ * con la condición escrita; el extractor no la produce y no viaja al modelo
+ * (ver `extractedVisitSchema`). Los campos son opcionales y se combinan con
+ * Y; dentro de cada lista, O. La edad es en años cumplidos a la fecha de la
+ * visita. Una regla vacía se rechaza: sin regla, el procedimiento le
+ * corresponde a todos.
+ */
+export const procedureRuleSchema = z
+  .object({
+    /** Sexos a los que el procedimiento corresponde (uno o más). Ausente = cualquier sexo. */
+    sex: z.array(z.enum(procedureSexValues)).min(1).max(procedureSexValues.length).optional(),
+    /** Edad mínima en años cumplidos a la fecha de la visita. */
+    minAgeYears: z.number().int().min(0).max(MAX_SPEC_AGE_YEARS).optional(),
+    /** Edad máxima en años cumplidos a la fecha de la visita. */
+    maxAgeYears: z.number().int().min(0).max(MAX_SPEC_AGE_YEARS).optional(),
+    /** Ramas a las que corresponde (una o más, declaradas en spec.arms). Ausente = cualquier rama. */
+    arms: z.array(z.string().min(1).max(MAX_SPEC_VISIT_LABEL_CHARS)).min(1).max(MAX_SPEC_PROCEDURE_ARMS).optional(),
+  })
+  .refine(
+    (rule) =>
+      rule.sex !== undefined ||
+      rule.minAgeYears !== undefined ||
+      rule.maxAgeYears !== undefined ||
+      rule.arms !== undefined,
+    { message: 'La regla necesita al menos un campo: sexo, edad o rama.' },
+  )
+  .refine(
+    (rule) =>
+      rule.minAgeYears === undefined ||
+      rule.maxAgeYears === undefined ||
+      rule.minAgeYears <= rule.maxAgeYears,
+    { message: 'La edad mínima no puede superar la máxima.' },
+  )
+export type ProcedureRule = z.infer<typeof procedureRuleSchema>
 
 /** Visita del cronograma de actividades (SoA). */
 export const studyVisitSchema = z.object({
@@ -118,6 +168,24 @@ export const studyVisitSchema = z.object({
     )
     .max(MAX_SPEC_VISIT_PROCEDURES)
     .optional(),
+  /**
+   * Regla estructurada opcional por procedimiento (parte B2 de Visitas). La
+   * escribe la misma persona que la condición escrita, con desplegables; solo
+   * esta regla filtra, con tres estados siempre separados (corresponde / no
+   * corresponde / a revisar: un dato que falta nunca es un «no»). La evalúa
+   * `evaluateProcedureRule` en apps/web. Opcional: los specs viejos no la
+   * traen y sin regla el procedimiento se comporta como hoy. No viaja al
+   * modelo (ver `extractedVisitSchema`).
+   */
+  procedureRules: z
+    .array(
+      z.object({
+        procedure: z.string().min(1).max(MAX_SPEC_PROCEDURE_CHARS),
+        rule: procedureRuleSchema,
+      }),
+    )
+    .max(MAX_SPEC_VISIT_PROCEDURES)
+    .optional(),
   ...provenanceFields,
 })
 export type StudyVisit = z.infer<typeof studyVisitSchema>
@@ -130,10 +198,12 @@ export type StudyVisit = z.infer<typeof studyVisitSchema>
  * El esquema guardado (`studyVisitSchema`) sí tiene default, para que una
  * spec vieja siga parseando.
  */
-export const extractedVisitSchema = studyVisitSchema.omit({ procedureConditions: true }).extend({
-  windowBefore: z.number().int().nonnegative().nullable(),
-  windowAfter: z.number().int().nonnegative().nullable(),
-})
+export const extractedVisitSchema = studyVisitSchema
+  .omit({ procedureConditions: true, procedureRules: true })
+  .extend({
+    windowBefore: z.number().int().nonnegative().nullable(),
+    windowAfter: z.number().int().nonnegative().nullable(),
+  })
 
 /** Identificación del protocolo (portada / sinopsis). */
 export const studyIdentificationSchema = z.object({
@@ -183,6 +253,18 @@ export const studySpecSchema = z.object({
   endpoints: z.array(studyEndpointSchema).max(MAX_SPEC_ITEMS),
   visits: z.array(studyVisitSchema).max(MAX_SPEC_ITEMS),
   /**
+   * Ramas de procedimientos del protocolo (lista cerrada, D-P3): solo las que
+   * cambian QUÉ procedimientos se hacen — nunca la asignación de tratamiento
+   * de un estudio ciego. Las declara una persona al revisar el cronograma y
+   * de aquí salen las opciones de las reglas por procedimiento y, en la parte
+   * B1, de la carga de la rama del sujeto. El extractor no las produce. Sin
+   * ramas declaradas, ninguna regla puede usar rama.
+   */
+  arms: z
+    .array(z.string().min(1).max(MAX_SPEC_VISIT_LABEL_CHARS))
+    .max(MAX_SPEC_PROCEDURE_ARMS)
+    .optional(),
+  /**
    * Resultado por grupo (ADR-3 §2.4). Un grupo `invalid_output` deja la
    * extracción en `partial` y hay que reconocerlo para aprobar la spec.
    */
@@ -199,6 +281,24 @@ export const studySpecSchema = z.object({
     .array(z.string().max(MAX_SPEC_WARNING_CHARS))
     .max(MAX_SPEC_EXTRACTION_WARNINGS)
     .optional(),
+}).superRefine((spec, ctx) => {
+  // Consistencia entre niveles: una regla solo puede usar ramas declaradas
+  // en spec.arms. Sin esto, borrar una rama dejaría reglas huérfanas que
+  // ningún sujeto podría satisfacer (y el desplegable no las ofrecería).
+  const declared = new Set(spec.arms ?? [])
+  spec.visits.forEach((visit, visitIndex) => {
+    for (const [entryIndex, entry] of (visit.procedureRules ?? []).entries()) {
+      for (const arm of entry.rule.arms ?? []) {
+        if (!declared.has(arm)) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['visits', visitIndex, 'procedureRules', entryIndex, 'rule', 'arms'],
+            message: `La rama «${arm}» no está declarada en las ramas del protocolo.`,
+          })
+        }
+      }
+    }
+  })
 })
 export type StudySpec = z.infer<typeof studySpecSchema>
 
