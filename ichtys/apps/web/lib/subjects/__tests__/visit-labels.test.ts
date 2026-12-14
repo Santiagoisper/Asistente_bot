@@ -10,7 +10,7 @@ vi.mock('@ichtys/ingestion/study-spec', () => ({
 }))
 
 import { loadStudyVisitLabels } from '../study-visit-names'
-import { GENERIC_VISIT_LABELS, isAllowedVisitLabel, protocolVisitLabels, UNSCHEDULED_VISIT, visitForLabel, visitOptions } from '../visit-labels'
+import { GENERIC_VISIT_LABELS, isAllowedVisitLabel, optionValueForVisitName, protocolVisitLabels, UNSCHEDULED_VISIT, visitForLabel, visitOptions } from '../visit-labels'
 
 const SCOPE = { orgId: 'org-1', studyId: 'study-1' }
 const visit = (name: string, label: string | null = null) => ({ name, label })
@@ -103,5 +103,22 @@ describe('visitas del estudio para el servidor', () => {
   it('sin protocolo, o con uno ilegible, no hay visitas: queda la lista corta', async () => {
     store.getLatestStudySpec.mockResolvedValueOnce(null).mockResolvedValueOnce({ spec: { roto: true } })
     expect(await loadStudyVisitLabels(SCOPE)).toEqual([])
+  })
+})
+
+describe('optionValueForVisitName: la visita que toca según el circuito', () => {
+  const visits = [
+    { name: 'Basal', label: 'Semana 0' },
+    { name: 'Seguimiento', label: 'Semana 4' },
+    { name: 'Seguimiento', label: 'Semana 8' },
+    { name: 'Visita 3', label: null },
+  ]
+  it('encuentra la opción por nombre sin importar mayúsculas ni espacios', () => {
+    expect(optionValueForVisitName(visits, ' visita  3 ')).toBe('Visita 3')
+    expect(optionValueForVisitName(visits, 'basal')).toBe('Basal')
+  })
+  it('no adivina: nombre repetido o ausente da null', () => {
+    expect(optionValueForVisitName(visits, 'Seguimiento')).toBeNull()
+    expect(optionValueForVisitName(visits, 'Visita 9')).toBeNull()
   })
 })
