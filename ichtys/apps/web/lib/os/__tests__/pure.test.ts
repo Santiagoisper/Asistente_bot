@@ -54,9 +54,9 @@ describe('saludo en hora de Buenos Aires (UTC-3)', () => {
 })
 
 describe('menú', () => {
-  it('tiene los diez módulos de la captura, en orden', () => {
+  it('tiene los módulos de la captura más Dictado, en orden', () => {
     expect(OS_NAV.filter((item) => item.group === 'main').map((item) => item.label)).toEqual([
-      'Inicio', 'Agenda', 'Visitas', 'Protocolos', 'Laboratorios', 'Queries', 'Operación', 'Viáticos', 'Integraciones', 'Métricas',
+      'Inicio', 'Agenda', 'Dictado', 'Visitas', 'Protocolos', 'Laboratorios', 'Queries', 'Operación', 'Viáticos', 'Integraciones', 'Métricas',
     ])
   })
 

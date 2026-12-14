@@ -47,10 +47,10 @@ describe('cáscara del OS', () => {
     expect(current.map((link) => link.textContent)).toEqual(['Protocolos'])
   })
 
-  it('muestra los diez módulos y rotula los que todavía no existen', () => {
+  it('muestra los once módulos (con Dictado) y rotula los que todavía no existen', () => {
     render('/inicio', 0)
     const links = Array.from(container.querySelectorAll('nav[aria-label="Módulos"] a'))
-    expect(links).toHaveLength(10)
+    expect(links).toHaveLength(11)
     const soon = links.filter((link) => link.textContent?.includes('Próximamente')).map((link) => link.getAttribute('href'))
     expect(soon).toEqual(['/visitas', '/metricas'])
   })
