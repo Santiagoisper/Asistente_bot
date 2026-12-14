@@ -726,7 +726,7 @@ export function DictationPanel({ subjectCode, studyId, subjectId, onDraft, onDis
                 {takesNotice({ takes, tooLarge, retentionDays: DICTATION_AUDIO_RETENTION_DAYS })}
               </p>
               {draft.weakSegments.length > 0 ? (
-                <div role="alert" className="rounded-sm border border-alphi-amber bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                <div role="alert" className="rounded-sm border border-alphi-warning/40 bg-alphi-warningsoft px-3 py-2 text-xs text-alphi-warning">
                   <p className="font-semibold">Hay {draft.weakSegments.length} tramo(s) de voz mucho más baja. Podría ser otra persona o parte del dictado. Escuchá la grabación y revisá el texto antes de guardar.</p>
                   <ul className="mt-1 list-disc pl-5">
                     {draft.weakSegments.map((segment, index) => (
