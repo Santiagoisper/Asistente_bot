@@ -7,6 +7,7 @@ import { useEffect, useId, useState, type FormEvent } from 'react'
 import { agendaItemKind, type AgendaItemKind, type AgendaItemStatus } from '@ichtys/db/enums'
 import { KIND_LABELS, STATUS_LABELS, TITLE_SUGGESTIONS } from '../../lib/agenda/agenda-schema'
 import { addDays, dayLabel, isDayKey, isTimeOfDay, shortDayLabel } from '../../lib/agenda/agenda-time'
+import { VisitPicker } from './visit-picker'
 import { agendaError, daySummary, subjectOptions, subjectPlaceholder, type AgendaCard, type SubjectLoad } from '../../lib/agenda/agenda-view'
 
 interface StudyChoice {
@@ -59,6 +60,7 @@ export function AgendaBoard({ day, today, week, counts, cards, studies, canEdit 
   const [notes, setNotes] = useState('')
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
+  const [visitRepeated, setVisitRepeated] = useState(false)
 
   useEffect(() => setNewDay(day), [day])
 
@@ -105,7 +107,7 @@ export function AgendaBoard({ day, today, week, counts, cards, studies, canEdit 
     }
   }
 
-  const formProblem = !studyId ? 'Elegí el estudio.' : title.trim().length < 2 ? 'Escribí el nombre del turno.' : !isDayKey(newDay) ? 'Elegí el día.' : !isTimeOfDay(time) ? 'Elegí la hora.' : null
+  const formProblem = visitRepeated ? 'Esa visita ya se hizo: elegí la que sigue.' : !studyId ? 'Elegí el estudio.' : title.trim().length < 2 ? 'Escribí el nombre del turno.' : !isDayKey(newDay) ? 'Elegí el día.' : !isTimeOfDay(time) ? 'Elegí la hora.' : null
 
   async function create(event: FormEvent) {
     event.preventDefault()
@@ -260,6 +262,7 @@ export function AgendaBoard({ day, today, week, counts, cards, studies, canEdit 
                 </label>
               </div>
             </div>
+            {kind === 'visit' && subjectId ? <VisitPicker studyId={studyId} subjectId={subjectId} title={title} onPick={setTitle} onRepeated={setVisitRepeated} /> : null}
             <label className="flex flex-col gap-1.5 text-sm font-semibold text-alphi-ink" htmlFor={`${formId}-notes`}>
               Notas (opcional)
               <textarea id={`${formId}-notes`} className={`${fieldClass} min-h-20 py-2`} value={notes} maxLength={500} onChange={(event) => setNotes(event.target.value)} />
