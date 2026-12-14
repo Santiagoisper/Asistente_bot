@@ -158,6 +158,9 @@ export const auditAction = [
   // TS, sin migración; el registro lleva a quién, el rol, las tareas y las fechas, nunca texto libre (R3).
   'study_delegation.granted',
   'study_delegation.revoked',
+  // Datos del sujeto (migración 0037): cargar o corregir sexo y nacimiento. Texto en la base con este listado TS, sin
+  // migración; el registro lleva qué campos cambiaron, quién y cuándo, nunca el valor (R3, R5).
+  'subject_attributes.recorded',
 ] as const
 export type AuditAction = (typeof auditAction)[number]
 
