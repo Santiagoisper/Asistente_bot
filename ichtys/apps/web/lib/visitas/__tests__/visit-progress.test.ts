@@ -3,7 +3,7 @@ import { activeCompletions, canRegister, computeVisitProgress, type VisitRecordL
 import type { VisitSheetRow } from '../visit-sheet'
 
 const sheet = ['V1', 'V2', 'V3', 'V4'].map(
-  (name, i) => ({ order: i + 1, name, label: null, day: null, window: '—', procedures: [], sourcePages: [], needsReview: false }) as VisitSheetRow,
+  (name, i) => ({ order: i + 1, name, label: null, day: null, window: '—', procedures: [], conditions: [], sourcePages: [], needsReview: false }) as VisitSheetRow,
 )
 const done = (id: string, visitName: string): VisitRecordLite => ({ id, kind: 'completed', visitName, occurredOn: '2026-12-01', voidsId: null })
 const voided = (id: string, voidsId: string): VisitRecordLite => ({ id, kind: 'voided', visitName: 'x', occurredOn: null, voidsId })

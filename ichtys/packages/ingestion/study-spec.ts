@@ -32,6 +32,8 @@ export type SpecConfidence = (typeof specConfidence)[number]
 export const MAX_SPEC_ITEMS = 2_000
 /** Procedimientos máximos por visita del SoA. */
 export const MAX_SPEC_VISIT_PROCEDURES = 200
+/** Largo máximo de la condición escrita para un procedimiento ("solo mujeres en edad fértil"). */
+export const MAX_SPEC_PROCEDURE_CONDITION_CHARS = 300
 /** Advertencias de extracción máximas guardadas junto al spec. */
 export const MAX_SPEC_EXTRACTION_WARNINGS = 200
 /** Páginas de fuente citadas por item (protocolos de 200-350 páginas). */
@@ -102,6 +104,20 @@ export const studyVisitSchema = z.object({
   procedures: z
     .array(z.string().min(1).max(MAX_SPEC_PROCEDURE_CHARS))
     .max(MAX_SPEC_VISIT_PROCEDURES),
+  /**
+   * Condición de un procedimiento ("solo mujeres en edad fértil", "rama B"). La escribe una persona al editar el
+   * borrador y vale cuando se aprueba el protocolo: el extractor no la produce. Opcional: los specs viejos no la
+   * traen. No viaja al modelo (ver `extractedVisitSchema`).
+   */
+  procedureConditions: z
+    .array(
+      z.object({
+        procedure: z.string().min(1).max(MAX_SPEC_PROCEDURE_CHARS),
+        condition: z.string().min(1).max(MAX_SPEC_PROCEDURE_CONDITION_CHARS),
+      }),
+    )
+    .max(MAX_SPEC_VISIT_PROCEDURES)
+    .optional(),
   ...provenanceFields,
 })
 export type StudyVisit = z.infer<typeof studyVisitSchema>
@@ -114,7 +130,7 @@ export type StudyVisit = z.infer<typeof studyVisitSchema>
  * El esquema guardado (`studyVisitSchema`) sí tiene default, para que una
  * spec vieja siga parseando.
  */
-export const extractedVisitSchema = studyVisitSchema.extend({
+export const extractedVisitSchema = studyVisitSchema.omit({ procedureConditions: true }).extend({
   windowBefore: z.number().int().nonnegative().nullable(),
   windowAfter: z.number().int().nonnegative().nullable(),
 })
