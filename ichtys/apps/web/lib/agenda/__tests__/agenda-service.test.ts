@@ -6,6 +6,7 @@ const store = vi.hoisted(() => ({
   items: [] as Array<Record<string, unknown>>,
   subjectQueries: 0,
   lastSet: null as Record<string, unknown> | null,
+  lastWhere: null as unknown,
   updateHits: true,
 }))
 
@@ -15,7 +16,8 @@ vi.mock('@ichtys/db', async (importOriginal) => {
   const db = {
     select: () => ({
       from: (table: unknown) => ({
-        where: () => {
+        where: (condition: unknown) => {
+          if (table === original.agendaItems) store.lastWhere = condition
           if (table === original.subjects) store.subjectQueries += 1
           const rows = rowsOf(table)
           return Object.assign(Promise.resolve(rows), { limit: async () => rows, orderBy: () => ({ limit: async () => rows }) })
@@ -39,6 +41,7 @@ vi.mock('@ichtys/db', async (importOriginal) => {
 })
 
 import { db } from '@ichtys/db'
+import { PgDialect } from 'drizzle-orm/pg-core'
 import { AgendaError, createAgendaItem, listAgenda, UNREADABLE_TITLE, updateAgendaItem } from '../agenda-service'
 
 const BA = 'America/Argentina/Buenos_Aires'
@@ -180,5 +183,27 @@ describe('agenda — listado', () => {
 
   it('sin turnos no consulta nada más', async () => {
     expect(await listAgenda({ ...range, includeSubjects: true })).toEqual([])
+  })
+})
+
+describe('agenda — filtro por médico asignado', () => {
+  const range = { orgId: 'org-9', scope: { kind: 'all' } as never, from: new Date('2026-11-16T00:00:00Z'), to: new Date('2026-11-23T00:00:00Z'), includeSubjects: false }
+  const query = () => new PgDialect().sqlToQuery(store.lastWhere as never)
+
+  it('con médico, la consulta lleva la organización y el médico', async () => {
+    store.items = [{ id: 'a', studyId: 'study-1', subjectId: null, title: 'Visita', titleEncrypted: null, kind: 'visit', startsAt: new Date('2026-11-16T12:00:00Z'), durationMinutes: 30, status: 'scheduled', notesEncrypted: null, assignedUserId: 'user_7', assignedOverrideReason: null }]
+    const entries = await listAgenda({ ...range, assignedUserId: 'user_7' })
+    expect(entries).toHaveLength(1)
+    const { sql, params } = query()
+    expect(sql).toContain('"assigned_user_id"')
+    expect(params).toContain('user_7')
+    expect(params).toContain('org-9')
+  })
+
+  it('sin médico, no filtra por médico pero sigue filtrando por organización', async () => {
+    await listAgenda(range)
+    const { sql, params } = query()
+    expect(sql).not.toContain('"assigned_user_id"')
+    expect(params).toContain('org-9')
   })
 })

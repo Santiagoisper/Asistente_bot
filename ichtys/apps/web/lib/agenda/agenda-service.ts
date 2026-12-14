@@ -125,7 +125,15 @@ function readTitle(row: { titleEncrypted: string | null; title: string | null })
 }
 
 /** Turnos entre dos instantes, ordenados por hora. */
-export async function listAgenda(params: { orgId: string; scope: StudyScope; from: Date; to: Date; includeSubjects: boolean }): Promise<AgendaEntry[]> {
+export async function listAgenda(params: {
+  orgId: string
+  scope: StudyScope
+  from: Date
+  to: Date
+  includeSubjects: boolean
+  /** Si viene, solo los turnos con ese médico asignado (la organización va siempre). */
+  assignedUserId?: string
+}): Promise<AgendaEntry[]> {
   const rows = await db
     .select()
     .from(agendaItems)
@@ -135,6 +143,7 @@ export async function listAgenda(params: { orgId: string; scope: StudyScope; fro
         studyScopeFilter(params.scope, agendaItems.studyId),
         gte(agendaItems.startsAt, params.from),
         lt(agendaItems.startsAt, params.to),
+        params.assignedUserId === undefined ? undefined : eq(agendaItems.assignedUserId, params.assignedUserId),
       ),
     )
     .orderBy(asc(agendaItems.startsAt))
