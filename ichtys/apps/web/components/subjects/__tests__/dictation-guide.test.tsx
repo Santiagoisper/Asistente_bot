@@ -88,7 +88,7 @@ describe('DictationGuide — lo que pide este estudio', () => {
 
   it('queda arriba de los apartados: es lo primero que se lee', () => {
     act(() => root.render(<DictationGuide studyPrompts={prompts} />))
-    const titles = [...container.querySelectorAll('h4')].map((title) => title.textContent)
+    const titles = [...container.querySelectorAll('details details > summary')].map((title) => title.textContent)
     expect(titles[0]).toBe('Para este estudio, decí también')
   })
 })
@@ -148,7 +148,7 @@ describe('DictationGuide — lo que el cronograma del protocolo pide en esta vis
   it('va después de lo que falta para los criterios y antes de los apartados', () => {
     const prompts = studyDictationPrompts([{ criterionNumber: '2.3', status: 'unknown', missing: ['weight-height'] }])
     act(() => root.render(<DictationGuide studyPrompts={prompts} visit={visit} visitsAvailable />))
-    const titles = [...container.querySelectorAll('h4')].map((title) => title.textContent)
+    const titles = [...container.querySelectorAll('details details > summary')].map((title) => title.textContent)
     expect(titles.slice(0, 3)).toEqual(['Para este estudio, decí también', 'En esta visita, el protocolo pide', 'Decí el apartado y después el dato'])
   })
 })

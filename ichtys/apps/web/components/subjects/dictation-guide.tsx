@@ -9,12 +9,13 @@
  */
 import { DICTATION_GLOSSARY, DICTATION_GUIDE_RULES, DICTATION_GUIDE_STEPS, type ProtocolVisit, type StudyPrompt } from '@ichtys/clinical'
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+/** Cada apartado de la guía es un desplegable: se abre el que hace falta, no se lee una sábana. */
+function Section({ title, children, open = false }: { title: string; children: React.ReactNode; open?: boolean }) {
   return (
-    <section className="space-y-1">
-      <h4 className="text-[11px] font-bold uppercase tracking-wide text-alphi-inkmuted">{title}</h4>
-      {children}
-    </section>
+    <details open={open} className="group rounded-md border border-alphi-line/60 px-2 py-1">
+      <summary className="cursor-pointer select-none text-[11px] font-bold uppercase tracking-wide text-alphi-inkmuted">{title}</summary>
+      <div className="mt-1 space-y-1">{children}</div>
+    </details>
   )
 }
 
@@ -29,7 +30,7 @@ const quoted = (phrases: readonly string[]) => phrases.map((phrase) => `«${phra
  */
 function StudyPrompts({ prompts, unapproved }: { prompts: readonly StudyPrompt[]; unapproved: boolean }) {
   return (
-    <Section title="Para este estudio, decí también">
+    <Section title="Para este estudio, decí también" open>
       <ul className="space-y-1.5">
         {prompts.map((prompt) => (
           <li key={prompt.id}>
@@ -68,7 +69,7 @@ function VisitProcedures({ visit, unapproved }: { visit: ProtocolVisit; unapprov
   const inView = visit.procedures.slice(0, PROCEDURES_IN_VIEW)
   const folded = visit.procedures.slice(PROCEDURES_IN_VIEW)
   return (
-    <Section title="En esta visita, el protocolo pide">
+    <Section title="En esta visita, el protocolo pide" open>
       <p className="text-xs text-alphi-inkmuted">
         <span className={said}>{visit.label ? `${visit.name} · ${visit.label}` : visit.name}</span>
         {pages.length > 0 ? ` (${pages.length > 1 ? 'pp.' : 'p.'} ${pages.join(', ')} del protocolo)` : null}
@@ -133,7 +134,7 @@ export function DictationGuide({ studyPrompts = [], unapprovedProtocol = false, 
             <p className="text-xs text-alphi-inkmuted">Escribí qué visita es, debajo del cuadro, y acá aparece lo que el protocolo pide para esa visita.</p>
           ) : null}
 
-          <Section title="Decí el apartado y después el dato">
+          <Section title="Decí el apartado y después el dato" open>
             <ol className="space-y-1">
               {DICTATION_GUIDE_STEPS.map((step, index) => (
                 <li key={step.title} className="grid grid-cols-[1.25rem_minmax(0,1fr)]" title={step.hint}>

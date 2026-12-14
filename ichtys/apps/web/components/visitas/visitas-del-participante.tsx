@@ -85,9 +85,11 @@ export function VisitasDelParticipante({ studyId, subjectId }: { studyId: string
       <h2 id="visitas-titulo" className="text-base font-semibold">
         Visitas del protocolo
       </h2>
-      <p className="mt-1 text-sm text-alphi-inkmuted">
-        Qué visita ya hizo este paciente y cuál le toca. Una visita hecha no se repite: si se registró por error, se anula con un motivo y queda constancia.
-      </p>
+      <p className="mt-1 text-sm text-alphi-inkmuted">Qué visita ya hizo este paciente y cuál le toca.</p>
+      <details className="mt-1 text-sm text-alphi-inkmuted">
+        <summary className="cursor-pointer text-alphi-accent">Cómo se corrige un registro</summary>
+        <p className="mt-1">Una visita hecha no se repite: si se registró por error, se anula con un motivo y queda constancia.</p>
+      </details>
       {aviso && (
         <p role="alert" className="mt-2 text-sm text-alphi-danger">
           {aviso}
@@ -139,8 +141,17 @@ export function VisitasDelParticipante({ studyId, subjectId }: { studyId: string
                     </span>
                   )}
                 </div>
-                {f.suggested && f.visit.procedures.length > 0 && (
-                  <p className="mt-1 text-alphi-inkmuted">Procedimientos: {f.visit.procedures.join(' · ')}</p>
+                {f.visit.procedures.length > 0 && (
+                  <details className="mt-1 text-alphi-inkmuted" open={f.suggested}>
+                    <summary className="cursor-pointer text-alphi-accent">
+                      {f.visit.procedures.length} {f.visit.procedures.length === 1 ? 'procedimiento' : 'procedimientos'}
+                    </summary>
+                    <ul className="mt-1 list-disc pl-5">
+                      {f.visit.procedures.map((p, i) => (
+                        <li key={`${i}-${p}`}>{p}</li>
+                      ))}
+                    </ul>
+                  </details>
                 )}
                 {f.state === 'done' && f.recordId !== null && anulando === f.recordId && (
                   <div className="mt-2 flex flex-col gap-2">
