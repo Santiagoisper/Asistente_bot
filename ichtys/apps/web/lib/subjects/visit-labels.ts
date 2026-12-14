@@ -44,6 +44,17 @@ function protocolEntries<T extends NamedVisit>(visits: readonly T[]): Array<{ va
   return entries
 }
 
+/**
+ * El rótulo de la lista que corresponde a una visita por su nombre (la que el circuito de visitas dice
+ * que toca). Compara sin mayúsculas ni espacios de más; `null` si el cronograma no la tiene. Si el nombre
+ * se repite y la lista distingue por etiqueta de tiempo, no hay una única opción y devuelve `null`.
+ */
+export function optionValueForVisitName(visits: readonly NamedVisit[], name: string): string | null {
+  const wanted = name.trim().replace(/\s+/g, ' ').toLowerCase()
+  const matches = protocolEntries(visits).filter((entry) => entry.visit.name.trim().replace(/\s+/g, ' ').toLowerCase() === wanted)
+  return matches.length === 1 ? matches[0]!.value : null
+}
+
 /** Los rótulos de visita que valen para un cronograma: lo que el servidor compara con lo recibido. */
 export function protocolVisitLabels(visits: readonly NamedVisit[]): string[] {
   return protocolEntries(visits).map((entry) => entry.value)

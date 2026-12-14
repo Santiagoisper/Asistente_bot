@@ -6,9 +6,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { mergeDictationAddition, NOT_MENTIONED, studyDictationPrompts, type ProtocolVisit } from '@ichtys/clinical'
 import { bloodPressureProposalLabel, uniqueConditions } from '../../lib/subjects/proposal-display'
 import { newerDraftNotice, specPendingApprovalNotice, unapprovedSpecNotice } from '../../lib/subjects/spec-notice'
-import { visitForLabel, visitOptions } from '../../lib/subjects/visit-labels'
+import { optionValueForVisitName, visitForLabel, visitOptions } from '../../lib/subjects/visit-labels'
 import { DictationPanel, type DictationRecording, type DictationSource } from './dictation-panel'
 import { DictationGuide } from './dictation-guide'
+import { pickerVisitsFrom, suggestedVisitName } from '../../lib/visitas/agenda-picker'
 import { SubjectConsentsCard } from './subject-consents-card'
 import { ProfileUnreadableNotice } from './profile-unreadable-notice'
 import { profileWriteErrorMessage, PROPOSAL_OF_VOIDED_EVOLUTION_CODE, PROPOSAL_OF_VOIDED_EVOLUTION_MESSAGE } from '../../lib/subjects/profile-write-messages'
@@ -234,6 +235,9 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
   /** Sube con cada guardado: le avisa al panel de dictado que vuelva al inicio. */
   const [savedCount, setSavedCount] = useState(0)
   const [visitLabel, setVisitLabel] = useState('')
+  /** La visita que toca según las visitas registradas: se ofrece ya elegida, una sola vez por pantalla. */
+  const [circuitVisit, setCircuitVisit] = useState<string | null>(null)
+  const circuitAskedRef = useRef(false)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -250,6 +254,21 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
   const protocolVisit = useMemo(() => visitForLabel(visitLabel, protocolVisits), [visitLabel, protocolVisits])
   /** El rótulo se elige de una lista: se guarda en claro y no puede ser texto libre. */
   const visitChoices = useMemo(() => visitOptions(protocolVisits), [protocolVisits])
+
+  useEffect(() => {
+    if (circuitAskedRef.current || protocolVisits.length === 0) return
+    circuitAskedRef.current = true
+    fetch(`/api/studies/${studyId}/subjects/${subjectId}/visitas`, { cache: 'no-store' })
+      .then(async (res) => {
+        if (!res.ok) return
+        const next = suggestedVisitName(pickerVisitsFrom(await res.json().catch(() => null)))
+        const value = next ? optionValueForVisitName(protocolVisits, next) : null
+        if (!value) return
+        setCircuitVisit(value)
+        setVisitLabel((current) => current || value)
+      })
+      .catch(() => undefined)
+  }, [protocolVisits, studyId, subjectId])
 
   const loadScreening = useCallback(async () => {
     try {
@@ -699,6 +718,7 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
               ))}
             </select>
             <p className="mt-1 max-w-sm text-xs text-alphi-inkmuted">
+              {circuitVisit ? `Según las visitas registradas, a este paciente le toca: ${circuitVisit}. ` : ''}
               {protocolVisits.length > 0 ? 'Son las visitas del cronograma del protocolo.' : 'Este estudio todavía no tiene cronograma extraído: es una lista corta.'}{' '}
               Sirve para encontrarla después: aparece junto a la fecha en el historial. No forma parte del texto clínico.
             </p>
