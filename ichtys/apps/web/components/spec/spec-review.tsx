@@ -5,6 +5,7 @@ import Link from 'next/link'
 import type { StudySpec, StudyEndpoint, StudyVisit } from '@ichtys/ingestion'
 import type { MedicalAnnotation } from '@ichtys/rag/medical-annotator'
 import type { AnnotatedCriterion } from '../../app/(app)/studies/[id]/spec/page'
+import { conditionsToText, parseConditions } from '../../lib/visitas/procedure-conditions'
 import type { SpecDiff, CriterionDiff, EndpointDiff, VisitDiff } from '../../lib/spec-diff'
 import {
   VisitWindowFields,
@@ -613,6 +614,7 @@ type VisitDraft = {
   windowBefore: string
   windowAfter: string
   procedures: string // CSV string; split on save
+  conditions: string // «procedimiento = condición», una por línea
 }
 
 function visitDraftFrom(visit: StudyVisit): VisitDraft {
@@ -624,6 +626,7 @@ function visitDraftFrom(visit: StudyVisit): VisitDraft {
     windowBefore: window.before,
     windowAfter: window.after,
     procedures: visit.procedures.join(', '),
+    conditions: conditionsToText(visit.procedureConditions),
   }
 }
 
@@ -662,17 +665,24 @@ function VisitRow({
       setSaveError(window.error)
       return
     }
+    const procedures = draft.procedures
+      .split(',')
+      .map((p) => p.trim())
+      .filter(Boolean)
+    const parsedConditions = parseConditions(draft.conditions, procedures)
+    if (!parsedConditions.ok) {
+      setSaveError(parsedConditions.error)
+      return
+    }
     const updated: Partial<StudyVisit> = {
+      procedureConditions: parsedConditions.conditions.length > 0 ? parsedConditions.conditions : undefined,
       name: draft.name.trim(),
       label: draft.label.trim() || null,
       day: draft.day.trim() !== '' ? parseInt(draft.day, 10) : null,
       windowBefore: window.windowBefore,
       windowAfter: window.windowAfter,
       windowDays: window.windowDays,
-      procedures: draft.procedures
-        .split(',')
-        .map((p) => p.trim())
-        .filter(Boolean),
+      procedures,
     }
     if (updated.day !== null && isNaN(updated.day as number)) {
       setSaveError('El día debe ser un número entero.')
@@ -745,6 +755,19 @@ function VisitRow({
                 rows={3}
                 disabled={saving}
                 placeholder="Signos vitales, Analítica de laboratorio, ECG"
+                className="w-full rounded-md border border-alphi-line bg-white px-3 py-2 text-sm leading-relaxed text-alphi-ink focus:border-alphi-accent focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus resize-y"
+              />
+            </div>
+            <div className="col-span-2">
+              <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-alphi-inkmuted">
+                Condiciones <span className="font-normal normal-case">(opcional, una por línea: procedimiento = condición)</span>
+              </p>
+              <textarea
+                value={draft.conditions}
+                onChange={(e) => setDraft((d) => ({ ...d, conditions: e.target.value }))}
+                rows={2}
+                disabled={saving}
+                placeholder="Test de embarazo = solo mujeres en edad fértil"
                 className="w-full rounded-md border border-alphi-line bg-white px-3 py-2 text-sm leading-relaxed text-alphi-ink focus:border-alphi-accent focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus resize-y"
               />
             </div>

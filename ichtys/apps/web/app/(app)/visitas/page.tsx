@@ -116,7 +116,10 @@ export default async function VisitasPage({ searchParams }: { searchParams?: Pro
                     ) : (
                       <ul className="flex list-disc flex-col gap-1 pl-5 text-sm text-alphi-ink">
                         {row.procedures.map((p, i) => (
-                          <li key={`${i}-${p}`}>{p}</li>
+                          <li key={`${i}-${p}`}>
+                            {p}
+                            {row.conditions[i] ? <span className="ml-1 rounded-sm bg-alphi-band px-1.5 py-0.5 text-b-help text-alphi-inkmuted">Solo si: {row.conditions[i]}</span> : null}
+                          </li>
                         ))}
                       </ul>
                     )}

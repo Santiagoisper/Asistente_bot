@@ -1,4 +1,5 @@
 import type { StudySpec } from '@ichtys/ingestion'
+import { conditionFor } from './procedure-conditions'
 import { formatVisitWindow } from '@ichtys/ingestion/visit-window-format'
 
 /**
@@ -15,6 +16,8 @@ export interface VisitSheetRow {
   /** «±3 d», «−2/+5 d» o «—» si el protocolo no trae ventana. */
   window: string
   procedures: string[]
+  /** La condición escrita para cada procedimiento, en el mismo orden (null si no tiene). */
+  conditions: (string | null)[]
   sourcePages: number[]
   /** El extractor dudó de esta visita: se pide revisarla contra el protocolo. */
   needsReview: boolean
@@ -28,6 +31,7 @@ export function buildVisitSheet(spec: Pick<StudySpec, 'visits'>): VisitSheetRow[
     day: visit.day,
     window: formatVisitWindow(visit),
     procedures: visit.procedures,
+    conditions: conditionFor(visit),
     sourcePages: [...new Set(visit.sourcePages)].sort((a, b) => a - b),
     needsReview: visit.confidence === 'low',
   }))
