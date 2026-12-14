@@ -15,7 +15,7 @@ const mocks = vi.hoisted(() => {
       super(code)
     }
   }
-  return { AccessError: MockAccessError, VisitError: MockVisitError, validateSubjectAccess: vi.fn(), limit: vi.fn(), schedule: vi.fn(), list: vi.fn(), register: vi.fn(), voidVisit: vi.fn() }
+  return { AccessError: MockAccessError, VisitError: MockVisitError, validateSubjectAccess: vi.fn(), limit: vi.fn(), schedule: vi.fn(), list: vi.fn(), register: vi.fn(), voidVisit: vi.fn(), currentAttrs: vi.fn() }
 })
 
 vi.mock('@ichtys/auth', () => ({
@@ -25,9 +25,12 @@ vi.mock('@ichtys/auth', () => ({
 vi.mock('../../../../../../../../lib/security/clinical-rate-limit', () => ({ clinicalRateLimit: mocks.limit }))
 vi.mock('../../../../../../../../lib/visitas/schedule', () => ({ loadVisitSchedule: mocks.schedule }))
 vi.mock('../../../../../../../../lib/visitas/visit-store', () => ({ VisitError: mocks.VisitError, listSubjectVisits: mocks.list, registerVisit: mocks.register, voidVisit: mocks.voidVisit }))
+vi.mock('../../../../../../../../lib/subjects/subject-attributes-service', () => ({ getCurrentAttributes: mocks.currentAttrs }))
 
 import { GET, POST, isAcceptableVisitDay } from '../route'
 import { POST as ANULAR } from '../anular/route'
+// La clave del mapa de reglas usa la misma normalización que la ruta: no duplicar la convención.
+import { normalizeVisitName } from '../../../../../../../../lib/visitas/visit-progress'
 
 const STUDY = '11111111-1111-4111-8111-111111111111'
 const SUBJECT = '22222222-2222-4222-8222-222222222222'
@@ -43,10 +46,11 @@ beforeEach(() => {
   vi.clearAllMocks()
   mocks.validateSubjectAccess.mockReset().mockResolvedValue(context)
   mocks.limit.mockReset().mockResolvedValue(null)
-  mocks.schedule.mockReset().mockResolvedValue({ sheet, approved: true })
+  mocks.schedule.mockReset().mockResolvedValue({ sheet, approved: true, rulesByName: new Map() })
   mocks.list.mockReset().mockResolvedValue([])
   mocks.register.mockReset().mockResolvedValue({ id: 'nuevo' })
   mocks.voidVisit.mockReset().mockResolvedValue({ id: 'anulacion' })
+  mocks.currentAttrs.mockReset().mockResolvedValue(null)
 })
 
 describe('quién puede', () => {
@@ -83,9 +87,54 @@ describe('GET', () => {
     expect(res.status).toBe(200)
     expect(res.headers.get('Cache-Control')).toBe('no-store')
     expect(mocks.list).toHaveBeenCalledWith(SCOPE)
+    expect(mocks.currentAttrs).toHaveBeenCalledWith(SCOPE)
     const cuerpo = await res.json()
     expect(cuerpo.approved).toBe(true)
     expect(cuerpo.progress[0]).toMatchObject({ state: 'pending', suggested: true })
+    // Sin reglas en el protocolo, el filtro viene null: la pantalla muestra la lista completa.
+    expect(cuerpo.progress[0].filter).toBe(null)
+  })
+
+  it('con reglas y datos cargados, clasifica los procedimientos de cada visita para este paciente', async () => {
+    mocks.schedule.mockResolvedValueOnce({
+      sheet: [{ ...sheet[0], procedures: ['Ecografía', 'Mamografía'] }],
+      approved: true,
+      rulesByName: new Map([[normalizeVisitName('V1'), [{ procedure: 'Mamografía', rule: { sex: ['masculino'] } }]]]),
+    })
+    mocks.currentAttrs.mockResolvedValueOnce({ sex: 'femenino', birth: null, arm: null, recordedAt: null })
+    const cuerpo = await (await GET(pedido(), params)).json()
+    expect(cuerpo.progress[0].filter).toEqual({
+      corresponds: ['Ecografía'],
+      needsReview: [],
+      notCorresponds: [{ procedure: 'Mamografía', reason: 'solo sexo masculino' }],
+    })
+  })
+
+  it('sin los datos del paciente, lo que tiene regla va a revisar con lo que falta — nunca a «no corresponde»', async () => {
+    mocks.schedule.mockResolvedValueOnce({
+      sheet: [{ ...sheet[0], procedures: ['Mamografía'] }],
+      approved: true,
+      rulesByName: new Map([[normalizeVisitName('V1'), [{ procedure: 'Mamografía', rule: { sex: ['masculino'], minAgeYears: 18 } }]]]),
+    })
+    const cuerpo = await (await GET(pedido(), params)).json()
+    expect(cuerpo.progress[0].filter).toEqual({
+      corresponds: [],
+      needsReview: [{ procedure: 'Mamografía', missing: ['sex', 'birth'], missingLabel: 'sexo/edad' }],
+      notCorresponds: [],
+    })
+  })
+
+  it('si los datos del paciente no se pueden leer, el avance no se rompe', async () => {
+    mocks.schedule.mockResolvedValueOnce({
+      sheet: [{ ...sheet[0], procedures: ['Mamografía'] }],
+      approved: true,
+      rulesByName: new Map([[normalizeVisitName('V1'), [{ procedure: 'Mamografía', rule: { sex: ['masculino'] } }]]]),
+    })
+    mocks.currentAttrs.mockRejectedValueOnce(new Error('sin tabla'))
+    const res = await GET(pedido(), params)
+    expect(res.status).toBe(200)
+    const cuerpo = await res.json()
+    expect(cuerpo.progress[0].filter.needsReview).toEqual([{ procedure: 'Mamografía', missing: ['sex'], missingLabel: 'sexo' }])
   })
 })
 

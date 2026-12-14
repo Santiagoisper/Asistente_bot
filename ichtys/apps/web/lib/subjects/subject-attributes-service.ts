@@ -34,7 +34,7 @@ export interface SubjectAttributesView {
   recordedAt: string
 }
 
-export type ChangedAttribute = 'sex' | 'birth'
+export type ChangedAttribute = 'sex' | 'birth' | 'arm'
 
 const scopeFilter = (scope: AttributeScope) =>
   and(eq(subjectAttributes.organizationId, scope.orgId), eq(subjectAttributes.studyId, scope.studyId), eq(subjectAttributes.subjectId, scope.subjectId))
@@ -80,10 +80,13 @@ export async function recordAttributes(
   const changed: ChangedAttribute[] = []
   if (input.sex !== undefined && input.sex !== current?.sex) changed.push('sex')
   if (input.birth !== undefined && input.birth !== current?.birth) changed.push('birth')
+  // `arm: null` borra una rama mal cargada: es un cambio respecto de tener una.
+  if (input.arm !== undefined && input.arm !== current?.arm) changed.push('arm')
   if (changed.length === 0) throw new AttributeServiceError('no_change')
 
   const sex = input.sex ?? current?.sex ?? null
   const birth = input.birth ?? current?.birth ?? null
+  const arm = input.arm !== undefined ? input.arm : current?.arm ?? null
   const [row] = await tx
     .insert(subjectAttributes)
     .values({
@@ -92,7 +95,7 @@ export async function recordAttributes(
       subjectId: scope.subjectId,
       sexEncrypted: sex === null ? null : encryptClinicalContent(sex),
       birthMonthEncrypted: birth === null ? null : encryptClinicalContent(birth),
-      armEncrypted: latest?.armEncrypted ?? null,
+      armEncrypted: arm === null ? null : encryptClinicalContent(arm),
       recordedBy: actorId,
     })
     .returning({ id: subjectAttributes.id })

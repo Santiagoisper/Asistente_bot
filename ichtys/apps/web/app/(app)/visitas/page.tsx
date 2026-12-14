@@ -84,8 +84,8 @@ export default async function VisitasPage({ searchParams }: { searchParams?: Pro
       <details className="rounded-xl border border-alphi-warning/40 bg-alphi-warningsoft px-4 py-2 text-sm text-alphi-warning">
         <summary className="cursor-pointer font-semibold">Antes de usar esta lista con un paciente</summary>
         <p role="note" className="mt-2">
-          Esta lista muestra todos los procedimientos de cada visita. Todavía no distingue por rama del estudio ni por condiciones del paciente: confirmá con el
-          protocolo cuáles le corresponden.
+          Esta lista muestra todos los procedimientos de cada visita del protocolo. La ficha de cada participante es la que filtra por su sexo, edad y rama: abrila
+          desde Participantes para ver qué le corresponde de verdad.
         </p>
         {rows !== null && rows.length > 0 && !approved ? <p className="mt-2">Este protocolo todavía no está aprobado: el cronograma puede cambiar. Se aprueba en Protocolos.</p> : null}
       </details>

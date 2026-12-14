@@ -25,6 +25,7 @@ const mocks = vi.hoisted(() => {
     record: vi.fn(),
     canManage: vi.fn(),
     audited: vi.fn(),
+    latestSpec: vi.fn(),
   }
 })
 
@@ -32,6 +33,12 @@ vi.mock('@ichtys/auth', () => ({
   validateSubjectAccess: mocks.validateSubjectAccess,
   handleApiError: (err: unknown) => (err instanceof mocks.AccessError ? new Response('denied', { status: err.status }) : new Response('Internal Server Error', { status: 500 })),
 }))
+// El schema real, desde la hoja del paquete: así los specs de prueba pasan el mismo
+// validador que en producción (y sin arrastrar el barrel completo al test).
+vi.mock('@ichtys/ingestion', async () => {
+  const { studySpecSchema } = await import('@ichtys/ingestion/study-spec')
+  return { getLatestStudySpec: mocks.latestSpec, studySpecSchema }
+})
 vi.mock('../../../../../../../../lib/security/clinical-rate-limit', () => ({ clinicalRateLimit: mocks.limit }))
 vi.mock('../../../../../../../../lib/access/delegation-service', () => ({ listDelegations: mocks.delegations }))
 vi.mock('../../../../../../../../lib/access/permissions', () => ({ canManageOrgAccess: mocks.canManage }))
@@ -67,6 +74,7 @@ beforeEach(() => {
   mocks.canManage.mockReset().mockReturnValue(false)
   mocks.current.mockReset().mockResolvedValue(null)
   mocks.record.mockReset().mockResolvedValue({ id: 'nuevo', changed: ['sex'] })
+  mocks.latestSpec.mockReset().mockResolvedValue(null)
 })
 
 describe('quién puede', () => {
@@ -101,7 +109,7 @@ describe('quién puede', () => {
 
   it('GET avisa si quien mira puede cargar', async () => {
     const res = await GET(pedido(), params)
-    expect(await res.json()).toEqual({ attributes: null, canEdit: true })
+    expect(await res.json()).toEqual({ attributes: null, canEdit: true, armOptions: [] })
     mocks.delegations.mockResolvedValue([])
     expect((await (await GET(pedido(), params)).json()).canEdit).toBe(false)
   })
@@ -115,7 +123,8 @@ describe('qué cuerpo vale', () => {
     ['mes antes de 1900', { birth: '1899-12' }],
     ['mes futuro', { birth: '2999-01' }],
     ['formato con día', { birth: '1970-03-05' }],
-    ['campo de más', { sex: 'femenino', arm: 'A' }],
+    ['campo de más', { sex: 'femenino', peso: 70 }],
+    ['rama vacía', { arm: '' }],
     ['no es JSON', 'no-json'],
   ])('rechaza %s con 400', async (_nombre, cuerpo) => {
     expect((await POST(pedido(cuerpo), params)).status).toBe(400)
@@ -130,6 +139,67 @@ describe('qué cuerpo vale', () => {
     const entry = mocks.audited.mock.calls[0]![0]
     expect(entry).toMatchObject({ action: 'subject_attributes.recorded', orgId: 'org-1', studyId: STUDY, resourceType: 'subject_attributes', metadata: { subjectId: SUBJECT, fields: ['sex', 'birth'] } })
     expect(JSON.stringify(entry)).not.toMatch(/femenino|1970/)
+  })
+})
+
+describe('rama del participante (D-P3)', () => {
+  const visita = {
+    name: 'Visita 1',
+    label: null,
+    day: 1,
+    windowDays: null,
+    windowBefore: null,
+    windowAfter: null,
+    procedures: ['Analítica'],
+    sourcePages: [12],
+    confidence: 'high',
+  }
+  const specConRamas = {
+    identification: { protocolCode: null, title: null, phase: null, sourcePages: [] },
+    inclusionCriteria: [],
+    exclusionCriteria: [],
+    endpoints: [],
+    visits: [visita],
+    arms: ['Experimental', 'Control'],
+  }
+
+  it('GET ofrece las ramas declaradas en el protocolo aprobado', async () => {
+    mocks.latestSpec.mockResolvedValueOnce({ spec: specConRamas })
+    const cuerpo = await (await GET(pedido(), params)).json()
+    expect(cuerpo.armOptions).toEqual(['Experimental', 'Control'])
+  })
+
+  it('GET sin protocolo aprobado no ofrece ramas', async () => {
+    const cuerpo = await (await GET(pedido(), params)).json()
+    expect(cuerpo.armOptions).toEqual([])
+  })
+
+  it('POST guarda una rama declarada en el protocolo y audita el campo, no el valor', async () => {
+    mocks.latestSpec.mockResolvedValue({ spec: specConRamas })
+    mocks.record.mockResolvedValueOnce({ id: 'nuevo', changed: ['sex', 'arm'] })
+    const res = await POST(pedido({ sex: 'femenino', arm: 'Experimental' }), params)
+    expect(res.status).toBe(201)
+    expect(mocks.record).toHaveBeenCalledWith({}, { scope: SCOPE, actorId: 'user_medica', input: { sex: 'femenino', arm: 'Experimental' } })
+    const entry = mocks.audited.mock.calls[0]![0]
+    expect(entry.metadata).toMatchObject({ subjectId: SUBJECT, fields: ['sex', 'arm'] })
+    expect(JSON.stringify(entry)).not.toMatch(/Experimental/)
+  })
+
+  it.each([
+    ['sin protocolo aprobado', null, 'arms_not_available'],
+    ['rama que no está en el protocolo', { spec: specConRamas }, 'arm_not_declared'],
+  ])('POST con rama y %s responde 400 con la causa y no escribe', async (_n, spec, error) => {
+    mocks.latestSpec.mockResolvedValueOnce(spec)
+    const res = await POST(pedido({ arm: spec ? 'Placebo' : 'Experimental' }), params)
+    expect(res.status).toBe(400)
+    expect(await res.json()).toEqual({ error })
+    expect(mocks.record).not.toHaveBeenCalled()
+  })
+
+  it('POST con arm null borra una rama mal cargada', async () => {
+    const res = await POST(pedido({ sex: 'femenino', arm: null }), params)
+    expect(res.status).toBe(201)
+    expect(mocks.record).toHaveBeenCalledWith({}, { scope: SCOPE, actorId: 'user_medica', input: { sex: 'femenino', arm: null } })
   })
 })
 

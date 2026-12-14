@@ -52,5 +52,7 @@ export const ATTRIBUTE_ERROR_TEXTS = {
   not_allowed: 'Solo carga estos datos quien tiene delegadas las visitas de este estudio (o, si todavía no hay delegaciones, quien administra los accesos).',
   subject_not_found: 'Ese participante ya no existe; recargá la página.',
   no_change: 'Esos datos ya estaban cargados así.',
+  arms_not_available: 'Este protocolo todavía no tiene ramas de procedimientos aprobadas: no se puede cargar la rama.',
+  arm_not_declared: 'Esa rama no figura entre las ramas de procedimientos aprobadas del protocolo.',
 } as const
 export type AttributeErrorCode = keyof typeof ATTRIBUTE_ERROR_TEXTS
