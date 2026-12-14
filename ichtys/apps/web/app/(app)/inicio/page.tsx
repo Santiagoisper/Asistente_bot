@@ -167,6 +167,61 @@ async function TodayAgenda({ ctx }: { ctx: OsContext }) {
   })
 }
 
+/**
+ * Consulta asistida (PROTOTIPO). Con turnos pendientes hoy, lleva a la ficha del próximo sujeto, donde está
+ * la consulta de prueba. No crea nada: la consulta simulada se crea a mano en la ficha. El sujeto solo llega
+ * acá si quien mira puede ver sujetos (listAgenda devuelve subjectId null si no).
+ * Todavía no hay médico asignado por turno: se muestra el próximo turno del sitio, sea de quien sea.
+ */
+async function ConsultaAsistidaCard({ ctx }: { ctx: OsContext }) {
+  let next: { studyId: string; subjectId: string; subjectCode: string | null; studyLabel: string; time: string } | null = null
+  try {
+    const timeZone = await loadOrgTimeZone(ctx.orgId)
+    const now = Date.now()
+    const entries = await listAgendaDay({ orgId: ctx.orgId, scope: ctx.studyScope, dayKey: dayKeyInZone(new Date(), timeZone), timeZone, includeSubjects: ctx.canSeeSubjects })
+    const pending = entries
+      .filter((e) => e.subjectId !== null && e.status === 'scheduled' && e.startsAt.getTime() + e.durationMinutes * 60_000 >= now)
+      .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime())[0]
+    if (pending && pending.subjectId) {
+      next = { studyId: pending.studyId, subjectId: pending.subjectId, subjectCode: pending.subjectCode, studyLabel: pending.studyLabel, time: toAgendaCard(pending, timeZone).time }
+    }
+  } catch {
+    next = null
+  }
+  return (
+    <Card
+      labelledBy="consulta-asistida"
+      title="Consulta asistida"
+      subtitle="Escucha la consulta, la transcribe y propone un borrador de evolución."
+      action={<Pill tone="soon">Prototipo</Pill>}
+    >
+      <div className="flex items-start gap-4 rounded-xl border border-dashed border-alphi-line bg-alphi-band px-4 py-5">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-alphi-surface text-alphi-accent">
+          <Mic aria-hidden="true" className="h-6 w-6" strokeWidth={1.75} />
+        </span>
+        <div className="min-w-0">
+          <p className="text-b-body text-alphi-inkmuted">
+            Es una consulta de prueba con una conversación inventada: no hay audio de nadie. Sirve para probar cómo se
+            revisa y se aprueba la nota. No se graba a ningún paciente hasta tener el consentimiento y el acuerdo de datos
+            del proveedor de transcripción.
+          </p>
+          {next ? (
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <span className="text-sm text-alphi-ink">
+                Próximo turno: <span className="tabular-nums">{next.time}</span>
+                {[next.subjectCode, next.studyLabel].filter(Boolean).length > 0 ? ` · ${[next.subjectCode, next.studyLabel].filter(Boolean).join(' · ')}` : ''}
+              </span>
+              <ButtonLink href={`/studies/${next.studyId}/subjects/${next.subjectId}`}>Abrir ficha y consulta de prueba</ButtonLink>
+            </div>
+          ) : (
+            <p className="mt-3 text-sm text-alphi-inkmuted">Cuando haya un turno pendiente hoy, aparece acá el acceso a su ficha.</p>
+          )}
+        </div>
+      </div>
+    </Card>
+  )
+}
+
 async function PriorityList({ ctx }: { ctx: OsContext }) {
   return guarded('la atención prioritaria', async () => {
     const now = new Date()
@@ -383,24 +438,9 @@ export default async function InicioPage() {
         <Suspense fallback={<Skeleton className="h-64" />}>
           <ProtocolIntelligenceCard ctx={ctx} />
         </Suspense>
-        <Card
-          labelledBy="consulta-asistida"
-          title="Consulta asistida"
-          subtitle="Escucha la consulta, la transcribe y propone un borrador de evolución."
-          action={<Pill tone="soon">Próximamente</Pill>}
-        >
-          <div className="flex items-start gap-4 rounded-xl border border-dashed border-alphi-line bg-alphi-band px-4 py-5">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-alphi-surface text-alphi-accent">
-              <Mic aria-hidden="true" className="h-6 w-6" strokeWidth={1.75} />
-            </span>
-            <p className="text-b-body text-alphi-inkmuted">
-              Lo que ya existe es el dictado: en la ficha de cada sujeto podés grabar o subir un audio y revisar el texto
-              antes de guardarlo. Lo que todavía no existe es escuchar la consulta completa. Eso se va a probar primero con
-              consultas simuladas: no se graba a ningún paciente hasta tener el consentimiento y el acuerdo de datos del
-              proveedor de transcripción.
-            </p>
-          </div>
-        </Card>
+        <Suspense fallback={<Skeleton className="h-64" />}>
+          <ConsultaAsistidaCard ctx={ctx} />
+        </Suspense>
       </div>
 
       <div className="grid items-start gap-4 xl:grid-cols-3">
