@@ -150,6 +150,10 @@ export const auditAction = [
   'consent.qr_issued',
   'consent.recorded',
   'consent.viewed',
+  // Registro de visitas del paciente (migración 0034): registrar una visita realizada y anularla. Texto en la
+  // base con este listado TS, sin migración; el registro lleva qué visita y qué día, nunca el motivo (texto libre).
+  'subject_visit.recorded',
+  'subject_visit.voided',
 ] as const
 export type AuditAction = (typeof auditAction)[number]
 

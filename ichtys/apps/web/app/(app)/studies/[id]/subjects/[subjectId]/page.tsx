@@ -1,5 +1,6 @@
 import { AccessError, validateSubjectAccess } from '@ichtys/auth'
 import { ConsultasDelParticipante } from '../../../../../../components/consulta/consultas-del-participante'
+import { VisitasDelParticipante } from '../../../../../../components/visitas/visitas-del-participante'
 import SubjectEvolutionClient from '../../../../../../components/subjects/subject-evolution-client'
 import { loadOrgTimeZone } from '../../../../../../lib/os/org-settings'
 
@@ -24,6 +25,7 @@ export default async function SubjectDetailPage({ params }: SubjectDetailPagePro
   return (
     <>
       <SubjectEvolutionClient studyId={studyId} subjectId={subjectId} timeZone={timeZone} />
+      <VisitasDelParticipante studyId={studyId} subjectId={subjectId} />
       <ConsultasDelParticipante studyId={studyId} subjectId={subjectId} timeZone={timeZone} />
     </>
   )
