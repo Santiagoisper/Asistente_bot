@@ -1,5 +1,8 @@
-import type { ProcedureRule, ProcedureSexValue, StudyVisit } from '@ichtys/ingestion'
-import { MAX_SPEC_AGE_YEARS, procedureSexValues } from '@ichtys/ingestion'
+// Hoja del paquete, no el barrel: este módulo se importa desde componentes
+// 'use client' y el barrel (pipeline.ts) arrastra parser.ts → pdf-parse →
+// 'fs' al bundle del navegador (build de Next: «Can't resolve 'fs'»).
+import type { ProcedureRule, ProcedureSexValue, StudyVisit } from '@ichtys/ingestion/study-spec'
+import { MAX_SPEC_AGE_YEARS, procedureSexValues } from '@ichtys/ingestion/study-spec'
 
 /**
  * procedure-rule.ts — evaluación de la regla estructurada de un procedimiento

@@ -2,8 +2,16 @@
 
 import { useState, useCallback, useEffect } from 'react'
 import Link from 'next/link'
-import type { StudySpec, StudyEndpoint, StudyVisit, ProcedureRule } from '@ichtys/ingestion'
-import { MAX_SPEC_AGE_YEARS, MAX_SPEC_PROCEDURE_ARMS, MAX_SPEC_VISIT_LABEL_CHARS, procedureSexValues } from '@ichtys/ingestion'
+// 'use client': importar SOLO del módulo hoja de ingestion (study-spec.ts,
+// depende de zod nada más). El barrel (pipeline.ts) arrastra parser.ts →
+// pdf-parse → 'fs' y rompe el bundle del navegador.
+import type { StudySpec, StudyEndpoint, StudyVisit, ProcedureRule } from '@ichtys/ingestion/study-spec'
+import {
+  MAX_SPEC_AGE_YEARS,
+  MAX_SPEC_PROCEDURE_ARMS,
+  MAX_SPEC_VISIT_LABEL_CHARS,
+  procedureSexValues,
+} from '@ichtys/ingestion/study-spec'
 import type { MedicalAnnotation } from '@ichtys/rag/medical-annotator'
 import type { AnnotatedCriterion } from '../../app/(app)/studies/[id]/spec/page'
 import { conditionsToText, parseConditions } from '../../lib/visitas/procedure-conditions'

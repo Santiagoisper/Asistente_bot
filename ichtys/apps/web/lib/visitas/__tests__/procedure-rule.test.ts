@@ -8,7 +8,7 @@
  * nacimiento, convención día 1 del mes).
  */
 import { describe, expect, it } from 'vitest'
-import type { ProcedureRule, StudyVisit } from '@ichtys/ingestion'
+import type { ProcedureRule, StudyVisit } from '@ichtys/ingestion/study-spec'
 import {
   ageInYearsAt,
   describeProcedureRule,
