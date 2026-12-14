@@ -133,7 +133,7 @@ describe('proposeProfileFromEvolution — logging del error del proveedor', () =
     expect(JSON.stringify(mocks.auditInsert.mock.calls)).not.toContain('HbA1c')
 
     expect(errorSpy).toHaveBeenCalledTimes(1)
-    const logged = errorSpy.mock.calls[0]!.map((part) => String(part)).join(' ')
+    const logged = errorSpy.mock.calls[0]!.map((part: unknown) => String(part)).join(' ')
     expect(logged).toContain('[clinical-extract] LLM extraction failed:')
     expect(logged).toContain('APICallError')
     expect(logged).toContain('status 500')
@@ -220,7 +220,7 @@ describe('proposeProfileFromEvolution — logging del error del proveedor', () =
 
     await proposeProfileFromEvolution(PARAMS)
 
-    const logged = errorSpy.mock.calls[0]!.map((part) => String(part)).join(' ')
+    const logged = errorSpy.mock.calls[0]!.map((part: unknown) => String(part)).join(' ')
     expect(logged).toBe('[clinical-extract] LLM extraction failed: RateLimitError (status 429)')
   })
 
@@ -229,7 +229,7 @@ describe('proposeProfileFromEvolution — logging del error del proveedor', () =
 
     await proposeProfileFromEvolution(PARAMS)
 
-    const logged = errorSpy.mock.calls[0]!.map((part) => String(part)).join(' ')
+    const logged = errorSpy.mock.calls[0]!.map((part: unknown) => String(part)).join(' ')
     expect(logged).toBe('[clinical-extract] LLM extraction failed: TypeError')
   })
 })
