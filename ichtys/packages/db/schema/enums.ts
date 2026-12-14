@@ -154,6 +154,10 @@ export const auditAction = [
   // base con este listado TS, sin migración; el registro lleva qué visita y qué día, nunca el motivo (texto libre).
   'subject_visit.recorded',
   'subject_visit.voided',
+  // Delegaciones del equipo del estudio (migración 0035): otorgar y dar de baja. Texto en la base con este listado
+  // TS, sin migración; el registro lleva a quién, el rol, las tareas y las fechas, nunca texto libre (R3).
+  'study_delegation.granted',
+  'study_delegation.revoked',
 ] as const
 export type AuditAction = (typeof auditAction)[number]
 
