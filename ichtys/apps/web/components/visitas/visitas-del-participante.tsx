@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import type { ProcedureFilterView } from '../../lib/visitas/procedure-filter'
 
 type EstadoVisita = 'done' | 'skipped' | 'pending'
 
@@ -10,6 +11,8 @@ interface FilaAvance {
   occurredOn: string | null
   recordId: string | null
   suggested: boolean
+  /** Clasificación por paciente; null = la visita no tiene reglas y se muestra la lista completa. */
+  filter: ProcedureFilterView | null
 }
 
 type Estado = { tipo: 'cargando' } | { tipo: 'oculto' } | { tipo: 'error'; mensaje: string } | { tipo: 'ok'; aprobado: boolean; filas: FilaAvance[] }
@@ -144,13 +147,63 @@ export function VisitasDelParticipante({ studyId, subjectId }: { studyId: string
                 {f.visit.procedures.length > 0 && (
                   <details className="mt-1 text-alphi-inkmuted" open={f.suggested}>
                     <summary className="cursor-pointer text-alphi-accent">
-                      {f.visit.procedures.length} {f.visit.procedures.length === 1 ? 'procedimiento' : 'procedimientos'}
+                      {f.filter
+                        ? `Le corresponden ${f.filter.corresponds.length + f.filter.needsReview.length} de ${f.visit.procedures.length}`
+                        : `${f.visit.procedures.length} ${f.visit.procedures.length === 1 ? 'procedimiento' : 'procedimientos'}`}
                     </summary>
-                    <ul className="mt-1 list-disc pl-5">
-                      {f.visit.procedures.map((p, i) => (
-                        <li key={`${i}-${p}`}>{p}</li>
-                      ))}
-                    </ul>
+                    {!f.filter ? (
+                      <ul className="mt-1 list-disc pl-5">
+                        {f.visit.procedures.map((p, i) => (
+                          <li key={`${i}-${p}`}>{p}</li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <div className="mt-1 space-y-2">
+                        {f.filter.corresponds.length > 0 && (
+                          <ul className="list-disc pl-5">
+                            {f.filter.corresponds.map((p) => (
+                              <li key={p}>{p}</li>
+                            ))}
+                          </ul>
+                        )}
+                        {f.filter.needsReview.length > 0 && (
+                          <div className="rounded-md border border-alphi-warning/40 bg-alphi-warningsoft px-2.5 py-2 text-xs">
+                            <p className="font-semibold text-alphi-warning">
+                              Falta decidir {f.filter.needsReview.length === 1 ? 'uno' : `${f.filter.needsReview.length}`}
+                            </p>
+                            <ul className="mt-1 space-y-1">
+                              {f.filter.needsReview.map((item) => (
+                                <li key={item.procedure} className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                                  <span className="text-alphi-ink">{item.procedure}</span>
+                                  <span className="text-alphi-inkmuted">falta cargar {item.missingLabel} para decidir</span>
+                                </li>
+                              ))}
+                            </ul>
+                            <a href="#datos-del-participante" className="mt-1.5 inline-block font-semibold text-alphi-accent underline-offset-2 hover:underline">
+                              Cargar datos del participante →
+                            </a>
+                          </div>
+                        )}
+                        {f.filter.notCorresponds.length > 0 && (
+                          <details className="text-xs">
+                            <summary className="cursor-pointer text-alphi-inkmuted">
+                              No corresponden a este paciente ({f.filter.notCorresponds.length})
+                            </summary>
+                            <ul className="mt-1 space-y-1 pl-4">
+                              {f.filter.notCorresponds.map((item) => (
+                                <li key={item.procedure} className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                                  <span className="text-alphi-inkmuted line-through decoration-alphi-inkmuted/50">{item.procedure}</span>
+                                  <span className="rounded-sm bg-alphi-band px-1.5 py-0.5 text-b-help text-alphi-inkmuted">{item.reason}</span>
+                                </li>
+                              ))}
+                            </ul>
+                            <p className="mt-1 text-b-help text-alphi-inkmuted">
+                              Si un dato del participante está mal cargado, corregilo arriba y estos procedimientos se recalculan.
+                            </p>
+                          </details>
+                        )}
+                      </div>
+                    )}
                   </details>
                 )}
                 {f.state === 'done' && f.recordId !== null && anulando === f.recordId && (

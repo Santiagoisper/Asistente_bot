@@ -101,6 +101,20 @@ describe('recordAttributes', () => {
     expect(state.inserted[0]).toMatchObject({ armEncrypted: 'enc(rama-b)' })
   })
 
+  it('corregir la rama es una fila nueva con la rama cambiada y changed lleva «arm»', async () => {
+    state.latestRows = [fila({ armEncrypted: 'enc(rama-b)' })]
+    const out = await recordAttributes(tx, { scope, actorId: 'u2', input: { arm: 'rama-a' } })
+    expect(out.changed).toEqual(['arm'])
+    expect(state.inserted[0]).toMatchObject({ armEncrypted: 'enc(rama-a)', sexEncrypted: 'enc(femenino)' })
+  })
+
+  it('borrar una rama mal cargada guarda null y no toca los otros datos', async () => {
+    state.latestRows = [fila({ armEncrypted: 'enc(rama-b)' })]
+    const out = await recordAttributes(tx, { scope, actorId: 'u2', input: { arm: null } })
+    expect(out.changed).toEqual(['arm'])
+    expect(state.inserted[0]).toMatchObject({ armEncrypted: null, sexEncrypted: 'enc(femenino)' })
+  })
+
   it('cargar un solo dato deja el otro como «no cargado», no como «no»', async () => {
     await recordAttributes(tx, { scope, actorId: 'u2', input: { sex: 'femenino' } })
     expect(state.inserted[0]).toMatchObject({ sexEncrypted: 'enc(femenino)', birthMonthEncrypted: null })
@@ -129,6 +143,11 @@ describe('getCurrentAttributes', () => {
   it('descifra la fila vigente', async () => {
     state.latestRows = [fila({ birthMonthEncrypted: null })]
     expect(await getCurrentAttributes(scope)).toEqual({ sex: 'femenino', birth: null, arm: null, recordedBy: 'u1', recordedAt: '2026-12-14T12:00:00.000Z' })
+  })
+
+  it('la rama guardada se descifra con el resto', async () => {
+    state.latestRows = [fila({ armEncrypted: 'enc(rama-a)' })]
+    expect(await getCurrentAttributes(scope)).toMatchObject({ arm: 'rama-a' })
   })
 
   it('un valor guardado que no es de la lista se lee como «no cargado», nunca se inventa', async () => {

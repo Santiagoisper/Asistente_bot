@@ -1,4 +1,5 @@
 import { handleApiError, validateSubjectAccess } from '@ichtys/auth'
+import { getLatestStudySpec, studySpecSchema } from '@ichtys/ingestion'
 import { dayKeyInZone } from '../../../../../../../lib/agenda/agenda-time'
 import { canManageOrgAccess } from '../../../../../../../lib/access/permissions'
 import { listDelegations } from '../../../../../../../lib/access/delegation-service'
@@ -30,6 +31,17 @@ async function loadPermission(access: { orgId: string; userId: string; study: { 
   return canRecordSubjectAttributes({ delegations, userId: access.userId, today, canManageAccess: canManageOrgAccess(access.access) })
 }
 
+/**
+ * Ramas de procedimientos del protocolo APROBADO (D-P3): la lista cerrada de la que se puede cargar la rama
+ * del sujeto. `null` si no hay spec aprobado o no declara ramas — en ese caso la rama no se puede cargar.
+ */
+async function approvedArms(orgId: string, studyId: string): Promise<string[] | null> {
+  const row = await getLatestStudySpec({ orgId, studyId, approvedOnly: true })
+  const parsed = row ? studySpecSchema.safeParse(row.spec) : null
+  const arms = parsed?.success ? parsed.data.arms : undefined
+  return arms && arms.length > 0 ? arms : null
+}
+
 export async function GET(_req: Request, { params }: Params): Promise<Response> {
   const { id: routeStudyId, subjectId } = await params
   try {
@@ -37,12 +49,17 @@ export async function GET(_req: Request, { params }: Params): Promise<Response> 
     const limited = await clinicalRateLimit('record_read', { orgId: access.orgId, userId: access.userId, studyId: access.study.id, endpoint: ENDPOINT })
     if (limited) return limited
     const today = dayKeyInZone(new Date(), await loadOrgTimeZone(access.orgId))
-    const [attributes, canEdit] = await Promise.all([
+    const [attributes, canEdit, armOptions] = await Promise.all([
       getCurrentAttributes({ orgId: access.orgId, studyId: access.study.id, subjectId: access.subject.id }),
       loadPermission(access, today),
+      approvedArms(access.orgId, access.study.id).catch(() => null),
     ])
     return Response.json(
-      { attributes: attributes && { sex: attributes.sex, birth: attributes.birth, recordedAt: attributes.recordedAt }, canEdit },
+      {
+        attributes: attributes && { sex: attributes.sex, birth: attributes.birth, arm: attributes.arm, recordedAt: attributes.recordedAt },
+        canEdit,
+        armOptions: armOptions ?? [],
+      },
       { headers: { 'Cache-Control': 'no-store' } },
     )
   } catch (err) {
@@ -70,6 +87,13 @@ export async function POST(req: Request, { params }: Params): Promise<Response> 
     const today = dayKeyInZone(new Date(), await loadOrgTimeZone(access.orgId))
     if (!parsed.success || (parsed.data.birth !== undefined && !isAcceptableBirthMonth(parsed.data.birth, monthOf(today)))) {
       return Response.json({ error: 'invalid_input' }, { status: 400 })
+    }
+    // La rama solo se carga contra el spec aprobado: es la lista cerrada del protocolo (D-P3). Sin spec
+    // aprobado o sin ramas declaradas, el rechazo dice la causa — no un 400 genérico.
+    if (parsed.data.arm !== undefined && parsed.data.arm !== null) {
+      const arms = await approvedArms(access.orgId, access.study.id)
+      if (arms === null) return Response.json({ error: 'arms_not_available' }, { status: 400 })
+      if (!arms.includes(parsed.data.arm)) return Response.json({ error: 'arm_not_declared' }, { status: 400 })
     }
     if (!(await loadPermission(access, today))) return Response.json({ error: 'not_allowed' }, { status: 403 })
 

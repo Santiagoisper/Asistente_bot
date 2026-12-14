@@ -1,10 +1,12 @@
 import { handleApiError, validateSubjectAccess } from '@ichtys/auth'
 import { z } from 'zod'
 import { clinicalRateLimit } from '../../../../../../../lib/security/clinical-rate-limit'
+import { getCurrentAttributes } from '../../../../../../../lib/subjects/subject-attributes-service'
+import { buildProcedureFilter, type FilterSubjectAttributes } from '../../../../../../../lib/visitas/procedure-filter'
 import { loadVisitSchedule } from '../../../../../../../lib/visitas/schedule'
 import { isVisitsTableMissing } from '../../../../../../../lib/visitas/missing-table'
 import { VisitError, listSubjectVisits, registerVisit } from '../../../../../../../lib/visitas/visit-store'
-import { computeVisitProgress } from '../../../../../../../lib/visitas/visit-progress'
+import { computeVisitProgress, normalizeVisitName } from '../../../../../../../lib/visitas/visit-progress'
 
 export const runtime = 'nodejs'
 
@@ -27,8 +29,10 @@ export function isAcceptableVisitDay(day: string, now = new Date()): boolean {
 
 /**
  * GET — avance del paciente sobre el cronograma del protocolo (qué visita ya hizo, cuál toca) y el historial
- * de registros. POST — registra una visita como realizada. Una visita ya hecha no se vuelve a registrar:
- * para corregir hay que anularla antes (ver ./anular). Todo queda en el registro de auditoría.
+ * de registros. Cada fila trae `filter`: los procedimientos clasificados para ESTE paciente (corresponden /
+ * a revisar con lo que falta cargar / no corresponden con el motivo). POST — registra una visita como
+ * realizada. Una visita ya hecha no se vuelve a registrar: para corregir hay que anularla antes (ver ./anular).
+ * Todo queda en el registro de auditoría.
  */
 export async function GET(_req: Request, { params }: Params): Promise<Response> {
   const { id: routeStudyId, subjectId } = await params
@@ -37,8 +41,25 @@ export async function GET(_req: Request, { params }: Params): Promise<Response> 
     const limited = await clinicalRateLimit('record_read', { orgId: access.orgId, userId: access.userId, studyId: access.study.id, endpoint: ENDPOINT })
     if (limited) return limited
     const scope = { orgId: access.orgId, studyId: access.study.id, subjectId: access.subject.id }
-    const [{ sheet, approved }, history] = await Promise.all([loadVisitSchedule(access.orgId, access.study.id), listSubjectVisits(scope)])
-    return Response.json({ approved, progress: computeVisitProgress(sheet, history), history }, { headers: { 'Cache-Control': 'no-store' } })
+    const [{ sheet, approved, rulesByName }, history] = await Promise.all([loadVisitSchedule(access.orgId, access.study.id), listSubjectVisits(scope)])
+    // Los datos del sujeto se descifran acá, de a uno; si la instalación todavía no tiene la tabla o el
+    // cifrado, el avance no se rompe: sin atributos toda regla va a «a revisar» (nunca «no corresponde»).
+    let attributes: FilterSubjectAttributes | null = null
+    try {
+      attributes = await getCurrentAttributes(scope)
+    } catch {
+      attributes = null
+    }
+    const progress = computeVisitProgress(sheet, history).map((row) => ({
+      ...row,
+      filter: buildProcedureFilter(
+        { procedures: row.visit.procedures, procedureRules: rulesByName.get(normalizeVisitName(row.visit.name)) },
+        attributes,
+        // Hecha: la edad a la fecha real de la visita; pendiente: a hoy, que es lo único que hay.
+        row.occurredOn ? new Date(`${row.occurredOn}T12:00:00`) : new Date(),
+      ),
+    }))
+    return Response.json({ approved, progress, history }, { headers: { 'Cache-Control': 'no-store' } })
   } catch (err) {
     if (isVisitsTableMissing(err)) return Response.json({ error: 'visits_not_ready' }, { status: 503 })
     if (err instanceof Error && err.name === 'PhiConfigError') return Response.json({ error: 'phi_encryption_not_configured' }, { status: 503 })
