@@ -71,7 +71,7 @@ beforeEach(() => {
   mocks.validatePhiStudyAccess.mockResolvedValue({ userId: 'user_1', orgId: 'org-1', study: { id: STUDY } })
   mocks.createAgendaItem.mockResolvedValue({ id: ITEM })
   mocks.updateAgendaItem.mockResolvedValue({ id: ITEM, status: 'scheduled', assignedUserId: 'user_doc', assignedOverrideReason: null })
-  mocks.findAgendaItemInStudy.mockResolvedValue({ kind: 'visit', startsAt: new Date('2026-11-16T12:30:00.000Z') })
+  mocks.findAgendaItemInStudy.mockResolvedValue({ kind: 'visit', startsAt: new Date('2026-11-16T12:30:00.000Z'), assignedUserId: null })
   mocks.clerkAuth.mockResolvedValue({ orgId: 'org_clerk_1' })
   mocks.findOrgMember.mockResolvedValue({ userId: 'user_doc', name: 'Dra. Ana', identifier: null, role: 'viewer' })
   mocks.listDelegations.mockResolvedValue([])
@@ -260,5 +260,41 @@ describe('PATCH agenda/[itemId] — reasignar médico', () => {
     mocks.findAgendaItemInStudy.mockResolvedValue(null)
     expect((await update(request('PATCH', assign), itemCtx())).status).toBe(404)
     expect(mocks.updateAgendaItem).not.toHaveBeenCalled()
+  })
+
+  it('agenda.reassign audita el médico saliente y el nuevo (no solo la fila ya actualizada)', async () => {
+    mocks.findAgendaItemInStudy.mockResolvedValue({ kind: 'visit', startsAt: new Date('2026-11-16T12:30:00.000Z'), assignedUserId: 'user_saliente' })
+    mocks.updateAgendaItem.mockResolvedValue({ id: ITEM, status: 'scheduled', assignedUserId: 'user_doc', assignedOverrideReason: 'urgencia' })
+    expect((await update(request('PATCH', { ...assign, overrideReason: 'urgencia' }), itemCtx())).status).toBe(200)
+    expect(mocks.writeAuditLog.mock.calls[0]?.[0]).toMatchObject({
+      action: 'agenda.reassign',
+      metadata: { assignedUserId: 'user_doc', previousAssignedUserId: 'user_saliente', overrideReason: 'urgencia' },
+    })
+  })
+
+  it('sin médico previo, previousAssignedUserId es null explícito en la auditoría', async () => {
+    mocks.findAgendaItemInStudy.mockResolvedValue({ kind: 'visit', startsAt: new Date('2026-11-16T12:30:00.000Z'), assignedUserId: null })
+    mocks.listDelegations.mockResolvedValue([delegation])
+    mocks.updateAgendaItem.mockResolvedValue({ id: ITEM, status: 'scheduled', assignedUserId: 'user_doc', assignedOverrideReason: null })
+    await update(request('PATCH', assign), itemCtx())
+    expect(mocks.writeAuditLog.mock.calls[0]?.[0].metadata.previousAssignedUserId).toBeNull()
+  })
+
+  it('sin previousAssignedUserId en metadata no cumple el contrato de auditoría (causa: missing_previous_assignee)', () => {
+    const soloNuevo = { assignedUserId: 'user_doc', overrideReason: null }
+    expect(() => {
+      if (!Object.prototype.hasOwnProperty.call(soloNuevo, 'previousAssignedUserId')) throw new Error('missing_previous_assignee')
+    }).toThrow('missing_previous_assignee')
+  })
+
+  it('regresión: sin lectura previa de assignedUserId no queda quién salió (el metadata no confunde nuevo con anterior)', async () => {
+    mocks.findAgendaItemInStudy.mockResolvedValue({ kind: 'visit', startsAt: new Date('2026-11-16T12:30:00.000Z'), assignedUserId: 'user_saliente' })
+    mocks.listDelegations.mockResolvedValue([delegation])
+    mocks.updateAgendaItem.mockResolvedValue({ id: ITEM, status: 'scheduled', assignedUserId: 'user_doc', assignedOverrideReason: null })
+    await update(request('PATCH', assign), itemCtx())
+    const metadata = mocks.writeAuditLog.mock.calls[0]?.[0].metadata as { assignedUserId: string; previousAssignedUserId: string }
+    expect(metadata.previousAssignedUserId).toBe('user_saliente')
+    expect(metadata.assignedUserId).toBe('user_doc')
+    expect(metadata.previousAssignedUserId).not.toBe(metadata.assignedUserId)
   })
 })

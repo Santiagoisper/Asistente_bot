@@ -56,7 +56,7 @@ vi.mock('@ichtys/db', async (importOriginal) => {
 
 import { db } from '@ichtys/db'
 import { PgDialect } from 'drizzle-orm/pg-core'
-import { AgendaError, createAgendaItem, listAgenda, UNREADABLE_TITLE, updateAgendaItem } from '../agenda-service'
+import { AgendaError, createAgendaItem, findAgendaItemInStudy, listAgenda, UNREADABLE_TITLE, updateAgendaItem } from '../agenda-service'
 
 const BA = 'America/Argentina/Buenos_Aires'
 // El servicio escribe por el ejecutor que recibe (en producción, la transacción
@@ -129,6 +129,11 @@ describe('agenda — médico del turno', () => {
     store.items = [{ id: 'i1', organizationId: 'org-1', studyId: 'study-1', subjectId: null, title: null, titleEncrypted: null, kind: 'visit', startsAt: new Date('2026-11-16T12:30:00.000Z'), durationMinutes: 30, status: 'scheduled', notesEncrypted: null, assignedUserId: 'user_doc', assignedOverrideReason: 'cobertura_temporal' }]
     const [entry] = await listAgenda({ orgId: 'org-1', scope: { kind: 'all' } as never, from: new Date('2026-11-16T00:00:00Z'), to: new Date('2026-11-17T00:00:00Z'), includeSubjects: true })
     expect(entry).toMatchObject({ assignedUserId: 'user_doc', assignedOverrideReason: 'cobertura_temporal' })
+  })
+
+  it('la lectura previa al reasignar trae el médico saliente', async () => {
+    store.items = [{ id: 'item-1', organizationId: 'org-1', studyId: 'study-1', kind: 'visit', startsAt: new Date('2026-11-16T12:30:00.000Z'), assignedUserId: 'user_saliente' }]
+    await expect(findAgendaItemInStudy({ orgId: 'org-1', studyId: 'study-1', itemId: 'item-1' })).resolves.toMatchObject({ assignedUserId: 'user_saliente' })
   })
 })
 

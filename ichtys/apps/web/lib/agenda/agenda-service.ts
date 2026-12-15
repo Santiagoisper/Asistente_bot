@@ -78,9 +78,9 @@ export async function createAgendaItem(params: { executor: DbExecutor; orgId: st
   return created
 }
 
-export async function findAgendaItemInStudy(params: { orgId: string; studyId: string; itemId: string }): Promise<{ kind: AgendaItemKind; startsAt: Date } | null> {
+export async function findAgendaItemInStudy(params: { orgId: string; studyId: string; itemId: string }): Promise<{ kind: AgendaItemKind; startsAt: Date; assignedUserId: string | null } | null> {
   const [row] = await db
-    .select({ kind: agendaItems.kind, startsAt: agendaItems.startsAt })
+    .select({ kind: agendaItems.kind, startsAt: agendaItems.startsAt, assignedUserId: agendaItems.assignedUserId })
     .from(agendaItems)
     .where(and(eq(agendaItems.organizationId, params.orgId), eq(agendaItems.studyId, params.studyId), eq(agendaItems.id, params.itemId)))
     .limit(1)

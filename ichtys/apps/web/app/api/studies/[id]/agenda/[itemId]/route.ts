@@ -47,10 +47,12 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     const timeZone = await loadOrgTimeZone(access.orgId)
     const reassigned = parsed.data.assignedUserId !== undefined
     let assignment: { assignedUserId: string | null; overrideReason: AgendaOverrideReason | null } | undefined
+    let previousAssignedUserId: string | null | undefined
 
     if (reassigned) {
       const existing = await findAgendaItemInStudy({ orgId: access.orgId, studyId: access.study.id, itemId })
       if (!existing) return Response.json({ error: 'not_found' }, { status: 404 })
+      previousAssignedUserId = existing.assignedUserId
       const day = dayKeyInZone(existing.startsAt, timeZone)
       const assignedUserId = parsed.data.assignedUserId ?? null
       if (assignedUserId !== null) {
@@ -91,7 +93,13 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
         metadata: {
           status: item.status,
           rescheduledTo: parsed.data.day ?? null,
-          ...(reassigned ? { assignedUserId: item.assignedUserId, overrideReason: item.assignedOverrideReason } : {}),
+          ...(reassigned
+            ? {
+                assignedUserId: item.assignedUserId,
+                previousAssignedUserId: previousAssignedUserId ?? null,
+                overrideReason: item.assignedOverrideReason,
+              }
+            : {}),
         },
       }),
     )
