@@ -1,0 +1,47 @@
+name: Web build
+
+# Compuerta de build real de Next para PRs. tsc, lint y vitest no ejecutan la
+# resolución de imports del bundler: un 'use client' que importa del barrel de
+# ingestion (pdf-parse → 'fs') pasa todo lo demás y rompe recién aquí (#314).
+# Workflow separado a propósito: GitHub no filtra paths por job, y así el
+# runner del build ni comparte ambiente con los tests.
+on:
+  pull_request:
+    branches: [main, claude/**]
+    paths:
+      # Lo que afecta el bundle web: la app, los packages que consume,
+      # y las dependencias/lock de la raíz de ichtys (p. ej. typescript).
+      - 'ichtys/apps/web/**'
+      - 'ichtys/packages/**'
+      - 'ichtys/package.json'
+      - 'ichtys/pnpm-lock.yaml'
+      - '.github/workflows/web-build.yml'
+
+jobs:
+  next-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: ichtys
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'pnpm'
+          cache-dependency-path: ichtys/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      # Env dummies SIN ningún secreto del repo: Clerk valida solo el FORMATO
+      # de la publishable key en build, y drizzle parsea DATABASE_URL al
+      # importar el schema sin conectarse. Van a nivel de step (shell propia):
+      # VERCEL_ENV jamás se define ni llega a tests de rate-limit.
+      - run: pnpm --filter @ichtys/web build
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+          NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: 'pk_test_eC5jbGVyay5hY2NvdW50cy5kZXYk'
+          CLERK_SECRET_KEY: 'sk_test_build_dummy'
+          DATABASE_URL: 'postgres://build:build@localhost:5432/build'
