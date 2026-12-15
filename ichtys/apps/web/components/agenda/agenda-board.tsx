@@ -56,6 +56,7 @@ export function AgendaBoard({ doctors = [], delegations = {}, day, today, week, 
   const [pending, setPending] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [moving, setMoving] = useState<{ id: string; day: string; time: string } | null>(null)
+  const [reassigning, setReassigning] = useState<{ id: string; doctorId: string; reason: string } | null>(null)
 
   const [open, setOpen] = useState(false)
   const [studyId, setStudyId] = useState(studies[0]?.id ?? '')
@@ -100,7 +101,7 @@ export function AgendaBoard({ doctors = [], delegations = {}, day, today, week, 
     return () => controller.abort()
   }, [open, studyId, subjectAttempt])
 
-  async function patch(card: AgendaCard, body: Record<string, string>) {
+  async function patch(card: AgendaCard, body: Record<string, string | null>) {
     if (pending) return
     setPending(card.id)
     setError(null)
@@ -112,6 +113,7 @@ export function AgendaBoard({ doctors = [], delegations = {}, day, today, week, 
         return
       }
       setMoving(null)
+      setReassigning(null)
       router.refresh()
     } catch {
       setError('No se pudo guardar el cambio. Revisá la conexión y probá de nuevo.')
@@ -405,6 +407,81 @@ export function AgendaBoard({ doctors = [], delegations = {}, day, today, week, 
                         Cancelar
                       </button>
                     </div>
+                  ) : reassigning?.id === card.id ? (
+                    (() => {
+                      const cardDelegations = delegations[card.studyId] ?? []
+                      const cardWithDelegation = card.kind === 'visit' ? doctors.filter((doctor) => hasVisitDelegation(cardDelegations, doctor.id, card.day)) : doctors
+                      const cardWithoutDelegation = card.kind === 'visit' ? doctors.filter((doctor) => !cardWithDelegation.includes(doctor)) : []
+                      const cardMustGiveReason = needsOverrideReason(card.kind, cardDelegations, reassigning.doctorId || null, card.day)
+                      const cardReassignProblem = cardMustGiveReason && !reassigning.reason ? 'Elegí el motivo de asignar a alguien sin delegación.' : null
+                      return (
+                        <div className="mt-3 flex flex-col gap-3 border-t border-alphi-linesoft pt-3">
+                          <label className="flex flex-col gap-1.5 text-sm font-semibold text-alphi-ink">
+                            Cambiar médico
+                            <select
+                              className={fieldClass}
+                              value={reassigning.doctorId}
+                              onChange={(event) => setReassigning({ ...reassigning, doctorId: event.target.value, reason: '' })}
+                            >
+                              <option value="">Sin asignar</option>
+                              {cardWithDelegation.length > 0 ? (
+                                <optgroup label={card.kind === 'visit' ? 'Con delegación vigente para visitas' : 'Equipo'}>
+                                  {cardWithDelegation.map((doctor) => (
+                                    <option key={doctor.id} value={doctor.id}>
+                                      {doctor.name}
+                                    </option>
+                                  ))}
+                                </optgroup>
+                              ) : null}
+                              {cardWithoutDelegation.length > 0 ? (
+                                <optgroup label="Sin delegación vigente">
+                                  {cardWithoutDelegation.map((doctor) => (
+                                    <option key={doctor.id} value={doctor.id}>
+                                      {doctor.name}
+                                    </option>
+                                  ))}
+                                </optgroup>
+                              ) : null}
+                            </select>
+                          </label>
+                          {cardMustGiveReason ? (
+                            <div role="alert" className="b-alert b-alert-warning flex flex-col gap-2 px-4 py-3 text-sm">
+                              <p>Esta persona no tiene delegación vigente para visitas en este estudio el día del turno. Podés asignarla igual, pero tiene que quedar el motivo.</p>
+                              <label className="flex flex-col gap-1.5 font-semibold text-alphi-ink">
+                                Motivo
+                                <select className={fieldClass} value={reassigning.reason} onChange={(event) => setReassigning({ ...reassigning, reason: event.target.value })}>
+                                  <option value="">Elegí el motivo</option>
+                                  {agendaOverrideReason.map((option) => (
+                                    <option key={option} value={option}>
+                                      {OVERRIDE_REASON_TEXTS[option]}
+                                    </option>
+                                  ))}
+                                </select>
+                              </label>
+                            </div>
+                          ) : null}
+                          <div className="flex flex-wrap items-center gap-2">
+                            {cardReassignProblem ? <p className="mr-auto text-sm text-alphi-inkmuted">{cardReassignProblem}</p> : null}
+                            <button
+                              type="button"
+                              disabled={pending !== null || cardReassignProblem !== null}
+                              className={ghostButton}
+                              onClick={() =>
+                                void patch(card, {
+                                  assignedUserId: reassigning.doctorId || null,
+                                  overrideReason: cardMustGiveReason ? reassigning.reason : null,
+                                })
+                              }
+                            >
+                              Guardar
+                            </button>
+                            <button type="button" className={`min-h-11 rounded-lg px-3 text-sm font-semibold text-alphi-inkmuted hover:text-alphi-ink ${focusRing}`} onClick={() => setReassigning(null)}>
+                              Cancelar
+                            </button>
+                          </div>
+                        </div>
+                      )
+                    })()
                   ) : (
                     <div className="mt-3 flex flex-wrap gap-2 border-t border-alphi-linesoft pt-3">
                       {card.status === 'scheduled' ? (
@@ -418,6 +495,16 @@ export function AgendaBoard({ doctors = [], delegations = {}, day, today, week, 
                           <button type="button" disabled={pending !== null} className={ghostButton} onClick={() => setMoving({ id: card.id, day: card.day, time: card.time })}>
                             Reprogramar
                           </button>
+                          {doctors.length > 0 ? (
+                            <button
+                              type="button"
+                              disabled={pending !== null}
+                              className={ghostButton}
+                              onClick={() => setReassigning({ id: card.id, doctorId: card.assignedUserId ?? '', reason: card.assignedOverrideReason ?? '' })}
+                            >
+                              Cambiar médico
+                            </button>
+                          ) : null}
                           <button type="button" disabled={pending !== null} className={`min-h-11 rounded-lg px-3 text-sm font-semibold text-alphi-danger hover:bg-alphi-dangersoft disabled:opacity-50 ${focusRing}`} onClick={() => void patch(card, { status: 'cancelled' })}>
                             Cancelar turno
                           </button>
@@ -430,6 +517,16 @@ export function AgendaBoard({ doctors = [], delegations = {}, day, today, week, 
                           {card.status !== 'done' ? (
                             <button type="button" disabled={pending !== null} className={ghostButton} onClick={() => setMoving({ id: card.id, day: card.day, time: card.time })}>
                               Reprogramar
+                            </button>
+                          ) : null}
+                          {doctors.length > 0 ? (
+                            <button
+                              type="button"
+                              disabled={pending !== null}
+                              className={ghostButton}
+                              onClick={() => setReassigning({ id: card.id, doctorId: card.assignedUserId ?? '', reason: card.assignedOverrideReason ?? '' })}
+                            >
+                              Cambiar médico
                             </button>
                           ) : null}
                         </>

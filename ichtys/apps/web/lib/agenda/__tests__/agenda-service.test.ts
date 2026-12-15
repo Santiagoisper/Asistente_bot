@@ -33,7 +33,21 @@ vi.mock('@ichtys/db', async (importOriginal) => {
     update: () => ({
       set: (values: Record<string, unknown>) => {
         store.lastSet = values
-        return { where: () => ({ returning: async () => (store.updateHits ? [{ id: 'item-1', status: (values.status as string | undefined) ?? 'scheduled' }] : []) }) }
+        return {
+          where: () => ({
+            returning: async () =>
+              store.updateHits
+                ? [
+                    {
+                      id: 'item-1',
+                      status: (values.status as string | undefined) ?? 'scheduled',
+                      assignedUserId: (values.assignedUserId as string | null | undefined) ?? 'user_prev',
+                      assignedOverrideReason: (values.assignedOverrideReason as string | null | undefined) ?? null,
+                    },
+                  ]
+                : [],
+          }),
+        }
       },
     }),
   }
@@ -42,7 +56,7 @@ vi.mock('@ichtys/db', async (importOriginal) => {
 
 import { db } from '@ichtys/db'
 import { PgDialect } from 'drizzle-orm/pg-core'
-import { AgendaError, createAgendaItem, listAgenda, UNREADABLE_TITLE, updateAgendaItem } from '../agenda-service'
+import { AgendaError, createAgendaItem, findAgendaItemInStudy, listAgenda, UNREADABLE_TITLE, updateAgendaItem } from '../agenda-service'
 
 const BA = 'America/Argentina/Buenos_Aires'
 // El servicio escribe por el ejecutor que recibe (en producción, la transacción
@@ -116,6 +130,11 @@ describe('agenda — médico del turno', () => {
     const [entry] = await listAgenda({ orgId: 'org-1', scope: { kind: 'all' } as never, from: new Date('2026-11-16T00:00:00Z'), to: new Date('2026-11-17T00:00:00Z'), includeSubjects: true })
     expect(entry).toMatchObject({ assignedUserId: 'user_doc', assignedOverrideReason: 'cobertura_temporal' })
   })
+
+  it('la lectura previa al reasignar trae el médico saliente', async () => {
+    store.items = [{ id: 'item-1', organizationId: 'org-1', studyId: 'study-1', kind: 'visit', startsAt: new Date('2026-11-16T12:30:00.000Z'), assignedUserId: 'user_saliente' }]
+    await expect(findAgendaItemInStudy({ orgId: 'org-1', studyId: 'study-1', itemId: 'item-1' })).resolves.toMatchObject({ assignedUserId: 'user_saliente' })
+  })
 })
 
 describe('agenda — cambio de un turno', () => {
@@ -135,6 +154,13 @@ describe('agenda — cambio de un turno', () => {
   it('un turno de otro estudio u otra organización no existe', async () => {
     store.updateHits = false
     await expect(updateAgendaItem({ ...scope, itemId: 'item-1', patch: { status: 'cancelled' } })).rejects.toBeInstanceOf(AgendaError)
+  })
+
+  it('reasigna el médico y el motivo, o los limpia sin médico', async () => {
+    await updateAgendaItem({ ...scope, itemId: 'item-1', patch: { assignedUserId: 'user_doc' }, assignment: { assignedUserId: 'user_doc', overrideReason: 'cobertura_temporal' } })
+    expect(store.lastSet).toMatchObject({ assignedUserId: 'user_doc', assignedOverrideReason: 'cobertura_temporal' })
+    await updateAgendaItem({ ...scope, itemId: 'item-1', patch: { assignedUserId: null }, assignment: { assignedUserId: null, overrideReason: null } })
+    expect(store.lastSet).toMatchObject({ assignedUserId: null, assignedOverrideReason: null })
   })
 })
 

@@ -120,6 +120,7 @@ export const auditAction = [
   'lab.extract',
   'agenda.create',
   'agenda.update',
+  'agenda.reassign',
   'lab.confirm',
   'lab.reject',
   'lab.evidence.purge',

@@ -45,3 +45,20 @@ export function assigneeLine(name: string | null, reason: AgendaOverrideReason |
   if (name === null) return null
   return reason ? `Médico: ${name} (sin delegación vigente: ${OVERRIDE_REASON_TEXTS[reason].toLowerCase()})` : `Médico: ${name}`
 }
+
+/** Tras comprobar que el médico es de la org: valida el motivo o descarta lo que sobra (alta y reasignación). */
+export function finalizeAssignmentFields(params: {
+  kind: AgendaItemKind
+  delegations: DelegationLite[]
+  assignedUserId: string | null
+  day: string
+  overrideReason?: AgendaOverrideReason | null
+}): { assignedUserId: string | null; overrideReason: AgendaOverrideReason | null } | { error: 'needs_override_reason' } {
+  const assignedUserId = params.assignedUserId
+  if (assignedUserId === null) return { assignedUserId: null, overrideReason: null }
+  if (needsOverrideReason(params.kind, params.delegations, assignedUserId, params.day)) {
+    if (!params.overrideReason) return { error: 'needs_override_reason' }
+    return { assignedUserId, overrideReason: params.overrideReason }
+  }
+  return { assignedUserId, overrideReason: null }
+}

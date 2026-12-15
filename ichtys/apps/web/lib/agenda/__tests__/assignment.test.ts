@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { assigneeLine, hasVisitDelegation, needsOverrideReason, OVERRIDE_REASON_TEXTS, type DelegationLite } from '../assignment'
+import { assigneeLine, finalizeAssignmentFields, hasVisitDelegation, needsOverrideReason, OVERRIDE_REASON_TEXTS, type DelegationLite } from '../assignment'
 import { createAgendaItemSchema } from '../agenda-schema'
 
 const base: DelegationLite = { userId: 'u1', tasks: ['visitas', 'evolucion'], validFrom: '2026-01-01', validUntil: '2026-12-31' }
@@ -36,6 +36,17 @@ describe('texto del turno', () => {
     expect(assigneeLine(null, null)).toBeNull()
     expect(assigneeLine('Ana', null)).toBe('Médico: Ana')
     expect(assigneeLine('Ana', 'urgencia')).toBe(`Médico: Ana (sin delegación vigente: ${OVERRIDE_REASON_TEXTS.urgencia.toLowerCase()})`)
+  })
+})
+
+describe('campos finales de asignación', () => {
+  it('sin médico limpia el motivo', () => {
+    expect(finalizeAssignmentFields({ kind: 'visit', delegations: [], assignedUserId: null, day: DAY })).toEqual({ assignedUserId: null, overrideReason: null })
+  })
+  it('sin delegación exige motivo; con delegación descarta un motivo de más', () => {
+    expect(finalizeAssignmentFields({ kind: 'visit', delegations: [], assignedUserId: 'u1', day: DAY })).toEqual({ error: 'needs_override_reason' })
+    expect(finalizeAssignmentFields({ kind: 'visit', delegations: [], assignedUserId: 'u1', day: DAY, overrideReason: 'urgencia' })).toEqual({ assignedUserId: 'u1', overrideReason: 'urgencia' })
+    expect(finalizeAssignmentFields({ kind: 'visit', delegations: [base], assignedUserId: 'u1', day: DAY, overrideReason: 'urgencia' })).toEqual({ assignedUserId: 'u1', overrideReason: null })
   })
 })
 

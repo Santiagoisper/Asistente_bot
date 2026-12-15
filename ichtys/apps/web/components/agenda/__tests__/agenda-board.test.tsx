@@ -260,3 +260,47 @@ describe('agenda — médico del turno', () => {
   })
 })
 
+describe('AgendaBoard — reasignar médico', () => {
+  const doctors = [
+    { id: 'u-ana', name: 'Ana Gómez' },
+    { id: 'u-beto', name: 'Beto Ruiz' },
+  ]
+  const delegations = { 'st-1': [{ userId: 'u-ana', tasks: ['visitas' as const], validFrom: '2026-01-01', validUntil: null }] }
+
+  it('abre el desplegable, avisa si falta motivo y manda PATCH con el médico', async () => {
+    fetchMock.mockResolvedValue(json(200, {}))
+    await render({ doctors, delegations, cards: [card({ day: '2026-11-19' })] })
+    await click(button('Cambiar médico'))
+    expect(text()).toContain('Cambiar médico')
+    await setValue([...container.querySelectorAll('select')].find((s) => s.value === '')!, 'u-beto')
+    expect(text()).toContain('no tiene delegación vigente para visitas')
+    const save = button('Guardar') as HTMLButtonElement
+    expect(save.disabled).toBe(true)
+    await setValue([...container.querySelectorAll('select')].find((s) => s.options[0]?.textContent === 'Elegí el motivo')!, 'urgencia')
+    expect(save.disabled).toBe(false)
+    await click(save)
+    const patch = fetchMock.mock.calls.find((c) => c[1]?.method === 'PATCH')!
+    expect(JSON.parse(patch[1].body)).toMatchObject({ assignedUserId: 'u-beto', overrideReason: 'urgencia' })
+  })
+
+  it('con delegación vigente manda el médico sin motivo', async () => {
+    fetchMock.mockResolvedValue(json(200, {}))
+    await render({ doctors, delegations, cards: [card()] })
+    await click(button('Cambiar médico'))
+    await setValue([...container.querySelectorAll('select')].at(-1)!, 'u-ana')
+    await click(button('Guardar'))
+    const patch = fetchMock.mock.calls.find((c) => c[1]?.method === 'PATCH')!
+    expect(JSON.parse(patch[1].body)).toMatchObject({ assignedUserId: 'u-ana', overrideReason: null })
+  })
+
+  it('sin asignar manda assignedUserId null', async () => {
+    fetchMock.mockResolvedValue(json(200, {}))
+    await render({ doctors, delegations, cards: [card({ assignedUserId: 'u-ana' })] })
+    await click(button('Cambiar médico'))
+    await setValue([...container.querySelectorAll('select')].at(-1)!, '')
+    await click(button('Guardar'))
+    const patch = fetchMock.mock.calls.find((c) => c[1]?.method === 'PATCH')!
+    expect(JSON.parse(patch[1].body)).toMatchObject({ assignedUserId: null, overrideReason: null })
+  })
+})
+

@@ -37,14 +37,25 @@ describe('turno nuevo — qué se acepta', () => {
 })
 
 describe('cambio de un turno — qué se acepta', () => {
-  it('estado solo, o día y hora juntos', () => {
+  it('estado solo, reprogramación o reasignación de médico', () => {
     expect(updateAgendaItemSchema.safeParse({ status: 'done' }).success).toBe(true)
     expect(updateAgendaItemSchema.safeParse({ day: '2026-11-17', time: '10:00' }).success).toBe(true)
     expect(updateAgendaItemSchema.safeParse({ status: 'scheduled', day: '2026-11-17', time: '10:00' }).success).toBe(true)
+    expect(updateAgendaItemSchema.safeParse({ assignedUserId: 'user_1', overrideReason: 'urgencia' }).success).toBe(true)
+    expect(updateAgendaItemSchema.safeParse({ assignedUserId: null }).success).toBe(true)
   })
 
   it('rechaza un cambio vacío, un día sin hora, un estado desconocido y campos ajenos', () => {
-    const bad = [{}, { day: '2026-11-17' }, { time: '10:00' }, { status: 'borrado' }, { status: 'done', title: 'otro' }, { status: 'done', organizationId: 'x' }]
+    const bad = [
+      {},
+      { day: '2026-11-17' },
+      { time: '10:00' },
+      { status: 'borrado' },
+      { status: 'done', title: 'otro' },
+      { status: 'done', organizationId: 'x' },
+      { overrideReason: 'urgencia' },
+      { assignedUserId: 'user_1', overrideReason: 'porque sí' },
+    ]
     expect(bad.map((input) => updateAgendaItemSchema.safeParse(input).success)).toEqual(bad.map(() => false))
   })
 })

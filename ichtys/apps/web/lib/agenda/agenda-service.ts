@@ -78,20 +78,45 @@ export async function createAgendaItem(params: { executor: DbExecutor; orgId: st
   return created
 }
 
-export async function updateAgendaItem(params: { executor: DbExecutor; orgId: string; studyId: string; itemId: string; userId: string; timeZone: string; patch: UpdateAgendaItemInput }): Promise<{ id: string; status: AgendaItemStatus }> {
+export async function findAgendaItemInStudy(params: { orgId: string; studyId: string; itemId: string }): Promise<{ kind: AgendaItemKind; startsAt: Date; assignedUserId: string | null } | null> {
+  const [row] = await db
+    .select({ kind: agendaItems.kind, startsAt: agendaItems.startsAt, assignedUserId: agendaItems.assignedUserId })
+    .from(agendaItems)
+    .where(and(eq(agendaItems.organizationId, params.orgId), eq(agendaItems.studyId, params.studyId), eq(agendaItems.id, params.itemId)))
+    .limit(1)
+  return row ?? null
+}
+
+export async function updateAgendaItem(params: {
+  executor: DbExecutor
+  orgId: string
+  studyId: string
+  itemId: string
+  userId: string
+  timeZone: string
+  patch: UpdateAgendaItemInput
+  assignment?: { assignedUserId: string | null; overrideReason: AgendaOverrideReason | null }
+}): Promise<{ id: string; status: AgendaItemStatus; assignedUserId: string | null; assignedOverrideReason: AgendaOverrideReason | null }> {
   const { patch } = params
   const moved = patch.day !== undefined && patch.time !== undefined
+  const reassigned = params.assignment !== undefined
   const [updated] = await params.executor
     .update(agendaItems)
     .set({
       ...(patch.status !== undefined ? { status: patch.status } : {}),
       // Reprogramar un turno lo vuelve a dejar programado, salvo que se pida otro estado.
       ...(moved ? { startsAt: zonedToUtc(patch.day!, patch.time!, params.timeZone), ...(patch.status === undefined ? { status: 'scheduled' as const } : {}) } : {}),
+      ...(reassigned
+        ? {
+            assignedUserId: params.assignment!.assignedUserId,
+            assignedOverrideReason: params.assignment!.assignedUserId === null ? null : params.assignment!.overrideReason,
+          }
+        : {}),
       updatedBy: params.userId,
       updatedAt: new Date(),
     })
     .where(and(eq(agendaItems.organizationId, params.orgId), eq(agendaItems.studyId, params.studyId), eq(agendaItems.id, params.itemId)))
-    .returning({ id: agendaItems.id, status: agendaItems.status })
+    .returning({ id: agendaItems.id, status: agendaItems.status, assignedUserId: agendaItems.assignedUserId, assignedOverrideReason: agendaItems.assignedOverrideReason })
   if (!updated) throw new AgendaError('not_found')
   return updated
 }
