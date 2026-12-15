@@ -11,6 +11,5 @@ export default {
     include: ['lib/cabina/__tests__/**/*.test.ts'],
     fileParallelism: false,
     maxWorkers: 1,
-    minWorkers: 1,
   },
 }

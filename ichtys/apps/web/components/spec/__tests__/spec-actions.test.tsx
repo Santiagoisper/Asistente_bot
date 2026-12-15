@@ -136,7 +136,10 @@ describe('SpecReview — aprobar', () => {
       approveCalls += 1
       return approveCalls === 1 ? json(409, { error: 'spec_incomplete', groups: ['visits'] }) : json(200, {})
     })
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+    // vitest 4: vi.spyOn ya no ve las funciones del window de happy-dom a través del
+    // proxy del environment; para globals está vi.stubGlobal (canónico en v2 y v4).
+    const confirm = vi.fn().mockReturnValue(false)
+    vi.stubGlobal('confirm', confirm)
     await renderReview()
     await approve()
     expect(approveCalls).toBe(1)
@@ -147,6 +150,6 @@ describe('SpecReview — aprobar', () => {
     expect(confirm.mock.calls[0]![0]).not.toContain('visits')
     const resend = fetchMock.mock.calls.filter((c) => String(c[0]).endsWith('/approve')).at(-1)!
     expect(JSON.parse(resend[1].body)).toEqual({ acknowledgeGroups: ['visits'] })
-    confirm.mockRestore()
+    vi.unstubAllGlobals()
   })
 })
