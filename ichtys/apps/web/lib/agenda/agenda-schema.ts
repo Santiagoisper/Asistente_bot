@@ -47,16 +47,19 @@ export const createAgendaItemSchema = z
   .strict()
 export type CreateAgendaItemInput = z.infer<typeof createAgendaItemSchema>
 
-/** Cambio de un turno: de estado, o de día y hora (los dos juntos). */
+/** Cambio de un turno: estado, reprogramación (día y hora juntos) o médico asignado. */
 export const updateAgendaItemSchema = z
   .object({
     status: z.enum(agendaItemStatus).optional(),
     day: day.optional(),
     time: time.optional(),
+    assignedUserId: z.string().trim().min(1).max(100).nullable().optional(),
+    overrideReason: z.enum(agendaOverrideReason).nullable().optional(),
   })
   .strict()
-  .refine((value) => value.status !== undefined || (value.day !== undefined && value.time !== undefined))
+  .refine((value) => value.status !== undefined || (value.day !== undefined && value.time !== undefined) || value.assignedUserId !== undefined)
   .refine((value) => (value.day === undefined) === (value.time === undefined))
+  .refine((value) => value.overrideReason === undefined || value.overrideReason === null || value.assignedUserId !== undefined)
 export type UpdateAgendaItemInput = z.infer<typeof updateAgendaItemSchema>
 
 /** Nombres habituales de un turno, para elegir sin escribir. */
