@@ -158,16 +158,43 @@ export const phoneLinkCreateInput = z
   .strict()
 
 /**
+ * Evidencia de ubicación (D26): O una posición (lat/lng y precisión opcional),
+ * O un motivo de ausencia — nunca ambas, jamás ninguna. La unión codifica el
+ * tres estados de la decisión: la ausencia con motivo es un dato legítimo, no
+ * un «no». Los rangos son los del planeta: lat ±90, lng ±180; la precisión
+ * (metros) hasta 100 km cubre cualquier lectura real del navegador.
+ */
+const locationPositionInput = z
+  .object({
+    latitude: z.number().min(-90).max(90),
+    longitude: z.number().min(-180).max(180),
+    accuracyM: z.number().min(0).max(100_000).optional(),
+  })
+  .strict()
+
+const locationMissingInput = z
+  .object({
+    missingReason: z.enum(['denied', 'no_signal', 'unsupported']),
+  })
+  .strict()
+
+export const locationEvidenceInput = z.union([locationPositionInput, locationMissingInput])
+
+/**
  * POST /api/phone-links/[token]/consent — lo que dibuja el dedo del paciente.
  * Un trazo es una lista de puntos {x, y, t}; `t` es milisegundos desde que
  * empezó a dibujar. Los topes: un trazo de 15 segundos a 120 puntos por
  * segundo da 1800 puntos; 2000 por trazo y 8 trazos cubren cualquier
  * dibujo humano sin dejar entrar un cuerpo gigante (el tope de bytes del
  * cuerpo corta antes lo imposible).
+ *
+ * `location` es opcional: si el teléfono no logró la posición manda el motivo
+ * (o nada), y la constancia se registra igual — la ubicación nunca bloquea.
  */
 export const phoneConsentInput = z
   .object({
     accepted: z.literal(true),
+    location: locationEvidenceInput.optional(),
     strokes: z
       .array(
         z
