@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useMicLevel } from '../../lib/dictation/use-mic-level'
+import { captureLocation } from '../../lib/phone-links/capture-location'
 import { PHONE_MIC_MEDIA_CONSTRAINTS } from '../../lib/phone-links/phone-mic-constraints'
-import { PhoneScreenFetchError, uploadPhoneMicAudio } from '../../lib/phone-links/phone-screen-api'
+import { PhoneScreenFetchError, uploadPhoneLocation, uploadPhoneMicAudio } from '../../lib/phone-links/phone-screen-api'
 import { PHONE_SCREEN_MESSAGES, phoneLinkScreenError } from '../../lib/phone-links/phone-screen-errors'
 import type { DictationGuide } from '../../lib/phone-links/dictation-guide'
 
@@ -64,6 +65,26 @@ export function PhoneMicPanel({ token, fetchImpl = fetch, guide = null }: PhoneM
     media.getTracks().forEach((track) => track.stop())
   }, [])
 
+  /**
+   * Evidencia de presencialidad (D26): SOLO al iniciar la grabación, nunca en
+   * «Seguir». Va en paralelo con la grabación y es best effort — si no llega,
+   * la visita queda «sin dato» de este lado y no pasa nada. Un solo reintento
+   * ante fallo de red; después, silencio (sin ruido en pantalla).
+   */
+  const sendLocationEvidence = async () => {
+    const location = await captureLocation()
+    const send = async () => {
+      try {
+        await uploadPhoneLocation(token, location, fetchImpl)
+        return true
+      } catch {
+        return false
+      }
+    }
+    await send()
+    await send()
+  }
+
   const startRecording = async () => {
     setError(null)
     try {
@@ -96,6 +117,8 @@ export function PhoneMicPanel({ token, fetchImpl = fetch, guide = null }: PhoneM
       setStream(media)
       setPhase('recording')
       startTimer()
+      // La evidencia arranca junto con la grabación, sin esperarla ni frenarla.
+      void sendLocationEvidence()
     } catch {
       setError(PHONE_SCREEN_MESSAGES.micDenied)
       setPhase('idle')
@@ -157,6 +180,10 @@ export function PhoneMicPanel({ token, fetchImpl = fetch, guide = null }: PhoneM
       <p className="rounded-lg bg-alphi-navy/5 px-4 py-3 text-lg font-semibold text-alphi-navy" role="note">
         {PHONE_SCREEN_MESSAGES.distance}
       </p>
+
+      {phase === 'idle' ? (
+        <p className="text-sm leading-relaxed text-alphi-muted">{PHONE_SCREEN_MESSAGES.micLocationPurpose}</p>
+      ) : null}
 
       {error ? (
         <p className="text-base font-semibold text-alphi-rose" role="alert">

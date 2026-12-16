@@ -10,6 +10,12 @@ export const PHONE_SCREEN_MESSAGES = {
   distance: 'Sostené el teléfono a unos 15 cm de la boca.',
   consentTitle: 'Constancia de lectura y conformidad',
   consentCheckbox: 'Leí y estoy de acuerdo',
+  // Texto del propósito ANTES de pedir el permiso (D26): qué se pide, para qué,
+  // y que negarse no rompe nada — la ubicación es solo evidencia, nunca bloqueo.
+  consentLocationPurpose:
+    'Al tocar «Enviar constancia» te vamos a pedir la ubicación, una sola vez, para dejar constancia de que la lectura fue en persona. Si la rechazás o no hay señal, la constancia se guarda igual.',
+  micLocationPurpose:
+    'Al tocar «Grabar» te vamos a pedir la ubicación, una sola vez, para dejar constancia de que el dictado fue en persona. Si la rechazás o no hay señal, la grabación arranca igual.',
   loading: 'Cargando…',
 } as const
 

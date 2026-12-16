@@ -13,6 +13,7 @@ import {
   phonePayloadExpiry,
 } from '../../../../../lib/phone-links/service'
 import { phoneLinkRateLimit } from '../../../../../lib/phone-links/rate-limit'
+import { insertLocationEvidence } from '../../../../../lib/phone-links/location-evidence'
 import { insertPhoneLinkPayload, insertSubjectConsent } from '../../../../../lib/phone-links/store'
 import { hashPhoneLinkToken, parsePhoneLinkToken } from '../../../../../lib/phone-links/tokens'
 import { encryptClinicalContent } from '../../../../../lib/subjects/phi-fields'
@@ -96,6 +97,23 @@ export async function POST(req: Request, { params }: Params): Promise<Response> 
             receivedAt: now,
           },
         )
+        // Evidencia de presencialidad (D26): llega con la constancia o no llega; si el
+        // teléfono no logró posición manda el motivo, y si no manda nada no hay fila —
+        // en cualquier caso la constancia YA quedó registrada: la ubicación nunca bloquea.
+        const sentLocation = parsed.data.location
+        const evidence = sentLocation
+          ? await insertLocationEvidence(
+              tx,
+              { orgId: link.organizationId, studyId: link.studyId, subjectId: link.subjectId },
+              {
+                moment: 'consent',
+                linkId: link.id,
+                position: 'latitude' in sentLocation ? sentLocation : undefined,
+                missingReason: 'missingReason' in sentLocation ? sentLocation.missingReason : undefined,
+                takenAt: now,
+              },
+            )
+          : null
         await insertAuditLog(tx, {
           action: 'consent.recorded',
           orgId: link.organizationId,
@@ -103,7 +121,8 @@ export async function POST(req: Request, { params }: Params): Promise<Response> 
           userId: PHONE_ACTOR,
           resourceType: 'subject_consent',
           resourceId: durable.id,
-          // Sin contenido clínico ni trazos: ids, versión, las dos huellas, tamaño y hora (diseño v2).
+          // Sin contenido clínico, trazos ni coordenadas: ids, versión, las dos huellas,
+          // tamaño, hora y —solo como etiqueta cerrada— cómo llegó la ubicación (diseño v2).
           metadata: {
             subjectId: link.subjectId,
             linkId: link.id,
@@ -112,6 +131,7 @@ export async function POST(req: Request, { params }: Params): Promise<Response> 
             payloadSha256,
             sizeBytes: record.sizeBytes,
             recordedAt: now.toISOString(),
+            locationEvidence: evidence ? (evidence.missingReason ?? 'position') : 'not_sent',
           },
         })
         await insertAuditLog(tx, {

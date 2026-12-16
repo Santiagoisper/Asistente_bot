@@ -38,6 +38,10 @@ const AUTH_TOKENS = [
   // su única llave y este guard lo autentica (busca el hash con bloqueo de fila y
   // aplica vencimiento, reuso y revocación con causa exacta; lib/phone-links/service.ts).
   'loadPhoneLinkByToken(',
+  // Variante PEEK del mismo guard (mismo hash del QR como llave): para la evidencia de
+  // presencialidad (D26), que NO consume el enlace — la ruta verifica propósito,
+  // estado y vencimiento ella misma; ver app/api/phone-links/[token]/location/route.ts.
+  'peekPhoneLinkByTokenHash(',
 ] as const
 
 /**

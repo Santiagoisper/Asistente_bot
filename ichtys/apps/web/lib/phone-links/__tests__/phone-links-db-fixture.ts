@@ -44,6 +44,8 @@ export const fx = {
   payloadRows: [] as Row[],
   /** Copias durables de las constancias (subject_consents). */
   consentRows: [] as Row[],
+  /** Evidencias de presencialidad (location_evidence, D26). */
+  locationEvidenceRows: [] as Row[],
   /** Registros de auditoría escritos por la transacción del fixture. */
   audits: [] as AuditCall[],
   transactions: 0,
@@ -55,6 +57,7 @@ export function resetPhoneLinksFixture(): void {
   fx.phoneLinkRows = []
   fx.payloadRows = []
   fx.consentRows = []
+  fx.locationEvidenceRows = []
   fx.audits = []
   fx.transactions = 0
   fx.failAudit = false
@@ -68,8 +71,11 @@ export function makePhoneLinksDbMock(actual: Record<string, unknown>): Record<st
   const phoneLinks = actual['phoneLinks']
   const phoneLinkPayloads = actual['phoneLinkPayloads']
   const subjectConsents = actual['subjectConsents']
+  const locationEvidence = actual['locationEvidence']
   const auditLogs = actual['auditLogs']
-  if (!phoneLinks || !phoneLinkPayloads || !subjectConsents || !auditLogs) throw new Error('fixture: faltan las tablas del schema')
+  if (!phoneLinks || !phoneLinkPayloads || !subjectConsents || !locationEvidence || !auditLogs) {
+    throw new Error('fixture: faltan las tablas del schema')
+  }
 
   /** Columna real → nombre de propiedad TS en la fila de prueba, por tabla. */
   const columnsOf = (table: unknown): Map<unknown, string> => {
@@ -83,6 +89,7 @@ export function makePhoneLinksDbMock(actual: Record<string, unknown>): Record<st
     [phoneLinks, columnsOf(phoneLinks)],
     [phoneLinkPayloads, columnsOf(phoneLinkPayloads)],
     [subjectConsents, columnsOf(subjectConsents)],
+    [locationEvidence, columnsOf(locationEvidence)],
     [auditLogs, columnsOf(auditLogs)],
   ])
 
@@ -100,6 +107,7 @@ export function makePhoneLinksDbMock(actual: Record<string, unknown>): Record<st
     if (table === phoneLinks) return fx.phoneLinkRows
     if (table === phoneLinkPayloads) return fx.payloadRows
     if (table === subjectConsents) return fx.consentRows
+    if (table === locationEvidence) return fx.locationEvidenceRows
     if (table === auditLogs) return []
     throw new Error('fixture: consulta sobre una tabla no preparada')
   }
@@ -116,16 +124,18 @@ export function makePhoneLinksDbMock(actual: Record<string, unknown>): Record<st
     }
   }
 
-  const snapshot = (): { l: Row[]; p: Row[]; c: Row[]; a: AuditCall[] } => ({
+  const snapshot = (): { l: Row[]; p: Row[]; c: Row[]; e: Row[]; a: AuditCall[] } => ({
     l: structuredClone(fx.phoneLinkRows),
     p: structuredClone(fx.payloadRows),
     c: structuredClone(fx.consentRows),
+    e: structuredClone(fx.locationEvidenceRows),
     a: structuredClone(fx.audits),
   })
-  const restore = (snap: { l: Row[]; p: Row[]; c: Row[]; a: AuditCall[] }): void => {
+  const restore = (snap: { l: Row[]; p: Row[]; c: Row[]; e: Row[]; a: AuditCall[] }): void => {
     fx.phoneLinkRows = snap.l
     fx.payloadRows = snap.p
     fx.consentRows = snap.c
+    fx.locationEvidenceRows = snap.e
     fx.audits = snap.a
   }
 

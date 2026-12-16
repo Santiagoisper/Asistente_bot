@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { ConsentStrokeCanvas } from './consent-stroke-canvas'
+import { captureLocation } from '../../lib/phone-links/capture-location'
 import { PhoneScreenFetchError, uploadPhoneConsent, type StrokePoint } from '../../lib/phone-links/phone-screen-api'
 import { PHONE_SCREEN_MESSAGES, phoneLinkScreenError } from '../../lib/phone-links/phone-screen-errors'
 
@@ -27,7 +28,10 @@ export function PhoneConsentPanel({ token, text, version: _version, fetchImpl = 
     setError(null)
     setPhase('uploading')
     try {
-      await uploadPhoneConsent(token, { accepted: true, strokes, canvas }, fetchImpl)
+      // La captura va ACÁ, tras el gesto de enviar: resuelve siempre (posición o
+      // motivo) y nunca bloquea la constancia — la ubicación es solo evidencia (D26).
+      const location = await captureLocation()
+      await uploadPhoneConsent(token, { accepted: true, location, strokes, canvas }, fetchImpl)
       setPhase('done')
     } catch (err) {
       if (err instanceof PhoneScreenFetchError) {
@@ -68,6 +72,8 @@ export function PhoneConsentPanel({ token, text, version: _version, fetchImpl = 
         />
         <span>{PHONE_SCREEN_MESSAGES.consentCheckbox}</span>
       </label>
+
+      <p className="text-sm leading-relaxed text-alphi-muted">{PHONE_SCREEN_MESSAGES.consentLocationPurpose}</p>
 
       <div className="space-y-2">
         <p className="text-sm font-semibold text-alphi-muted">Dibujá su trazo en el recuadro:</p>

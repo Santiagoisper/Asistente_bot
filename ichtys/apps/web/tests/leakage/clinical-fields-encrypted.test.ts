@@ -32,6 +32,8 @@ const EXTRA_TABLES = ['subjects', 'lab_report_images', 'unassigned_dictation_aud
 
 /** Columnas en claro, con su motivo. `tabla.columna` → por qué. */
 const PLAIN: Record<string, string> = {
+  'location_evidence.moment': 'momento de la toma, de lista cerrada (constancia del paciente o inicio de la grabación del médico); la posición va cifrada en las columnas *_encrypted',
+  'location_evidence.missing_reason': 'por qué no hay posición, de lista cerrada (permiso denegado, sin señal, no soportado); la ausencia con motivo jamás se lee como «no presencial»',
   'phone_links.purpose': 'propósito del enlace, de una lista cerrada (hablar o constancia; D26)',
   'phone_links.token_hash': 'hash sha256 del token del QR; no permite abrir el enlace ni reconstruir el token',
   'phone_links.status': 'estado del enlace, de una lista cerrada',
@@ -130,7 +132,7 @@ const plainColumns = watched.flatMap((table) =>
 describe('leakage — datos de salud cifrados campo por campo (R5)', () => {
   it('mira las tablas con contenido de un sujeto', () => {
     expect(watched.map((table) => table.name).sort()).toEqual(
-      ['agenda_items', 'clinical_evolutions', 'consulta_aprobaciones', 'consulta_evoluciones', 'consulta_revisiones', 'consultas', 'conversations', 'dictation_audios', 'evolution_voids', 'lab_report_images', 'lab_reports', 'messages', 'patient_profiles', 'phone_link_payloads', 'phone_links', 'screening_assessments', 'subject_attributes', 'subject_consents', 'subject_visits', 'subjects', 'unassigned_dictation_audios'].sort(),
+      ['agenda_items', 'clinical_evolutions', 'consulta_aprobaciones', 'consulta_evoluciones', 'consulta_revisiones', 'consultas', 'conversations', 'dictation_audios', 'evolution_voids', 'lab_report_images', 'lab_reports', 'location_evidence', 'messages', 'patient_profiles', 'phone_link_payloads', 'phone_links', 'screening_assessments', 'subject_attributes', 'subject_consents', 'subject_visits', 'subjects', 'unassigned_dictation_audios'].sort(),
     )
   })
 
