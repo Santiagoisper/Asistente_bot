@@ -162,6 +162,10 @@ export const auditAction = [
   // Datos del sujeto (migración 0037): cargar o corregir sexo y nacimiento. Texto en la base con este listado TS, sin
   // migración; el registro lleva qué campos cambiaron, quién y cuándo, nunca el valor (R3, R5).
   'subject_attributes.recorded',
+  // Evidencia de presencialidad (D26): registrar una toma de ubicación. Texto en la base con este
+  // listado TS, sin migración; el registro lleva ids, momento y —como etiqueta cerrada— si hubo
+  // posición o qué motivo llegó, NUNCA coordenadas ni PII (R3, R5).
+  'location_evidence.recorded',
 ] as const
 export type AuditAction = (typeof auditAction)[number]
 

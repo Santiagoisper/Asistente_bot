@@ -29,12 +29,10 @@ export function captureLocation(timeoutMs: number = LOCATION_TIMEOUT_MS): Promis
       resolve({ missingReason: 'unsupported' })
       return
     }
-    let settled = false
-    const finish = (value: CapturedLocation) => {
-      if (settled) return
-      settled = true
-      resolve(value)
-    }
+    // La propia Promise ignora resolves posteriores: un callback tardío que
+    // llegue después del timeout no puede cambiar el veredicto ya entregado
+    // (verificado en las pruebas; una guardia extra sería código muerto).
+    const finish = (value: CapturedLocation) => resolve(value)
     // Reloj propio además del del navegador: en teléfonos viejos el callback
     // puede no volver nunca, y la visita no puede quedarse esperando.
     const timer = setTimeout(() => finish({ missingReason: 'no_signal' }), timeoutMs)

@@ -237,3 +237,60 @@ describe('un envío válido', () => {
     expect(JSON.stringify(recordedMeta)).not.toContain('strokes')
   })
 })
+
+describe('la ubicación que llega con la constancia (D26)', () => {
+  it('con posición: se guarda CIFRADA en la misma transacción, momento consent, etiqueta cerrada', async () => {
+    const { token } = sembrar({})
+    const res = await pedido(token, JSON.stringify({ ...CONSENT_BODY, location: { latitude: -34.6, longitude: -58.38, accuracyM: 12 } }))
+    expect(res.status).toBe(202)
+
+    expect(fx.locationEvidenceRows).toHaveLength(1)
+    const row = fx.locationEvidenceRows[0]!
+    expect(row['moment']).toBe('consent')
+    expect(row['linkId']).toBe('link-1')
+    expect(row['subjectId']).toBe(SUBJECT)
+    expect(row['missingReason']).toBeNull()
+    expect(String(row['latitudeEncrypted'])).toMatch(/^v1:/)
+    expect(decryptClinicalContent(String(row['latitudeEncrypted']))).toBe('-34.6')
+    expect(decryptClinicalContent(String(row['longitudeEncrypted']))).toBe('-58.38')
+    expect(decryptClinicalContent(String(row['accuracyMEncrypted']))).toBe('12')
+
+    const recorded = fx.audits.find((a) => a.action === 'consent.recorded')
+    expect(recorded!.values['metadata']).toMatchObject({ locationEvidence: 'position' })
+  })
+
+  it('con motivo de ausencia: la constancia se registra IGUAL y la fila lleva el motivo', async () => {
+    const { token } = sembrar({})
+    const res = await pedido(token, JSON.stringify({ ...CONSENT_BODY, location: { missingReason: 'no_signal' } }))
+    expect(res.status).toBe(202)
+    expect(fx.consentRows).toHaveLength(1)
+    expect(fx.locationEvidenceRows).toHaveLength(1)
+    expect(fx.locationEvidenceRows[0]!['missingReason']).toBe('no_signal')
+    expect(fx.locationEvidenceRows[0]!['latitudeEncrypted']).toBeNull()
+    expect(fx.audits.find((a) => a.action === 'consent.recorded')!.values['metadata']).toMatchObject({ locationEvidence: 'no_signal' })
+  })
+
+  it('sin campo location (teléfono viejo): constancia normal y NINGUNA fila de evidencia', async () => {
+    const { token } = sembrar({})
+    const res = await pedidoValido(token)
+    expect(res.status).toBe(202)
+    expect(fx.consentRows).toHaveLength(1)
+    expect(fx.locationEvidenceRows).toEqual([])
+    expect(fx.audits.find((a) => a.action === 'consent.recorded')!.values['metadata']).toMatchObject({ locationEvidence: 'not_sent' })
+  })
+
+  it('posición inválida (91°) → 400 y la constancia NO se registra entera', async () => {
+    const { token } = sembrar({})
+    const res = await pedido(token, JSON.stringify({ ...CONSENT_BODY, location: { latitude: 91, longitude: -58 } }))
+    expect(res.status).toBe(400)
+    expect(fx.consentRows).toEqual([])
+    expect(fx.locationEvidenceRows).toEqual([])
+    expect(fx.payloadRows).toEqual([])
+  })
+})
+
+/**
+ * Mutaciones L-003 del bloque de ubicación (sed/perl inverso, NUNCA git checkout --):
+ * 1. `moment: 'consent'` → `'recording'` en la ruta: los tests de momento deben fallar.
+ * 2. Sacar el insert de insertLocationEvidence: los tests con location deben fallar.
+ */

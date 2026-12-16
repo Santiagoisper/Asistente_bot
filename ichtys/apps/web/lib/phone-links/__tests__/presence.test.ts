@@ -63,9 +63,11 @@ describe('evaluatePresence (D26) — decisiones de Santiago', () => {
   })
 
   it('borde exacto: distancia == umbral efectivo → verified («<=», no «<»)', () => {
-    const a = position(-33.45, -70.66)
-    const b = position(-33.452, -70.659)
-    const d = haversineDistanceM(a, b)
+    const aPoint = { latitude: -33.45, longitude: -70.66 }
+    const bPoint = { latitude: -33.452, longitude: -70.659 }
+    const a = position(aPoint.latitude, aPoint.longitude)
+    const b = position(bPoint.latitude, bPoint.longitude)
+    const d = haversineDistanceM(aPoint, bPoint)
     // Umbral calibrado para caer EXACTO en la distancia medida.
     expect(evaluatePresence(a, b, { thresholdM: d }).status).toBe('verified')
     // Un metro menos y ya está lejos.
