@@ -129,7 +129,7 @@ Incluir **hechos**, no lat/long en el paquete saliente:
 
 **Prohibido** en el paquete: convertir `not_mentioned` o `unknown` en «No» / «Negativo» en campos estructurados.
 
-**En la copia para pegar (nivel A, decisión por defecto §7.10):** los huecos se leen **«sin dato»** en la cabecera de cada apartado o criterio (p. ej. `[Signos vitales: sin dato]`), no «No» ni «Negativo».
+**En la copia para pegar (nivel A, decisión por defecto §7.6):** los huecos se leen **«sin dato»** en la cabecera de cada apartado o criterio (p. ej. `[Signos vitales: sin dato]`), no «No» ni «Negativo».
 
 ### 2.5 Qué NUNCA lleva el paquete
 
@@ -147,14 +147,14 @@ Incluir **hechos**, no lat/long en el paquete saliente:
 
 - **Salida:** la **cabecera de copia de trabajo** (§2.1), luego código sujeto, visita, fecha, autor y versión del paquete; después el texto por apartado.
 - **Faltantes:** marcados **«sin dato»** (apartados no mencionados, criterios sin resolver, presencialidad incompleta). Nunca «No» como si fuera negación clínica.
-- **Cuándo se genera:** al **guardar la evolución** en Alphi (§7.9); no espera a un registro aparte en `subject_visits`.
+- **Cuándo se genera:** al **guardar la evolución** en Alphi (§7.3); no espera a un registro aparte en `subject_visits`.
 - **Implementación futura:** botón «Copiar paquete de visita» que serializa lo de §2 desde la evolución recién guardada (+ evidencias enlazadas si Calidad lo autoriza); **sin** tratar el paquete como original ni exigir retención legal propia (§6).
 
 ### Nivel B — Estándar (reutiliza el mismo modelo)
 
 - **Mismo JSON canónico** que alimenta el nivel A.
 - **FHIR:** `Bundle` tipo `document` con `Composition` + `Observation` / `Condition` / `MedicationStatement` solo donde `valueStatus === stated`; campos omitidos o `DataAbsentReason` = `unknown` / `asked-unknown`, **nunca** `negation` por omisión.
-- **PDF:** render del mismo JSON (plantilla por organización), con la misma cabecera de copia de trabajo; hash del PDF = prueba de que es **esa** copia exportada, no firma de original clínico (la firma válida queda en la HCE destino, §7.8).
+- **PDF:** render del mismo JSON (plantilla por organización), con la misma cabecera de copia de trabajo; hash del PDF = prueba de que es **esa** copia exportada, no firma de original clínico (la firma válida queda en la HCE destino, §7.4).
 
 ### Nivel C — Adaptadores
 
@@ -182,7 +182,7 @@ La organización elige un **perfil legal** (lista cerrada). El paquete incluye `
 | **Unión Europea** | GDPR (art. 9 datos de salud); trazabilidad y minimización. |
 | **Brasil** | LGPD (datos sensibles de salud). |
 
-**Configuración:** `legalProfile` por organización. El paquete exportado **no** se conserva como si fuera la historia clínica oficial: la retención que importa es la de la **HCE del centro** una vez incorporada allí (§7.1). La firma electrónica conforme, si aplica, es **en la HCE destino**, no en el PDF de copia de trabajo de Alphi (§7.8).
+**Configuración:** `legalProfile` por organización. El paquete exportado **no** se conserva como si fuera la historia clínica oficial: la retención que importa es la de la **HCE del centro** una vez incorporada allí (§7.1). La firma electrónica conforme, si aplica, es **en la HCE destino**, no en el PDF de copia de trabajo de Alphi (§7.4).
 
 ---
 
