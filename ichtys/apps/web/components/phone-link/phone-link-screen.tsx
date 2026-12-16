@@ -5,10 +5,13 @@ import { PhoneConsentPanel } from './phone-consent-panel'
 import { PhoneMicPanel } from './phone-mic-panel'
 import { fetchPhoneLinkRedeem, PhoneScreenFetchError, type PhoneLinkRedeemResponse } from '../../lib/phone-links/phone-screen-api'
 import { PHONE_SCREEN_MESSAGES, phoneLinkScreenError } from '../../lib/phone-links/phone-screen-errors'
+import type { DictationGuide } from '../../lib/phone-links/dictation-guide'
 
 export interface PhoneLinkScreenProps {
   token: string
   fetchImpl?: typeof fetch
+  /** Guía de la visita (cargada en el servidor): llega solo al modo micrófono. */
+  guide?: DictationGuide | null
 }
 
 type LoadState =
@@ -16,7 +19,7 @@ type LoadState =
   | { kind: 'error'; message: string }
   | { kind: 'ready'; data: PhoneLinkRedeemResponse }
 
-export function PhoneLinkScreen({ token, fetchImpl = fetch }: PhoneLinkScreenProps) {
+export function PhoneLinkScreen({ token, fetchImpl = fetch, guide = null }: PhoneLinkScreenProps) {
   const [state, setState] = useState<LoadState>({ kind: 'loading' })
 
   useEffect(() => {
@@ -52,7 +55,7 @@ export function PhoneLinkScreen({ token, fetchImpl = fetch }: PhoneLinkScreenPro
         </p>
       ) : null}
       {state.kind === 'ready' && state.data.purpose === 'mic' ? (
-        <PhoneMicPanel token={token} fetchImpl={fetchImpl} />
+        <PhoneMicPanel token={token} fetchImpl={fetchImpl} guide={guide} />
       ) : null}
       {state.kind === 'ready' && state.data.purpose === 'consent' && state.data.consent ? (
         <PhoneConsentPanel
