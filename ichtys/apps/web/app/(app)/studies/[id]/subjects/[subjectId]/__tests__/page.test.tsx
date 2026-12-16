@@ -39,3 +39,16 @@ describe('ficha del sujeto: la zona con la que se muestra la hora de una evoluci
     expect(await render('org-buenos-aires')).toContain('data-time-zone="America/Argentina/Buenos_Aires"')
   })
 })
+
+describe('ficha del sujeto: la tarjeta de Presencialidad (D26)', () => {
+  it('la ficha la monta después de las consultas, con título visible (arranca cargando en el navegador)', async () => {
+    const markup = await render('org-buenos-aires')
+    expect(markup).toContain('id="presencialidad-titulo"')
+    expect(markup).toContain('Presencialidad')
+    // Va al final: no interrumpe el flujo de evoluciones, datos, visitas y consultas.
+    const posConsultas = markup.indexOf('consultas-titulo')
+    const posPresencialidad = markup.indexOf('presencialidad-titulo')
+    expect(posConsultas).toBeGreaterThan(-1)
+    expect(posPresencialidad).toBeGreaterThan(posConsultas)
+  })
+})

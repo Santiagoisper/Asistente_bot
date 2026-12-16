@@ -2,6 +2,7 @@ import { AccessError, validateSubjectAccess } from '@ichtys/auth'
 import { DatosDelParticipante } from '../../../../../../components/subjects/datos-del-participante'
 import { ConsultasDelParticipante } from '../../../../../../components/consulta/consultas-del-participante'
 import { VisitasDelParticipante } from '../../../../../../components/visitas/visitas-del-participante'
+import { PresencialidadDelParticipante } from '../../../../../../components/subjects/presencialidad-del-participante'
 import SubjectEvolutionClient from '../../../../../../components/subjects/subject-evolution-client'
 import { loadOrgTimeZone } from '../../../../../../lib/os/org-settings'
 
@@ -29,6 +30,9 @@ export default async function SubjectDetailPage({ params }: SubjectDetailPagePro
       <DatosDelParticipante studyId={studyId} subjectId={subjectId} />
       <VisitasDelParticipante studyId={studyId} subjectId={subjectId} />
       <ConsultasDelParticipante studyId={studyId} subjectId={subjectId} timeZone={timeZone} />
+      {/* Presencialidad (D26): evidencia de apoyo de la visita; se oculta sola si la
+          instalación todavía no aplicó la tabla o no tiene cifrado configurado. */}
+      <PresencialidadDelParticipante studyId={studyId} subjectId={subjectId} timeZone={timeZone} />
     </>
   )
 }

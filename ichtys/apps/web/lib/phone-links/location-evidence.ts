@@ -136,3 +136,17 @@ export async function evaluatePresenceForSubject(
     evidence.find((item) => item.moment === moment)?.point ?? null
   return evaluatePresence(latest('consent'), latest('recording'), options)
 }
+
+/**
+ * La tabla `location_evidence` (migración 0038) se aplica en la base aparte del
+ * despliegue del código. Mientras no esté, la ruta de la vista responde 503 en
+ * vez de romper con un 500 y la tarjeta de la ficha se oculta (misma convención
+ * que subject_visits: Postgres avisa «relación inexistente» con 42P01, a veces
+ * dentro de `cause`).
+ */
+export function isLocationEvidenceTableMissing(err: unknown): boolean {
+  for (let e: unknown = err, depth = 0; e && typeof e === 'object' && depth < 4; e = (e as { cause?: unknown }).cause, depth++) {
+    if ((e as { code?: unknown }).code === '42P01') return true
+  }
+  return false
+}
