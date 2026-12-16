@@ -31,6 +31,17 @@ const nextConfig: NextConfig = {
         source: '/(.*)',
         headers: securityHeaders,
       },
+      {
+        // La pantalla del teléfono (D26) es la ÚNICA que pide ubicación: la evidencia
+        // de presencialidad se toma en /m/[token]. Va DESPUÉS de la global porque en
+        // Next la última regla que matchea gana para la misma clave: el resto del
+        // sitio sigue respondiendo geolocation=(). Las demás cabeceras de la regla
+        // global no se repiten acá — siguen aplicando por aquella.
+        source: '/m/:path*',
+        headers: [
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(self), geolocation=(self), payment=()' },
+        ],
+      },
     ]
   },
   // Solo en local: evita que Next tome ~/package-lock.json como workspace root.

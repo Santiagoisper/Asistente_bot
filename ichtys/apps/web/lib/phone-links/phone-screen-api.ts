@@ -12,8 +12,17 @@ export interface PhoneLinkRedeemResponse {
 
 export type StrokePoint = { x: number; y: number; t: number }
 
+/**
+ * Evidencia de ubicación (D26): O una posición, O un motivo de ausencia.
+ * El teléfono manda lo que tenga; lo que falta queda «sin dato», jamás «no».
+ */
+export type PhoneLocationPayload =
+  | { latitude: number; longitude: number; accuracyM?: number }
+  | { missingReason: 'denied' | 'no_signal' | 'unsupported' }
+
 export type PhoneConsentPayload = {
   accepted: true
+  location?: PhoneLocationPayload
   strokes: StrokePoint[][]
   canvas: { w: number; h: number }
 }
@@ -87,6 +96,33 @@ export async function uploadPhoneConsent(
   fetchImpl: typeof fetch = fetch,
 ): Promise<void> {
   const url = `/api/phone-links/${encodeURIComponent(token)}/consent`
+  let res: Response
+  try {
+    res = await fetchImpl(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+  } catch {
+    throw new PhoneScreenFetchError('network', 0)
+  }
+  if (res.status !== 202) {
+    const { code, retryAfterSeconds } = await readErrorBody(res)
+    throw new PhoneScreenFetchError(code, res.status, undefined, retryAfterSeconds)
+  }
+}
+
+/**
+ * Evidencia de ubicación al iniciar la grabación (D26). Best effort por diseño:
+ * si falla, el llamador NO debe interrumpir la grabación — este envío nunca
+ * bloquea nada. Sí conviene reintentarlo una vez ante un fallo de red.
+ */
+export async function uploadPhoneLocation(
+  token: string,
+  payload: PhoneLocationPayload,
+  fetchImpl: typeof fetch = fetch,
+): Promise<void> {
+  const url = `/api/phone-links/${encodeURIComponent(token)}/location`
   let res: Response
   try {
     res = await fetchImpl(url, {
