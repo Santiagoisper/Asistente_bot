@@ -189,11 +189,18 @@ describe('el JSON del paquete no lleva lo que la HCE no pide', () => {
     return keys
   }
 
-  // Prohibido por concepto (§2.5): audio, coordenadas y distancia, identificación
-  // directa del paciente, trazo del consentimiento. Word boundaries para no acusar
-  // claves legítimas por substrings («label», «recordedAt»).
+  // Prohibido por concepto (§2.5): audio y sus segmentos, coordenadas y
+  // distancia, exactitud del GPS, identificación directa del paciente, y el
+  // TEXTO O TRAZO COMPLETO del consentimiento. Case-insensitive y recursivo
+  // (el recorrido baja objetos y arrays). Word boundaries para no acusar
+  // claves legítimas por substrings («label», «recordedAt», «title»).
+  //
+  // Del consentimiento viajan SOLO versión, hora y huella: `consentText` con
+  // lookahead admite únicamente los sufijos del modelo (`Version`, `Sha256`,
+  // también en snake_case) y prohibe todo lo demás — `consentTextSnapshot`,
+  // `consent_text_snapshot`, `consentText` a secas, `consentTextPlain`…
   const FORBIDDEN_KEY =
-    /audio|voice|wav|mp3|url|coord|latitude|longitude|(^|[^a-z])(lat|lng|lon|gps|dni|tel)([^a-z]|$)|metro|metros|distance|name|nombre|telefono|phone|trazo|stroke|track/i
+    /audio|voice|wav|mp3|url|coord|latitude|longitude|accuracy|metro|metros|distance|distancia|name|nombre|apellido|surname|telefono|phone|strokes?|trazos?|track|(^|[^a-z])(lat|lng|lon|gps|dni|tel|recording|segments?)([^a-z]|$)|consent[_-]?text(?![_-]?(version|sha256))/i
 
   it('ninguna clave de coordenadas, audio ni identificación directa (recorrido de claves)', () => {
     const pkg = buildVisitPackage(baseInput())
