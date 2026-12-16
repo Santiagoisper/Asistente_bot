@@ -155,6 +155,10 @@ export const auditAction = [
   // base con este listado TS, sin migración; el registro lleva qué visita y qué día, nunca el motivo (texto libre).
   'subject_visit.recorded',
   'subject_visit.voided',
+  // Paquete de visita nivel A (ADR paquete-de-visita-salida-hce.md): copiarlo al portapapeles
+  // para pegarlo en la HCE del centro. Texto en la base con este listado TS, sin migración; el
+  // registro lleva ids, veredictos y versión — jamás contenido clínico ni el texto copiado (R3).
+  'visit_package.copy',
   // Delegaciones del equipo del estudio (migración 0035): otorgar y dar de baja. Texto en la base con este listado
   // TS, sin migración; el registro lleva a quién, el rol, las tareas y las fechas, nunca texto libre (R3).
   'study_delegation.granted',

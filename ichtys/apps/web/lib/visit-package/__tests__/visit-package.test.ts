@@ -102,6 +102,13 @@ describe('buildVisitPackage — el paquete a partir de datos ya leídos', () => 
 
     expect(pkg.sections.map((section) => section.id)).toEqual(['motivo', 'vitales', 'plan'])
   })
+
+  it('«No mencionado.» con punto final (el cuadro se edita a mano): sigue siendo not_mentioned, no un dato', () => {
+    const pkg = buildVisitPackage({ ...baseInput(), evolutionText: 'Signos vitales: No mencionado.' })
+
+    expect(pkg.sections).toEqual([{ id: 'vitales', title: 'Signos vitales', valueStatus: 'not_mentioned' }])
+    expect(renderVisitPackageText(pkg, { timeZone: TIME_ZONE })).toContain('[vitales: no mencionado]')
+  })
 })
 
 describe('renderVisitPackageText — copiar y pegar en la HCE del centro', () => {

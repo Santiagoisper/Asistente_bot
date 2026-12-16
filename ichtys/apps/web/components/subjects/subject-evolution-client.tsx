@@ -11,6 +11,7 @@ import { DictationPanel, type DictationRecording, type DictationSource } from '.
 import { DictationGuide } from './dictation-guide'
 import { pickerVisitsFrom, suggestedVisitName } from '../../lib/visitas/agenda-picker'
 import { SubjectConsentsCard } from './subject-consents-card'
+import { VisitPackageCopyButton } from './visit-package-copy-button'
 import { ProfileUnreadableNotice } from './profile-unreadable-notice'
 import { profileWriteErrorMessage, PROPOSAL_OF_VOIDED_EVOLUTION_CODE, PROPOSAL_OF_VOIDED_EVOLUTION_MESSAGE } from '../../lib/subjects/profile-write-messages'
 import { rateLimitedSaveMessage } from '../../lib/security/rate-limit-message'
@@ -636,6 +637,12 @@ export default function SubjectEvolutionClient({ studyId, subjectId, timeZone }:
           <h2 className="mt-2 font-mono text-[2rem] leading-[2.375rem] font-bold text-alphi-ink">{subjectCode}</h2>
           <p className="text-sm text-alphi-inkmuted">Evolución clínica — screening + labs OCR con revisión humana</p>
         </div>
+        {/* Nivel A (ADR paquete-de-visita): el texto lo arma el servidor; acá solo se copia. */}
+        <VisitPackageCopyButton
+          studyId={studyId}
+          subjectId={subjectId}
+          hasSavedEvolution={evolutions.some((evo) => !evo.voided)}
+        />
       </div>
 
       {/* Arriba de todo: lo que se ve vacío más abajo está vacío porque no se pudo leer. */}

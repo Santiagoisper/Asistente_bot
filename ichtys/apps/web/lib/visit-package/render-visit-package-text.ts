@@ -13,6 +13,9 @@ import type { VisitPackage } from './types'
  * nunca «no presencial», que sería una conclusión que el dato no da.
  */
 
+/** Una fecha de visita registrada: día, sin hora. */
+const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/
+
 /** Qué toma falta, en lenguaje llano. */
 const MISSING_SIDE_TEXT: Record<'consent' | 'recording' | 'both', string> = {
   consent: 'falta la toma al aceptar el consentimiento',
@@ -51,7 +54,14 @@ export function renderVisitPackageText(pkg: VisitPackage, options: { timeZone: s
 
   lines.push(`Sujeto: ${pkg.subjectCode}`)
   if (pkg.visit.label) lines.push(`Visita: ${pkg.visit.label}`)
-  if (pkg.visit.occurredOn) lines.push(`Visita registrada: ${formatDateTime(pkg.visit.occurredOn, timeZone)}`)
+  // La visita registrada es un DÍA, no un instante: se muestra tal cual
+  // («16/12/2026»), sin hora inventada y sin que la zona del centro la corra
+  // al día anterior. Solo un instante completo cae en formatDateTime.
+  if (pkg.visit.occurredOn) {
+    lines.push(
+      `Visita registrada: ${DATE_ONLY.test(pkg.visit.occurredOn) ? pkg.visit.occurredOn.split('-').reverse().join('/') : formatDateTime(pkg.visit.occurredOn, timeZone)}`,
+    )
+  }
   lines.push(`Registrada: ${formatDateTime(pkg.recordedAt, timeZone)}`)
   lines.push(`Autor: ${pkg.author}`)
   lines.push(`Versión del paquete: ${pkg.packageVersion}`)
