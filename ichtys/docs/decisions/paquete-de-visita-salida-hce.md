@@ -1,6 +1,7 @@
 # Paquete de visita — salida limpia hacia cualquier historia clínica (HCE)
 
-- **Estado:** propuesto (16/12/2026). Solo documentación; nada construido todavía.
+- **Estado:** propuesto (16/12/2026), parcialmente decidido (16/12, ver §7). Solo documentación; nada construido todavía.
+- **Nota sobre la decisión de fuente (§7.1):** Santiago respondió el 16/12 algo equivalente a «supongo que la historia clínica siempre es el dato fuente; lo que queda es lo evolucionado». Esta sección del ADR es la **lectura del Foreman** de esa respuesta hasta que **Calidad la confirme** por escrito.
 - **Mandato de Santiago (16/12):** Alphi no es una HCE; ayuda a cualquier HCE. El dolor principal es que el médico **pierde tiempo pasando datos a mano**. Cliente: **centros de investigación**, cada uno con una HCE distinta.
 - **Plan acordado:** un **paquete por visita**, listo para trasladar:
   - **Nivel A:** copiar y pegar hoy.
@@ -87,6 +88,12 @@ Un **paquete** = una visita concreta de un sujeto en un estudio, en un momento, 
 
 ### 2.1 Identificación (siempre por código, nunca por nombre en el paquete saliente)
 
+**Cabecera fija (todos los formatos):** la primera línea visible del paquete dice en lenguaje llano:
+
+> **Copia de trabajo — la fuente es la historia clínica del centro.**  
+> Lo que sigue es la evolución guardada en Alphi para trasladar a la HCE; no reemplaza el registro oficial del centro.
+
+- `workCopyDisclaimer`: texto anterior (literal en exportación).
 - `organizationId` / `studyId` (internos Alphi) o códigos de centro que el adaptador mapee.
 - **`subjectCode`** (el que ya usa la pantalla).
 - **`visit`**: nombre del cronograma (`visit_label` y/o `subject_visits.visit_name` + `occurred_on` si existe registro).
@@ -122,6 +129,8 @@ Incluir **hechos**, no lat/long en el paquete saliente:
 
 **Prohibido** en el paquete: convertir `not_mentioned` o `unknown` en «No» / «Negativo» en campos estructurados.
 
+**En la copia para pegar (nivel A, decisión por defecto §7.10):** los huecos se leen **«sin dato»** en la cabecera de cada apartado o criterio (p. ej. `[Signos vitales: sin dato]`), no «No» ni «Negativo».
+
 ### 2.5 Qué NUNCA lleva el paquete
 
 - Audio crudo, segmentos ni modelos de voz.
@@ -136,15 +145,16 @@ Incluir **hechos**, no lat/long en el paquete saliente:
 
 ### Nivel A — Copiar/pegar (primero)
 
-- **Salida:** texto plano por apartado + bloque corto de cabecera (código sujeto, visita, fecha, autor, versión del paquete).
-- **Faltantes:** líneas explícitas «[vitales: no mencionado]» o «[criterio 4: sin dato]», nunca «No».
-- **Implementación futura:** botón «Copiar paquete de visita» que serializa lo de §2 desde evolución + constancias enlazadas; **sin** nuevo almacenamiento obligatorio (lee lo ya guardado).
+- **Salida:** la **cabecera de copia de trabajo** (§2.1), luego código sujeto, visita, fecha, autor y versión del paquete; después el texto por apartado.
+- **Faltantes:** marcados **«sin dato»** (apartados no mencionados, criterios sin resolver, presencialidad incompleta). Nunca «No» como si fuera negación clínica.
+- **Cuándo se genera:** al **guardar la evolución** en Alphi (§7.9); no espera a un registro aparte en `subject_visits`.
+- **Implementación futura:** botón «Copiar paquete de visita» que serializa lo de §2 desde la evolución recién guardada (+ evidencias enlazadas si Calidad lo autoriza); **sin** tratar el paquete como original ni exigir retención legal propia (§6).
 
 ### Nivel B — Estándar (reutiliza el mismo modelo)
 
 - **Mismo JSON canónico** que alimenta el nivel A.
 - **FHIR:** `Bundle` tipo `document` con `Composition` + `Observation` / `Condition` / `MedicationStatement` solo donde `valueStatus === stated`; campos omitidos o `DataAbsentReason` = `unknown` / `asked-unknown`, **nunca** `negation` por omisión.
-- **PDF:** render del mismo JSON (plantilla por organización); hash del PDF = prueba de integridad de esa versión.
+- **PDF:** render del mismo JSON (plantilla por organización), con la misma cabecera de copia de trabajo; hash del PDF = prueba de que es **esa** copia exportada, no firma de original clínico (la firma válida queda en la HCE destino, §7.8).
 
 ### Nivel C — Adaptadores
 
@@ -172,32 +182,66 @@ La organización elige un **perfil legal** (lista cerrada). El paquete incluye `
 | **Unión Europea** | GDPR (art. 9 datos de salud); trazabilidad y minimización. |
 | **Brasil** | LGPD (datos sensibles de salud). |
 
-**Configuración:** `legalProfile` + retención máxima del paquete exportado + si el PDF exige firma electrónica local del centro.
+**Configuración:** `legalProfile` por organización. El paquete exportado **no** se conserva como si fuera la historia clínica oficial: la retención que importa es la de la **HCE del centro** una vez incorporada allí (§7.1). La firma electrónica conforme, si aplica, es **en la HCE destino**, no en el PDF de copia de trabajo de Alphi (§7.8).
 
 ---
 
 ## 6. Consecuencias
 
-**Habilita:** menos retrabajo manual en centros con HCE distintas; un solo modelo interno para copiar/pegar, FHIR y PDF; trazabilidad clara de faltantes.
+**Habilita:** menos retrabajo manual en centros con HCE distintas; un solo modelo interno para copiar/pegar, FHIR y PDF; trazabilidad clara de faltantes marcados como **sin dato**; expectativa clara de que el médico pasa la copia a la HCE que **sí** es fuente.
 
-**No hace todavía:** conector a ninguna HCE; no cambia la plantilla del dictado; no mueve audio fuera de Alphi; no decide si el dictado es documento fuente.
+**Decidido (§7):** Alphi no compite con la HCE del centro; el paquete **no lleva firma propia** ni se archiva como original; el **audio nunca sale** del perímetro Alphi; el paquete **se arma al guardar la evolución**; los faltantes en export van como **sin dato**, no como criterios estructurados salvo lo que ya esté en el texto narrativo.
 
-**Costo esperado:** una ruta de lectura y serialización; pruebas sobre fixtures del dictado existentes (`packages/clinical/dictation/`).
+**No hace todavía:** conector a ninguna HCE; no cambia la plantilla del dictado.
+
+**Costo esperado:** una ruta de lectura y serialización al confirmar el POST de evolución; pruebas sobre fixtures del dictado existentes (`packages/clinical/dictation/`).
 
 ---
 
-## 7. Preguntas abiertas (Santiago / Calidad)
+## 7. Decisiones y preguntas abiertas
 
-1. **Fuente de verdad:** ¿El texto guardado tras dictado es el **documento clínico fuente**, o la HCE del centro sigue siendo la fuente y Alphi solo entrega un **borrador certificado**?
-2. **Grabación de audio:** ¿Entra alguna vez en el paquete (hash, enlace interno) o **nunca** sale del perímetro Alphi?
+### 7.1 DECIDIDA (pendiente confirmación de Calidad) — Fuente de verdad
+
+Santiago (16/12/2026), en términos del Foreman: «la historia clínica siempre es el dato fuente; lo que queda es lo evolucionado» (dijo «supongo»).
+
+| Rol | Qué significa |
+| --- | --- |
+| **HCE del centro** | Siempre el **dato fuente** / registro oficial. |
+| **Alphi** | Guarda lo **evolucionado** y entrega una **copia de trabajo** para trasladar a la HCE — **nunca** el original ni sustituto de la historia del centro. |
+
+**Calidad:** debe confirmar esta lectura antes de usarla en validación o materiales regulatorios.
+
+### 7.2 DECIDIDA — Audio
+
+La grabación del dictado **nunca sale** del paquete ni del perímetro Alphi (sin hash exportable, sin enlace externo). Sigue las reglas de retención interna (`dictation_audios`, D14/D22).
+
+### 7.3 DECIDIDA (Foreman, por defecto) — Cuándo se arma el paquete
+
+Al **guardar la evolución** (mismo evento que hoy persiste `clinical_evolutions`). No depende de marcar la visita en `subject_visits`, aunque ese registro puede existir en paralelo.
+
+### 7.4 DECIDIDA (Foreman, por defecto) — Firma
+
+El paquete sale **sin firma Alphi**. La firma que cuenta para el expediente es la que haga el profesional o el sistema en la **HCE destino** al incorporar la copia.
+
+### 7.5 DECIDIDA (Foreman, por defecto) — Retención y tratamiento del paquete
+
+El paquete no necesita política de retención como **original** clínico: es material de traslado. La evolución en Alphi sigue su gobierno actual; lo exportado es auxiliar hasta quedar en la HCE.
+
+### 7.6 DECIDIDA (Foreman, por defecto) — Elegibilidad en el export
+
+En la copia de trabajo van los **apartados de la evolución** y los huecos marcados **«sin dato»**. **No** se exporta como bloque aparte la tabla de criterios `unknown`/`missing` de elegibilidad (eso sigue en Alphi para la guía de dictado y screening).
+
+### 7.7 ABIERTAS (Calidad / centro)
+
 3. **Constancia del paciente:** ¿Alcanza evidencia resumida (§2.3) o el centro exige PDF del trazo / texto completo?
+
 4. **Presencialidad:** ¿Basta `verified` \| `far` \| `no_data` sin metros, o algún sponsor pide distancia umbral en el expediente?
-5. **ANMAT / soporte electrónico:** Qué exige el centro en Argentina — **disposición vigente no verificada en este ADR**; Calidad debe confirmar antes de prometer cumplimiento.
-6. **Apartados vs HCE del centro:** ¿Se congela la plantilla actual del dictado o se parametriza por centro? (véase `apartados-historia-clinica-del-centro.md`, propuesta sin implementar).
-7. **Código sujeto vs identificador del centro:** ¿El paquete lleva solo `subjectCode` del estudio o también un id interno del centro (mapping manual)?
-8. **Firma:** ¿El paquete sale sin firma (nivel A), con firma Alphi (futuro `firma-con-clave-personal.md`), o solo firma en la HCE destino?
-9. **Visitas:** ¿El paquete se arma al **guardar evolución**, al **marcar visita en `subject_visits`**, o solo cuando ambos coinciden?
-10. **Datos de elegibilidad:** ¿Van criterios `unknown`/`missing` en el paquete o solo el texto narrativo de la evolución?
+
+5. **ANMAT / soporte electrónico:** qué exige el centro en Argentina — **disposición vigente no verificada en este ADR**; Calidad debe confirmar antes de prometer cumplimiento.
+
+6. **Apartados vs HCE del centro:** ¿plantilla de dictado fija o parametrizada por centro? (véase `apartados-historia-clinica-del-centro.md`).
+
+7. **Código sujeto vs identificador del centro:** ¿solo `subjectCode` del estudio o también un id interno del centro (mapping manual)?
 
 ---
 
