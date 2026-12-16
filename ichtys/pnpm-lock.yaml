@@ -56,6 +56,9 @@ importers:
       '@clerk/nextjs':
         specifier: ^7.13.0
         version: 7.13.0(next@16.5.1(@opentelemetry/api@1.9.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@elevenlabs/elevenlabs-js':
+        specifier: ^2.84.0
+        version: 2.84.0(bufferutil@4.1.0)
       '@huggingface/transformers':
         specifier: 4.3.2
         version: 4.3.2(@types/node@26.6.12)
@@ -524,6 +527,10 @@ packages:
 
   '@drizzle-team/brocli@0.10.2':
     resolution: {integrity: sha512-z33Il7l5dKjUgGULTqBsQBQwckHh5AbIuxhdsIxDDiZAzBOrZO6q9ogcWC65kU382AfynTfgNumVcNIjuIua6w==}
+
+  '@elevenlabs/elevenlabs-js@2.84.0':
+    resolution: {integrity: sha512-jmzSLHYSrabZwcd+EL6NUym9+qAWl4w+IntYJyt1nWo3z8XRps0C+MwKVsDrkR4NuWbq7A5/k9YDRc9q2cmb1A==}
+    engines: {node: '>=18.0.0'}
 
   '@emnapi/runtime@1.11.3':
     resolution: {integrity: sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA==}
@@ -4625,6 +4632,13 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
 
   '@drizzle-team/brocli@0.10.2': {}
+
+  '@elevenlabs/elevenlabs-js@2.84.0(bufferutil@4.1.0)':
+    dependencies:
+      ws: 8.23.2(bufferutil@4.1.0)
+    transitivePeerDependencies:
+      - bufferutil
+      - utf-8-validate
 
   '@emnapi/runtime@1.11.3':
     dependencies:
