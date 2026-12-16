@@ -83,4 +83,16 @@ describe('PickSubjectPanel', () => {
     act(() => root.render(<PickSubjectPanel subjects={[subjects[0]!, subjects[1]!]} />))
     expect([...container.querySelectorAll('button')].map((b) => b.textContent)).not.toContain('Alfa')
   })
+
+  it('los chips y «Limpiar búsqueda» tienen área tocable de 44 px', () => {
+    // Rechazo del Reviewer en 7a70ce6: 32 px duele al tacto. El chip sigue midiendo 32 a la vista:
+    // el ::before lo estira a 44 sin engordar la píldora; Limpiar pasa a min-h-11 directo.
+    act(() => root.render(<PickSubjectPanel subjects={subjects} />))
+    const chip = [...container.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Beta')
+    expect(chip?.className).toContain('before:-inset-y-1.5')
+
+    type('nada')
+    const limpiar = [...container.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Limpiar búsqueda')
+    expect(limpiar?.className).toContain('min-h-11')
+  })
 })

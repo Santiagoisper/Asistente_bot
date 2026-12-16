@@ -71,6 +71,12 @@ describe('alta de sujeto: «Dictar ahora»', () => {
     expect(dictar?.getAttribute('href')).toBe('/studies/e1/subjects/s9')
   })
 
+  it('el botón lleva variante de tamaño (44 px): la base .b-btn no fija alto', async () => {
+    // Rechazo del Reviewer en 7a70ce6: b-btn a secas mide ~19 px, incómodo al tacto.
+    await createSubject(created)
+    expect(dictarAhora()?.className).toContain('b-btn-m')
+  })
+
   it('sin id en la respuesta del alta no ofrece el enlace (no lo inventa)', async () => {
     // El alta respondió 201 pero sin el sujeto: no hay a dónde mandar, así que no se dibuja nada.
     await createSubject({ error: 'unexpected' })

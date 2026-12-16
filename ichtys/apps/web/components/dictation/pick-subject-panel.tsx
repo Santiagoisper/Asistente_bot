@@ -59,13 +59,15 @@ export function PickSubjectPanel({ subjects }: { subjects: PickSubjectItem[] }) 
       {chips.length > 0 ? (
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filtrar por protocolo">
           {chips.map((name) => {
+            // Chip visual de 32 px con área tocable de 44 (canon de comodidad): el ::before
+            // expande 6 px arriba y abajo sin engordar la píldora que se ve.
             const active = protocol === name
             return (
               <button
                 key={name}
                 type="button"
                 aria-pressed={active}
-                className={`inline-flex min-h-8 items-center rounded-full border px-3 text-xs font-semibold focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus ${
+                className={`relative inline-flex min-h-8 items-center rounded-full border px-3 text-xs font-semibold before:absolute before:-inset-y-1.5 before:inset-x-0 before:rounded-full before:content-[''] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus ${
                   active ? 'border-alphi-accent bg-alphi-accenttint text-alphi-accent' : 'border-alphi-line bg-alphi-band text-alphi-inkmuted hover:text-alphi-ink'
                 }`}
                 onClick={() => setProtocol(active ? null : name)}
@@ -84,7 +86,7 @@ export function PickSubjectPanel({ subjects }: { subjects: PickSubjectItem[] }) 
             {query !== '' || protocol !== null ? (
               <button
                 type="button"
-                className="min-h-8 rounded-lg px-2 text-sm font-semibold text-alphi-accent hover:bg-alphi-accenttint focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus"
+                className="min-h-11 rounded-lg px-2 text-sm font-semibold text-alphi-accent hover:bg-alphi-accenttint focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus"
                 onClick={() => {
                   setQuery('')
                   setProtocol(null)

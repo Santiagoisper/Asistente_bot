@@ -152,7 +152,7 @@ export default function SubjectsClient({ studyId }: SubjectsClientProps) {
           </p>
           <Link
             href={`/studies/${studyId}/subjects/${created.id}`}
-            className="b-btn b-btn-primary focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus"
+            className="b-btn b-btn-m b-btn-primary focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus"
           >
             Dictar ahora
           </Link>
