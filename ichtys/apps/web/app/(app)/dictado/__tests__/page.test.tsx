@@ -14,13 +14,18 @@ const state = vi.hoisted(() => ({
 vi.mock('../../../../lib/flags', () => ({ isOsEnabled: () => true }))
 vi.mock('../../../../lib/os/context', () => ({ getOsContext: async () => state.ctx }))
 vi.mock('../../../../lib/os/org-settings', () => ({ loadOrgTimeZone: async () => 'America/Argentina/Buenos_Aires' }))
+const agenda = vi.hoisted(() => ({ entries: 'one' as 'one' | 'none' }))
+
 vi.mock('../../../../lib/agenda/agenda-service', () => ({
   // Como el servicio real: sin permiso para ver sujetos, el turno viene sin subjectId.
-  listAgendaDay: async ({ includeSubjects }: { includeSubjects: boolean }) => [
-    {
-      id: 't1', studyId: 'e1', subjectId: includeSubjects ? 's1' : null, status: 'scheduled', startsAt: new Date('2026-12-16T10:00:00Z'),
-    },
-  ],
+  listAgendaDay: async ({ includeSubjects }: { includeSubjects: boolean }) =>
+    agenda.entries === 'none'
+      ? []
+      : [
+          {
+            id: 't1', studyId: 'e1', subjectId: includeSubjects ? 's1' : null, status: 'scheduled', startsAt: new Date('2026-12-16T10:00:00Z'),
+          },
+        ],
 }))
 vi.mock('../../../../lib/agenda/agenda-view', () => ({ toAgendaCard: () => ({ time: '10:00', subjectCode: 'GZBO-001', studyLabel: 'Alfa', kind: 'visit' }) }))
 vi.mock('../../../../components/dictation/unassigned-audios-panel', () => ({ UnassignedAudiosPanel: () => <div data-testid="unassigned" /> }))
@@ -54,6 +59,7 @@ beforeEach(() => {
   state.ctx = { orgId: 'org-1', studyScope: { mode: 'all' }, canSeeSubjects: true } as never
   state.subjects = []
   state.failSubjects = false
+  agenda.entries = 'one'
 })
 
 describe('dictado: buscador de pacientes', () => {
@@ -87,5 +93,13 @@ describe('dictado: buscador de pacientes', () => {
     const html = await render()
     expect(html).not.toContain('Buscar otro paciente')
     expect(html).not.toMatch(/GZBO-00/)
+  })
+
+  it('sin turnos pero con pacientes, el vacío de turnos guía al buscador (ya no a Protocolos)', async () => {
+    agenda.entries = 'none'
+    state.subjects = [{ subjectId: 's2', studyId: 'e1', subjectCode: 'GZBO-002', studyName: 'Alfa' }]
+    const html = await render()
+    expect(html).toContain('Usá el buscador de abajo para dictar sobre cualquier paciente.')
+    expect(html).toContain('Buscar otro paciente')
   })
 })
