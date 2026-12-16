@@ -29,6 +29,8 @@ export default function SubjectsClient({ studyId }: SubjectsClientProps) {
   const [error, setError] = useState<string | null>(null)
   const [newCode, setNewCode] = useState('')
   const [creating, setCreating] = useState(false)
+  // Último sujeto creado: ofrece el salto directo a dictar, que vive en su ficha.
+  const [created, setCreated] = useState<{ id: string; code: string } | null>(null)
 
   const loadSubjects = useCallback(async () => {
     setLoading(true)
@@ -87,7 +89,12 @@ export default function SubjectsClient({ studyId }: SubjectsClientProps) {
         setError(createSubjectError(res.status, body?.error))
         return
       }
+      // El alta devuelve el sujeto creado; con su id ofrecemos «Dictar ahora» hacia la ficha.
+      const body = (await res.json().catch(() => null)) as { id?: unknown; subjectCode?: unknown } | null
       setNewCode('')
+      if (body && typeof body.id === 'string' && typeof body.subjectCode === 'string') {
+        setCreated({ id: body.id, code: body.subjectCode })
+      }
       await loadSubjects()
     } catch {
       setError('No se pudo crear el sujeto.')
@@ -137,6 +144,20 @@ export default function SubjectsClient({ studyId }: SubjectsClientProps) {
           {error}
         </p>
       )}
+
+      {created ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-alphi-accent/40 bg-alphi-accenttint px-4 py-3">
+          <p className="text-sm text-alphi-ink">
+            Paciente <span className="font-mono font-semibold">{created.code}</span> creado. ¿Querés dictarle ahora?
+          </p>
+          <Link
+            href={`/studies/${studyId}/subjects/${created.id}`}
+            className="b-btn b-btn-m b-btn-primary focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alphi-focus"
+          >
+            Dictar ahora
+          </Link>
+        </div>
+      ) : null}
 
       {loading ? (
         <p className="text-sm text-alphi-inkmuted">Cargando sujetos…</p>

@@ -1,10 +1,12 @@
 import { notFound } from 'next/navigation'
+import { PickSubjectPanel } from '../../../components/dictation/pick-subject-panel'
 import { UnassignedAudiosPanel } from '../../../components/dictation/unassigned-audios-panel'
 import { ButtonLink, Card, EmptyState, LoadError, PageHeader } from '../../../components/os/ui'
 import { KIND_LABELS } from '../../../lib/agenda/agenda-schema'
 import { listAgendaDay } from '../../../lib/agenda/agenda-service'
 import { dayKeyInZone } from '../../../lib/agenda/agenda-time'
 import { toAgendaCard } from '../../../lib/agenda/agenda-view'
+import { listDictatableSubjects, type DictatableSubject } from '../../../lib/dictation/pick-subject'
 import { isOsEnabled } from '../../../lib/flags'
 import { getOsContext } from '../../../lib/os/context'
 import { loadOrgTimeZone } from '../../../lib/os/org-settings'
@@ -13,8 +15,9 @@ export const dynamic = 'force-dynamic'
 
 /**
  * Entrada al dictado de voz. El panel para grabar vive en la ficha de cada sujeto (el audio siempre
- * queda atado a un sujeto), así que acá se elige a quién dictar: los turnos de hoy con su sujeto.
- * Solo se listan sujetos si quien mira puede verlos (listAgenda devuelve subjectId null si no).
+ * queda atado a un sujeto), así que acá se elige a quién dictar: los turnos de hoy con su sujeto y,
+ * debajo, el buscador de cualquier paciente del alcance. Solo se listan sujetos si quien mira puede
+ * verlos (listAgenda devuelve subjectId null si no; el buscador directamente no se dibuja).
  */
 export default async function DictadoPage() {
   if (!isOsEnabled()) notFound()
@@ -48,6 +51,16 @@ export default async function DictadoPage() {
     rows = null
   }
 
+  // Consulta aparte de la agenda: que un fallo no vacíe la otra lista (dato faltante ≠ vacío).
+  let pickSubjects: DictatableSubject[] | null = null
+  if (ctx.canSeeSubjects) {
+    try {
+      pickSubjects = await listDictatableSubjects(ctx.orgId, ctx.studyScope)
+    } catch {
+      pickSubjects = null
+    }
+  }
+
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-5">
       <PageHeader title="Dictado" subtitle="Grabá o subí un audio en la ficha del sujeto y revisá el texto antes de guardarlo." />
@@ -57,8 +70,8 @@ export default async function DictadoPage() {
         ) : rows.length === 0 ? (
           <EmptyState
             title="No hay turnos con sujeto hoy"
-            detail="Para dictar sobre otro sujeto, abrilo desde su protocolo."
-            action={<ButtonLink href="/studies" variant="solid">Ir a Protocolos</ButtonLink>}
+            detail={ctx.canSeeSubjects ? 'Usá el buscador de abajo para dictar sobre cualquier paciente.' : 'Para dictar sobre otro sujeto, abrilo desde su protocolo.'}
+            action={ctx.canSeeSubjects ? undefined : <ButtonLink href="/studies" variant="solid">Ir a Protocolos</ButtonLink>}
           />
         ) : (
           <ol className="flex flex-col">
@@ -73,6 +86,21 @@ export default async function DictadoPage() {
           </ol>
         )}
       </Card>
+      {ctx.canSeeSubjects ? (
+        <Card labelledBy="dictado-buscar" title="Buscar otro paciente" subtitle="Por código de sujeto o protocolo. El dictado se graba en la ficha del paciente.">
+          {pickSubjects === null ? (
+            <LoadError what="la lista de pacientes" />
+          ) : pickSubjects.length === 0 ? (
+            <EmptyState
+              title="Todavía no hay pacientes"
+              detail="Creá el primero desde su protocolo y volvé para dictar."
+              action={<ButtonLink href="/studies" variant="solid">Ir a Protocolos</ButtonLink>}
+            />
+          ) : (
+            <PickSubjectPanel subjects={pickSubjects} />
+          )}
+        </Card>
+      ) : null}
       <UnassignedAudiosPanel variant="page" />
     </div>
   )
