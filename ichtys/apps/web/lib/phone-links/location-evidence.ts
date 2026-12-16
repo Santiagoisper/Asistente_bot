@@ -1,6 +1,7 @@
+import { PhiCryptoError } from '@ichtys/crypto'
 import { and, db, desc, eq, locationEvidence, type LocationEvidenceRow } from '@ichtys/db'
 import type { DbTransaction } from '../audit/audited-write'
-import { decryptClinicalContent, encryptClinicalContent } from '../subjects/phi-fields'
+import { decryptClinicalContent, encryptClinicalContent, PhiConfigError } from '../subjects/phi-fields'
 import type { LocationEvidencePoint, PresenceEvaluation } from './presence'
 import { evaluatePresence } from './presence'
 import type { PhoneLinkScope } from './store'
@@ -81,16 +82,73 @@ export interface DecryptedLocationEvidence {
   point: LocationEvidencePoint
 }
 
-/** Descifra un campo numérico; null o ilegible → null (jamás NaN: eso inventaría posición). */
-function decryptNumber(cipher: string | null): number | null {
-  if (cipher === null) return null
-  const value = Number.parseFloat(decryptClinicalContent(cipher))
-  return Number.isFinite(value) ? value : null
+/**
+ * Descifra los campos numéricos de una fila con el MISMO criterio que su par
+ * readStoredProfile (patient-profile-service.ts, pruebas
+ * patient-profile-undecodable.test.ts):
+ *
+ * - Lo que es de la FILA (no tiene el formato del cifrado → invalid_payload,
+ *   o descifra a algo que no es un número) degrada esa fila a «sin posición
+ *   legible»: la lectura sigue, la ficha no se rompe, y queda un registro
+ *   operativo con ids y motivo — jamás el texto descifrado ni coordenadas.
+ * - Lo que es del ENTORNO no se disfraza de fila rota: una clave ausente ya
+ *   sale como PhiConfigError desde decryptClinicalContent, y un texto que
+ *   descifra el formato pero falla el AES-GCM (decryption_failed) casi solo
+ *   pasa con la clave equivocada — y entonces pasa en TODAS las filas a la
+ *   vez. Eso se registra y sale como PhiConfigError, que la ruta reporta
+ *   como 503, igual que el perfil guardado.
+ */
+function decryptRowNumbers(
+  scope: PhoneLinkScope,
+  row: LocationEvidenceRow,
+): { latitude: number | null; longitude: number | null; accuracyM: number | null } {
+  const issueCodes: string[] = []
+  /** Un campo: null explícito → null; ilegible → null (jamás NaN: eso inventaría posición). */
+  const number = (cipher: string | null): number | null => {
+    if (cipher === null) return null
+    let plaintext: string
+    try {
+      plaintext = decryptClinicalContent(cipher)
+    } catch (err) {
+      if (err instanceof PhiCryptoError && err.code === 'invalid_payload') {
+        issueCodes.push('invalid_payload')
+        return null
+      }
+      if (err instanceof PhiCryptoError && err.code === 'decryption_failed') {
+        console.error('[location-evidence] stored_position_undecryptable', {
+          code: 'phi_decryption_failed',
+          orgId: scope.orgId,
+          studyId: scope.studyId,
+          subjectId: scope.subjectId,
+        })
+        throw new PhiConfigError('La evidencia guardada no descifra con la clave de este entorno')
+      }
+      throw err
+    }
+    const value = Number.parseFloat(plaintext)
+    if (!Number.isFinite(value)) {
+      issueCodes.push('not_a_number')
+      return null
+    }
+    return value
+  }
+  const latitude = number(row.latitudeEncrypted)
+  const longitude = number(row.longitudeEncrypted)
+  const accuracyM = number(row.accuracyMEncrypted)
+  if (issueCodes.length > 0) {
+    console.error('[location-evidence] stored_position_unreadable', {
+      code: 'location_evidence_unreadable',
+      orgId: scope.orgId,
+      studyId: scope.studyId,
+      subjectId: scope.subjectId,
+      issueCodes: [...new Set(issueCodes)],
+    })
+  }
+  return { latitude, longitude, accuracyM }
 }
 
-function rowToEvidence(row: LocationEvidenceRow): DecryptedLocationEvidence {
-  const latitude = decryptNumber(row.latitudeEncrypted)
-  const longitude = decryptNumber(row.longitudeEncrypted)
+function rowToEvidence(row: LocationEvidenceRow, scope: PhoneLinkScope): DecryptedLocationEvidence {
+  const { latitude, longitude, accuracyM } = decryptRowNumbers(scope, row)
   return {
     moment: row.moment,
     takenAt: row.takenAt,
@@ -98,10 +156,10 @@ function rowToEvidence(row: LocationEvidenceRow): DecryptedLocationEvidence {
     point: {
       latitude,
       longitude,
-      accuracyM: decryptNumber(row.accuracyMEncrypted),
-      // Si el descifrado devolvió basura en lat o lng, la fila queda inconsistente
-      // (posición null SIN motivo) y presence.ts la lee como «sin dato»: no se
-      // inventa ni posición ni motivo (regla del tres estados).
+      accuracyM,
+      // Si algún campo quedó ilegible, la fila queda inconsistente (posición
+      // null SIN motivo) y presence.ts la lee como «sin dato»: no se inventa
+      // ni posición ni motivo (regla del tres estados).
       missingReason: row.missingReason,
     },
   }
@@ -120,7 +178,7 @@ export async function listLocationEvidence(scope: PhoneLinkScope): Promise<Decry
       ),
     )
     .orderBy(desc(locationEvidence.takenAt))
-  return rows.map(rowToEvidence)
+  return rows.map((row) => rowToEvidence(row, scope))
 }
 
 /**
@@ -135,4 +193,18 @@ export async function evaluatePresenceForSubject(
   const latest = (moment: LocationMoment): LocationEvidencePoint | null =>
     evidence.find((item) => item.moment === moment)?.point ?? null
   return evaluatePresence(latest('consent'), latest('recording'), options)
+}
+
+/**
+ * La tabla `location_evidence` (migración 0038) se aplica en la base aparte del
+ * despliegue del código. Mientras no esté, la ruta de la vista responde 503 en
+ * vez de romper con un 500 y la tarjeta de la ficha se oculta (misma convención
+ * que subject_visits: Postgres avisa «relación inexistente» con 42P01, a veces
+ * dentro de `cause`).
+ */
+export function isLocationEvidenceTableMissing(err: unknown): boolean {
+  for (let e: unknown = err, depth = 0; e && typeof e === 'object' && depth < 4; e = (e as { cause?: unknown }).cause, depth++) {
+    if ((e as { code?: unknown }).code === '42P01') return true
+  }
+  return false
 }
