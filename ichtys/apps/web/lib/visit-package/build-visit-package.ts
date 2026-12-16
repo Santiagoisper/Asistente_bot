@@ -75,8 +75,12 @@ export function parseEvolutionIntoSections(text: string): ParsedEvolution {
     }
     const rest = (match[2] ?? '').trim()
     // «No mencionado» no es negación clínica: el apartado quedó sin dictar (§2.4).
+    // El borrador lo escribe sin puntuación, pero el cuadro se edita a mano antes
+    // de guardar: se tolera el punto (o la coma) final al RECONOCERLO. El texto
+    // de un apartado dictado jamás se modifica.
+    const restWithoutFinalPunctuation = rest.replace(/[.,;]+$/, '').trim()
     const title = blocksById.get(blockId)!.title
-    if (rest.length === 0 || rest === NOT_MENTIONED) {
+    if (rest.length === 0 || restWithoutFinalPunctuation === NOT_MENTIONED) {
       sections.push({ id: blockId, title, valueStatus: 'not_mentioned' })
     } else {
       sections.push({ id: blockId, title, valueStatus: 'stated', text: rest })
