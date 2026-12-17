@@ -12,7 +12,10 @@ const ROOT = join(__dirname, '..', '..', '..')
 const SKIP_DIRS = new Set(['node_modules', '.next', '.turbo', 'dist', '.git', 'coverage', '__tests__', 'tests'])
 const SOURCE = /\.(ts|tsx|mjs|js)$/
 const AI_SURFACE =
-  /@ai-sdk\/(anthropic|openai|google|groq)|from 'openai'|from "openai"|@anthropic-ai\/sdk|api\.anthropic\.com|api\.openai\.com|generativelanguage\.googleapis|api\.groq\.com|openrouter\.ai|deepgram|assemblyai|api\.elevenlabs|chat\/completions/
+  /@ai-sdk\/(anthropic|openai|google|groq)|from 'openai'|from "openai"|@anthropic-ai\/sdk|@elevenlabs\/elevenlabs-js|api\.anthropic\.com|api\.openai\.com|generativelanguage\.googleapis|api\.groq\.com|openrouter\.ai|deepgram|assemblyai|api\.elevenlabs|chat\/completions/
+
+/** Carpetas donde el SDK de voz puede vivir hasta que haya política de egreso propia (R7). */
+const ALLOWED_VOICE_PREFIX = 'apps/web/lib/voice/'
 
 /** Archivo → por qué puede tocar un proveedor y cómo queda cubierto. */
 const ALLOWED: Record<string, string> = {
@@ -32,6 +35,14 @@ const ALLOWED: Record<string, string> = {
     'banco de modelos (Fase 2): dirección configurable sin valor por defecto; solo documentos sintéticos, con la marca verificada en context.ts',
   'packages/evals/model-bench/run.ts': 'ejecutor manual del banco de modelos: solo sintéticos; una corrida fuera de esta máquina es un gasto aprobado por Santiago',
   'scripts/soa-fixtures/baseline.ts': 'harness de pruebas que intercepta la llamada; no envía datos reales',
+  'apps/web/lib/voice/elevenlabs-client.ts':
+    'único punto previsto del SDK ElevenLabs (servidor); sin datos clínicos hasta política de egreso y Calidad',
+}
+
+function isAllowed(rel: string): boolean {
+  if (rel in ALLOWED) return true
+  if (rel.startsWith(ALLOWED_VOICE_PREFIX)) return true
+  return false
 }
 
 function walk(dir: string, out: string[] = []): string[] {
@@ -53,7 +64,7 @@ describe('salidas hacia proveedores de IA', () => {
         if (AI_SURFACE.test(readFileSync(file, 'utf8'))) found.add(relative(ROOT, file))
       }
     }
-    const unexpected = [...found].filter((f) => !(f in ALLOWED))
+    const unexpected = [...found].filter((f) => !isAllowed(f))
     expect(unexpected, 'archivo nuevo que habla con un proveedor de IA: decidí si pasa por la política de datos sensibles').toEqual([])
   })
 
