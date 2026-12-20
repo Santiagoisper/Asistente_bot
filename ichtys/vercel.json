@@ -3,6 +3,19 @@
   "buildCommand": "pnpm turbo run build --filter=@ichtys/web",
   "installCommand": "pnpm install --frozen-lockfile",
   "outputDirectory": "apps/web/.next",
+  "redirects": [
+    {
+      "source": "/((?!api/).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "(asistente-bot-five|asistente-bot-santiagoispers-projects|asistente-bot-git-main-santiagoispers-projects)\\.vercel\\.app"
+        }
+      ],
+      "destination": "https://alphi.santiagoisbert.com/$1",
+      "permanent": false
+    }
+  ],
   "crons": [
     {
       "path": "/api/cron/purge-dictation-audio",
