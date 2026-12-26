@@ -27,6 +27,27 @@ export const MIN_CHUNKS_FOR_ANSWER = 1
  */
 export const MIN_SIMILARITY_THRESHOLD = 0.15
 
+/**
+ * Piso de similitud del espacio de vectores en uso, leído de
+ * EMBEDDING_MIN_SIMILARITY (número entre 0 y 1). Sin la variable, 0: no cambia
+ * nada.
+ *
+ * Por qué existe: el 0,15 de arriba se calibró para text-embedding-3-small. Con
+ * intfloat/multilingual-e5-large (servidor propio, desde el 21/12/2026) todas
+ * las similitudes caen altas: en una prueba del 26/12 sobre el protocolo GZBO,
+ * las preguntas del protocolo dieron 0,81–0,85 y una fuera de tema 0,79. Con
+ * ese modelo el 0,15 no filtra nada. El piso se fija por variable, después de
+ * calibrar con `scripts/calibrate-similarity.ts`, y se suma al umbral de la org
+ * (gana el mayor), porque la org puede tener guardado un umbral del modelo viejo.
+ */
+export function similarityFloorFromEnv(env: Record<string, string | undefined> = process.env): number {
+  const raw = env.EMBEDDING_MIN_SIMILARITY?.trim()
+  if (!raw) return 0
+  const value = Number(raw)
+  if (!Number.isFinite(value) || value < 0 || value > 1) return 0
+  return value
+}
+
 /** Idiomas soportados para mensajes de fallback. Default: 'en'. */
 export type SupportedLanguage = 'en' | 'es'
 
@@ -77,8 +98,10 @@ export interface EvidenceAssessment {
 export function filterByThreshold(
   retrieved: readonly RetrievedChunk[],
   threshold = MIN_SIMILARITY_THRESHOLD,
+  floor = similarityFloorFromEnv(),
 ): RetrievedChunk[] {
-  return retrieved.filter((c) => c.similarityScore >= threshold)
+  const effective = Math.max(threshold, floor)
+  return retrieved.filter((c) => c.similarityScore >= effective)
 }
 
 /**

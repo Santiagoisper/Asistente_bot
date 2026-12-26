@@ -19,6 +19,13 @@ import { assertEmbeddingSpaceMatches, EmbeddingSpaceMismatchError } from './embe
 
 export const DEFAULT_TOP_K = 12
 export const MAX_TOP_K = 20
+/**
+ * Se piden más filas que topK para poder descartar textos repetidos (el mismo
+ * documento cargado varias veces) sin quedarse cortos. Tope fijo para no
+ * agrandar la consulta sin límite.
+ */
+export const DEDUP_OVERFETCH_FACTOR = 3
+export const MAX_FETCH_ROWS = 60
 
 export type RetrievalErrorCode =
   | EmbeddingErrorCode
@@ -81,6 +88,28 @@ interface RetrievedChunkRow {
   sectionTitle: string | null
   content: string
   similarityScore: number
+}
+
+/** Clave de comparación de un fragmento: el texto con los espacios normalizados. */
+function contentKey(content: string): string {
+  return content.replace(/\s+/g, ' ').trim()
+}
+
+/**
+ * Deja una sola aparición de cada texto, la de mayor similitud (las filas ya
+ * vienen ordenadas por distancia), y corta en topK.
+ */
+export function dedupeByContent<T extends { content: string }>(rows: readonly T[], topK: number): T[] {
+  const seen = new Set<string>()
+  const out: T[] = []
+  for (const row of rows) {
+    const key = contentKey(row.content)
+    if (seen.has(key)) continue
+    seen.add(key)
+    out.push(row)
+    if (out.length >= topK) break
+  }
+  return out
 }
 
 function vectorLiteral(embedding: readonly number[]): string {
@@ -186,9 +215,9 @@ export async function retrieveRelevantChunks(params: RetrieveParams): Promise<Re
     .from(chunks)
     .where(whereClause)
     .orderBy(distance)
-    .limit(parsed.topK)
+    .limit(Math.min(MAX_FETCH_ROWS, parsed.topK * DEDUP_OVERFETCH_FACTOR))
 
-  return rows.map((row: RetrievedChunkRow) => ({
+  return dedupeByContent(rows as RetrievedChunkRow[], parsed.topK).map((row: RetrievedChunkRow) => ({
     chunkId: row.chunkId,
     documentId: row.documentId,
     documentVersionId: row.documentVersionId,
