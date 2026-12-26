@@ -239,6 +239,8 @@ vi.mock('@ichtys/db', () => ({
 }))
 
 import {
+  DEDUP_OVERFETCH_FACTOR,
+  MAX_FETCH_ROWS,
   RetrievalError,
   embedRetrievalQuery,
   retrieveRelevantChunks,
@@ -383,7 +385,32 @@ describe('retrieveRelevantChunks', () => {
     })
 
     expect(results).toHaveLength(2)
-    expect(mocks.queryState.limit).toBe(2)
+    // Pide de más para poder descartar repetidos, y devuelve solo topK.
+    expect(mocks.queryState.limit).toBe(2 * DEDUP_OVERFETCH_FACTOR)
+  })
+
+  it('never asks the database for more than MAX_FETCH_ROWS', async () => {
+    const orgId = crypto.randomUUID()
+    const studyId = crypto.randomUUID()
+    mocks.rows.push(createRow({ organizationId: orgId, studyId }))
+
+    await retrieveRelevantChunks({ queryText: 'visits', orgId, studyId, topK: 20 })
+
+    expect(mocks.queryState.limit).toBe(MAX_FETCH_ROWS)
+  })
+
+  it('drops repeated texts (same document loaded twice) and keeps the best score', async () => {
+    const orgId = crypto.randomUUID()
+    const studyId = crypto.randomUUID()
+    const a = createRow({ organizationId: orgId, studyId, similarityScore: 0.95 })
+    const aCopy = { ...createRow({ organizationId: orgId, studyId, similarityScore: 0.94 }), content: `  ${a.content}\n` }
+    const b = createRow({ organizationId: orgId, studyId, similarityScore: 0.9 })
+    const c = createRow({ organizationId: orgId, studyId, similarityScore: 0.85 })
+    mocks.rows.push(a, aCopy, b, c)
+
+    const results = await retrieveRelevantChunks({ queryText: 'visits', orgId, studyId, topK: 3 })
+
+    expect(results.map((r) => r.chunkId)).toEqual([a.chunkId, b.chunkId, c.chunkId])
   })
 
   it('respects optional documentType filtering inside the query', async () => {
